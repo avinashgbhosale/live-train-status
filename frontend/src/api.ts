@@ -72,6 +72,27 @@ export interface TrainsBetween {
   trains: Journey[];
 }
 
+export interface BoardTrain extends Train {
+  source: Station;
+  destination: Station;
+  start_date: string;
+  arrival: string | null;
+  departure: string | null;
+  expected_arrival: string | null;
+  expected_departure: string | null;
+  delay: number | null;
+  platform: number | string | null;
+  state: "at" | "expected" | "planned" | "cancelled" | "diverted";
+}
+
+export interface StationBoard {
+  station: Station;
+  updated_at: string;
+  trains: BoardTrain[];
+  /** Trains left out because their live status did not load. */
+  unchecked: number;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -102,6 +123,9 @@ export const searchTrains = (query: string, signal?: AbortSignal) =>
 
 export const searchStations = (query: string, signal?: AbortSignal) =>
   getJson<Station[]>(`/api/stations?${new URLSearchParams({ q: query })}`, signal);
+
+export const getStationBoard = (code: string, signal?: AbortSignal) =>
+  getJson<StationBoard>(`/api/stations/${encodeURIComponent(code)}/board`, signal);
 
 export const getTrainsBetween = (from: string, to: string, date: string, signal?: AbortSignal) =>
   getJson<TrainsBetween>(`/api/trains-between?${new URLSearchParams({ from, to, date })}`, signal);

@@ -7,6 +7,7 @@ import { Route, Routes, useLocation, useParams, useSearchParams } from "react-ro
 import { TopBar } from "./components/TopBar";
 import { BetweenPage } from "./pages/BetweenPage";
 import { HomePage } from "./pages/HomePage";
+import { StationPage } from "./pages/StationPage";
 import { TrainPage } from "./pages/TrainPage";
 
 function TrainRoute() {
@@ -23,6 +24,11 @@ function BetweenRoute() {
   return <BetweenPage key={`${from} ${to} ${date}`} from={from} to={to} date={date} />;
 }
 
+function StationRoute() {
+  const { code = "" } = useParams();
+  return <StationPage key={code} code={code} />;
+}
+
 export function App() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -36,6 +42,7 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/train/:number" element={<TrainRoute />} />
           <Route path="/between/:from/:to" element={<BetweenRoute />} />
+          <Route path="/station/:code" element={<StationRoute />} />
           <Route path="*" element={<HomePage notice="That page does not exist. Search for a train instead." />} />
         </Routes>
       </Container>

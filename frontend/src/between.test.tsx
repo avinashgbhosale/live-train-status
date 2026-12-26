@@ -95,7 +95,7 @@ test.each([
   expect(address()).toBe("/");
   expect(screen.getByText("Choose a station from the list.")).toBeVisible();
   expect(to).toHaveValue("ndls");
-  await userEvent.click(within(screen.getByRole("form")).getByRole("button", { name: "Clear To" }));
+  await userEvent.click(within(screen.getByRole("form", { name: "Trains between stations" })).getByRole("button", { name: "Clear To" }));
   expect(to).toHaveValue("");
 });
 

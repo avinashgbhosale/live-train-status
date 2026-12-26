@@ -74,6 +74,20 @@ def test_not_started_and_not_running():
     assert build_status(page, NOW)["state"] == "not_running"
 
 
+def test_report_from_before_the_run_left_is_ignored():
+    page = load("running")
+    page["ltsData"]["update_time"] = "2026-12-26 12:18:00 +0530"
+    status = build_status(page, NOW)
+    assert (status["state"], status["delay"], status["updated_at"]) == ("not_started", None, None)
+    assert {stop["status"] for stop in status["stops"]} == {"planned"}
+
+
+def test_station_without_a_name_shows_its_code():
+    page = load("running")
+    page["ltsData"]["dest_stn_name"] = ""
+    assert build_status(page, NOW)["destination"] == {"code": "NDLS", "name": "NDLS"}
+
+
 def test_old_report_is_stale():
     assert build_status(load("running"), NOW.replace(hour=12))["stale"]
 

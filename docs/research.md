@@ -21,6 +21,8 @@ notice.
 - Actual times are clock times without a date.
 - A diversion is reported as its two end stations. The stations between them were not served.
 - Some stations have no report even after the train has passed.
+- A run can carry a report from before it left. Train 51402, due out at 21:15, had one from 12:18 the
+  same day. The app ignores such reports.
 - Reports can contradict each other. Train 18519 was once shown past Karjat at 03:15 with the next
   stop, Kalyan, expected at 03:10.
 
@@ -48,5 +50,20 @@ code when it checks a station.
 
 ## Station board
 
-Not solved yet. RailYatri's `/arrival-departure` page has a form for a station and a number of hours,
-but no data was found in the page itself.
+| Source | Result |
+| --- | --- |
+| The form on RailYatri's `/arrival-departure` page | Redirects to the home page without results |
+| RailYatri station pages, such as `/stations/new-delhi-ndls` | Work. **Used** |
+
+A station page lists every train that calls there, 348 at Pune and 394 at New Delhi, but has no live
+data. The app adds that from each train's live status.
+
+- Only the code at the end of the address matters: `/stations/x-ndls` works too.
+- Days are single letters, so T is Tuesday or Thursday, and they are often missing. They matched the
+  timetable for 33 of 34 trains; train 20953 showed the day it left its first station instead. They are
+  used only to skip trains that cannot be due.
+- A three-hour window held 12 to 52 trains at Daund, Pune and New Delhi.
+
+RailYatri also has a live address without the web page around it,
+`https://livestatus.railyatri.in/api/v3/train_eta_data/12951/0.json?start_day=0`. It is not used, because
+it has no full timetable.

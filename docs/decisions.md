@@ -2,6 +2,14 @@
 
 Newest first.
 
+## Build the station board from single trains
+
+27 December 2026, [PR #5](https://github.com/avinashgbhosale/live-train-status/pull/5)
+
+No working source for a whole board was found, so each train is checked on its own. To keep the number
+of requests down, the board covers three hours, is shared between viewers for two minutes and checks
+eight trains at a time. The cost is that very late trains are missing, which the page says.
+
 ## Keep trains that use a nearby station
 
 27 December 2026, [PR #3](https://github.com/avinashgbhosale/live-train-status/pull/3)

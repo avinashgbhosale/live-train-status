@@ -7,6 +7,7 @@ import { Link } from "react-router";
 
 import type { Train } from "../api";
 import { JourneyForm } from "../components/JourneyForm";
+import { StationForm } from "../components/StationForm";
 import { useTitle } from "../hooks";
 import { useTrainList } from "../trainLists";
 
@@ -68,6 +69,12 @@ export function HomePage({ notice }: { notice?: string }) {
           Trains between stations
         </Typography>
         <JourneyForm />
+      </Box>
+      <Box component="section" sx={{ mt: 4 }}>
+        <Typography variant="h2" gutterBottom>
+          Station board
+        </Typography>
+        <StationForm />
       </Box>
       <TrainGroup title="Saved trains" trains={saved} />
       <TrainGroup title="Recent trains" trains={recent} />

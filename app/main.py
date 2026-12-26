@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 from starlette.types import Scope
 
+from app.board import board_row, due_calls, find_stop, journey_day, order, parse_calls
 from app.journeys import MAX_DAYS_AHEAD, build_journeys, tidy_stations
 from app.railyatri import RailYatriClient, TrainNotFound, UpstreamError
 from app.status import IST, MAX_DAYS_AGO, WEEKDAYS, build_status, tidy_search_result
@@ -20,6 +21,9 @@ from app.status import IST, MAX_DAYS_AGO, WEEKDAYS, build_status, tidy_search_re
 PAGE = Path(__file__).parent.parent / "frontend" / "dist"
 LATE_RUNNING_ALLOWANCE = timedelta(hours=12)
 STATION_CODE = r"^[A-Za-z]{1,8}$"
+BOARD_TTL = 120
+JOURNEY_DAY_TTL = 24 * 3600
+MAX_LOOKUPS = 8
 
 
 @asynccontextmanager
@@ -57,6 +61,69 @@ async def stations(
     request: Request, q: Annotated[str, Query(min_length=2, max_length=60)]
 ) -> list[dict[str, str]]:
     return tidy_stations(await request.app.state.client.stations(q.strip()))[:20]
+
+
+@app.get("/api/stations/{code}/board")
+async def station_board(
+    request: Request, code: Annotated[str, PathParam(pattern=STATION_CODE)]
+) -> dict[str, Any]:
+    client: RailYatriClient = request.app.state.client
+    place = await find_station(client, code.upper())
+
+    async def load() -> dict[str, Any]:
+        return await build_board(client, place, datetime.now(IST))
+
+    return await client.cached(("board", place["code"]), BOARD_TTL, load)
+
+
+async def build_board(
+    client: RailYatriClient, place: dict[str, str], now: datetime
+) -> dict[str, Any]:
+    """Trains due soon. `unchecked` counts those left out because their status did not load."""
+    due = due_calls(parse_calls(await client.station_page(place["code"])), now)
+    limit = asyncio.Semaphore(MAX_LOOKUPS)
+
+    async def look_up(number: str, moment: datetime) -> dict[str, Any] | None:
+        async with limit:
+            try:
+                return await call_at(client, number, place["code"], moment, now)
+            except TrainNotFound:
+                return None
+
+    results = await asyncio.gather(
+        *(look_up(call["number"], moment) for call, moment in due), return_exceptions=True
+    )
+    failures = [result for result in results if isinstance(result, BaseException)]
+    for failure in failures:
+        if not isinstance(failure, UpstreamError) or len(failures) == len(results):
+            raise failure
+    return {
+        "station": place,
+        "updated_at": now.isoformat(timespec="seconds"),
+        "trains": sorted((row for row in results if isinstance(row, dict)), key=order),
+        "unchecked": len(failures),
+    }
+
+
+async def call_at(
+    client: RailYatriClient, number: str, code: str, moment: datetime, now: datetime
+) -> dict[str, Any] | None:
+    """The board line for the run of a train that is planned at a station at `moment`."""
+
+    async def find_journey_day() -> int | None:
+        status = build_status(await client.status(number, 0), now)
+        stop = find_stop(status, code)
+        return journey_day(status, stop) if stop else None
+
+    day = await client.cached(("journey day", number, code), JOURNEY_DAY_TTL, find_journey_day)
+    if day is None:
+        return None
+    days_ago = (now.date() - moment.date()).days + day
+    if not 0 <= days_ago <= MAX_DAYS_AGO:
+        return None
+    status = build_status(await client.status(number, days_ago), now)
+    stop = find_stop(status, code)
+    return board_row(status, stop) if stop else None
 
 
 @app.get("/api/trains-between")

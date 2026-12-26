@@ -18,11 +18,13 @@ One server does everything: it answers `/api` requests and serves the built page
 | `app/railyatri.py` | The only file that contacts RailYatri; retries and caches |
 | `app/status.py` | Turns a live page into the status shown |
 | `app/journeys.py` | Turns timetable rows into the trains between two stations |
+| `app/board.py` | Works out which trains are due at a station |
 
-A different data provider would replace `railyatri.py` and change the two files that read its data.
+A different data provider would replace `railyatri.py` and change the three files that read its data.
 The page would stay as it is.
 
-**Caching.** Live status is kept for 30 seconds; searches and timetables for one hour. Identical
+**Caching.** Live status is kept for 30 seconds, station boards for two minutes, searches and
+timetables for one hour, and station pages for six hours. Identical
 requests that arrive together share one fetch. Errors are not cached.
 
 **Failures.** A failed request is tried once more. If that fails too, or the reply cannot be read, the
@@ -33,6 +35,17 @@ API answers 502 and the page says so. A page that already shows a status keeps i
 Without a date, the API returns today's run if it has started. Otherwise it looks back for an earlier
 run that is still moving, allowing for up to 12 hours of delay, and returns that. If there is none, it
 returns today's run as not started.
+
+## Building a station board
+
+1. The station's page lists every train that calls there. Those planned from one hour ago to two hours
+   ahead are kept.
+2. Each train's live status is loaded, at most eight at a time. The first lookup also shows on which
+   day of its journey the train reaches this station, which decides the run to use.
+3. Trains that do not run that day or have left are dropped.
+
+A train whose status fails to load is counted in `unchecked`, and the page says how many are missing. If
+none load, the API answers 502.
 
 ## Times
 
@@ -49,6 +62,7 @@ React Query loads data and handles the one-minute refresh.
 | --- | --- |
 | `/` | Search, saved, recent and popular trains |
 | `/train/12951?date=2026-12-26` | One run of a train |
+| `/station/NDLS` | Trains due at a station |
 | `/between/PUNE/CSMT?date=2026-12-28` | Trains between two stations |
 
 ## Tests

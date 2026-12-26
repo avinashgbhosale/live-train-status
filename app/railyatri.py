@@ -1,4 +1,4 @@
-"""Client for RailYatri's public train search, station search, timetable and live status."""
+"""Client for RailYatri's public search, timetables, station pages and live status."""
 
 import asyncio
 import json
@@ -12,6 +12,7 @@ import httpx
 
 STATUS_URL = "https://www.railyatri.in/live-train-status/{number}"
 SEARCH_URL = "https://search.railyatri.in/v2/mobile/trainsearch.json"
+STATION_URL = "https://www.railyatri.in/stations/x-{code}"
 STATION_SEARCH_URL = "https://api.railyatri.in/api/common_city_station_search.json"
 JOURNEYS_URL = "https://trainticketapi.railyatri.in/api/trains-between-station-with-sa.json"
 USER_AGENT = (
@@ -22,6 +23,7 @@ NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 
 STATUS_TTL = 30
 SEARCH_TTL = 3600
+STATION_PAGE_TTL = 6 * 3600
 MAX_CACHE_ENTRIES = 500
 
 # Rows also carry seat availability, which is over 90% of the reply and not worth caching.
@@ -60,7 +62,7 @@ class RailYatriClient:
             except (ValueError, AttributeError) as error:
                 raise UpstreamError("Train search returned an unreadable response") from error
 
-        return await self._cached(("search", query.lower()), SEARCH_TTL, load)
+        return await self.cached(("search", query.lower()), SEARCH_TTL, load)
 
     async def stations(self, query: str) -> list[dict[str, Any]]:
         async def load() -> list[dict[str, Any]]:
@@ -70,7 +72,21 @@ class RailYatriClient:
             except (ValueError, AttributeError) as error:
                 raise UpstreamError("Station search returned an unreadable response") from error
 
-        return await self._cached(("stations", query.lower()), SEARCH_TTL, load)
+        return await self.cached(("stations", query.lower()), SEARCH_TTL, load)
+
+    async def station_page(self, code: str) -> str:
+        """The page listing every train that calls at a station, or nothing if there is none."""
+
+        async def load() -> str:
+            try:
+                return (await self._get(STATION_URL.format(code=code.lower()), {})).text
+            except UpstreamError as error:
+                cause = error.__cause__
+                if isinstance(cause, httpx.HTTPStatusError) and cause.response.status_code == 404:
+                    return ""
+                raise
+
+        return await self.cached(("station page", code), STATION_PAGE_TTL, load)
 
     async def journeys(self, origin: str, destination: str, day: date) -> list[dict[str, Any]]:
         """Timetable rows for trains leaving `origin` for `destination` on `day`."""
@@ -84,7 +100,7 @@ class RailYatriClient:
             except (ValueError, KeyError, TypeError, AttributeError) as error:
                 raise UpstreamError("Timetable returned an unreadable response") from error
 
-        return await self._cached(("journeys", origin, destination, day), SEARCH_TTL, load)
+        return await self.cached(("journeys", origin, destination, day), SEARCH_TTL, load)
 
     async def status(self, number: str, days_ago: int) -> dict[str, Any]:
         """Raw page data (`ltsData` and `timeTableData`) for the run that started `days_ago`."""
@@ -101,7 +117,7 @@ class RailYatriClient:
                 raise TrainNotFound(number)
             return page
 
-        return await self._cached(("status", number, days_ago), STATUS_TTL, load)
+        return await self.cached(("status", number, days_ago), STATUS_TTL, load)
 
     async def _get(self, url: str, params: dict[str, Any]) -> httpx.Response:
         for attempt in range(2):
@@ -114,7 +130,7 @@ class RailYatriClient:
                     raise UpstreamError("Live data source is not responding") from error
         raise AssertionError("unreachable")
 
-    async def _cached(self, key: tuple, ttl: float, load: Callable[[], Awaitable[Any]]) -> Any:
+    async def cached(self, key: tuple, ttl: float, load: Callable[[], Awaitable[Any]]) -> Any:
         """Cache results, and let simultaneous requests for one key share a single fetch."""
         now = time.monotonic()
         entry = self._cache.get(key)
