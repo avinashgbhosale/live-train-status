@@ -8,6 +8,7 @@ import { makeStatus, makeStop, mockApi, renderApp } from "./testing";
 
 const NOW = Date.parse("2026-12-27T08:00:00+05:30");
 const alert: StopAlert = {
+  id: 1,
   train: { number: "12951", name: "Rajdhani Express" },
   date: "2026-12-26",
   station: { code: "F", name: "F Station" },

@@ -4,6 +4,8 @@ import type { Stop, Train, TrainStatus } from "./api";
 import { clock, duration } from "./format";
 
 export interface StopAlert {
+  /** When it was set, which tells apart two alerts for the same stop. */
+  id: number;
   train: Train;
   /** The day the run left its first station. */
   date: string;
@@ -39,6 +41,8 @@ export function saveAlert(alert: StopAlert | null) {
   }
   listeners.forEach((listener) => listener());
 }
+
+export const setNewAlert = (alert: Omit<StopAlert, "id">) => saveAlert({ ...alert, id: Date.now() });
 
 function subscribe(listener: () => void) {
   const onStorage = () => {
@@ -137,8 +141,8 @@ function inOneTab(name: string, run: () => void) {
 }
 
 /** Every open tab calls this as the alert goes off. Only tabs that can sound compete for the sound. */
-export function signal({ train, date, station }: StopAlert, message: string) {
-  const name = [KEY, train.number, date, station.code].join(" ");
+export function signal({ id }: StopAlert, message: string) {
+  const name = `${KEY} ${id}`;
   if (audio?.state === "running") inOneTab(`${name} sound`, beep);
   inOneTab(`${name} notice`, () => notify(message));
 }

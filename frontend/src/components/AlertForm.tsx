@@ -8,7 +8,7 @@ import { type SubmitEvent, useState } from "react";
 import type { TrainStatus } from "../api";
 import { dayAndClock, duration } from "../format";
 import { useNow } from "../hooks";
-import { askToNotify, expectedAt, saveAlert, unlockSound } from "../stopAlert";
+import { askToNotify, expectedAt, setNewAlert, unlockSound } from "../stopAlert";
 
 const CHOICES = [10, 20, 30, 60];
 
@@ -27,7 +27,7 @@ export function AlertForm({ status }: { status: TrainStatus }) {
     unlockSound();
     askToNotify();
     const { number, name, start_date: date } = status;
-    saveAlert({ train: { number, name }, date, station: { code: stop.code, name: stop.name }, minutes });
+    setNewAlert({ train: { number, name }, date, station: { code: stop.code, name: stop.name }, minutes });
   }
 
   return (
