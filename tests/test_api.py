@@ -98,5 +98,14 @@ def test_search(api):
     assert api.get("/api/search?q=de").status_code == 422
 
 
-def test_page_is_served(api):
-    assert "Live Train Status" in api.get("/").text
+def test_page_is_served_for_its_own_addresses(tmp_path):
+    (tmp_path / "index.html").write_text("the page")
+    client = TestClient(main.WebPage(directory=tmp_path, html=True))
+
+    assert client.get("/").text == "the page"
+    assert client.get("/train/12951").text == "the page"
+
+
+@pytest.mark.parametrize("path", ["/api/nothing", "/assets/old.js"])
+def test_missing_api_and_assets_are_not_the_page(api, path):
+    assert api.get(path).status_code == 404

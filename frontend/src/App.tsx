@@ -1,0 +1,39 @@
+import Box from "@mui/material/Box";
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import { useEffect } from "react";
+import { Route, Routes, useLocation, useParams, useSearchParams } from "react-router";
+
+import { TopBar } from "./components/TopBar";
+import { HomePage } from "./pages/HomePage";
+import { TrainPage } from "./pages/TrainPage";
+
+function TrainRoute() {
+  const { number = "" } = useParams();
+  const [params] = useSearchParams();
+  const date = params.get("date");
+  return <TrainPage key={`${number} ${date}`} number={number} date={date} />;
+}
+
+export function App() {
+  const { pathname } = useLocation();
+  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  return (
+    <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
+      <TopBar />
+      <Container component="main" sx={{ py: 2.5, flexGrow: 1 }}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/train/:number" element={<TrainRoute />} />
+          <Route path="*" element={<HomePage notice="That page does not exist. Search for a train instead." />} />
+        </Routes>
+      </Container>
+      <Container component="footer" sx={{ pb: 4 }}>
+        <Typography variant="body2" color="textSecondary">
+          Times are IST. Running data comes from RailYatri and can be late or wrong. Before you travel, check with the
+          station or call 139. Not affiliated with Indian Railways.
+        </Typography>
+      </Container>
+    </Box>
+  );
+}
