@@ -41,7 +41,8 @@ returns today's run as not started.
 The alert runs in the browser and nothing about it is stored on the server. It is kept in local storage,
 so it survives a reload. `AlertBar` is on every page: it loads the train's status every minute, also in a
 background tab, and compares the expected arrival with the clock every ten seconds. The rules are in
-`checkAlert` in `frontend/src/stopAlert.ts`.
+`checkAlert` in `frontend/src/stopAlert.ts`. With several tabs open, a browser lock lets only one of them
+sound. Locks need https or localhost; elsewhere each tab sounds.
 
 ## Building a station board
 

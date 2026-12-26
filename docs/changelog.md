@@ -4,10 +4,16 @@ Newest first. Each entry is one merged pull request, with the bugs that testing 
 
 ## Arrival alert
 
-27 December 2026
+27 December 2026, [PR #6](https://github.com/avinashgbhosale/live-train-status/pull/6)
 
 - Added an alert 10 to 60 minutes before the train reaches a chosen stop, with a sound, a message and a
   notification where the browser allows it.
+
+Fixed during testing:
+
+- After a reload the alert made no sound. The page now says that sound is off and turns it on at the
+  first tap.
+- With the site open in two tabs, both sounded.
 
 ## Station board
 

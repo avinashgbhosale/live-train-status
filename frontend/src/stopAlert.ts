@@ -79,19 +79,30 @@ export function checkAlert({ station, minutes }: StopAlert, status: TrainStatus,
 
 let audio: AudioContext | undefined;
 
-/** Browsers allow sound and ask about notifications only in reply to a click, so call this from one. */
-export function prepareSignals() {
+/** Browsers allow sound only after a click or key press on the page, so call this from one. */
+export function unlockSound() {
   try {
-    audio ??= new AudioContext();
+    if (!audio) {
+      audio = new AudioContext();
+      audio.onstatechange = () => listeners.forEach((listener) => listener());
+    }
     void audio.resume();
   } catch {
     // No sound here; the message on the page still shows.
   }
+}
+
+export function askToNotify() {
   if ("Notification" in window && Notification.permission === "default") void Notification.requestPermission();
 }
 
-export function signal(message: string) {
-  if (audio) {
+/** True where the browser has no sound at all, as there is then nothing to unlock. */
+const soundReady = () => !("AudioContext" in window) || audio?.state === "running";
+
+export const useSoundReady = () => useSyncExternalStore(subscribe, soundReady);
+
+function play(message: string) {
+  if (audio?.state === "running") {
     for (const start of [0, 0.5, 1]) {
       const tone = audio.createOscillator();
       const volume = audio.createGain();
@@ -108,4 +119,18 @@ export function signal(message: string) {
   } catch {
     // Missing on some browsers, and Android allows it only from an installed app.
   }
+}
+
+const CLAIM_MS = 3000;
+
+/** Signals from one tab only: the first holds a lock until the others have seen the alert go off. */
+export function signal({ train, date, station }: StopAlert, message: string) {
+  // Browsers offer locks only on https and localhost. Two sounds are better than none.
+  if (!("locks" in navigator)) return play(message);
+  const name = [KEY, train.number, date, station.code].join(" ");
+  void navigator.locks.request(name, { ifAvailable: true }, async (lock) => {
+    if (!lock) return;
+    play(message);
+    await new Promise((resolve) => setTimeout(resolve, CLAIM_MS));
+  });
 }

@@ -78,7 +78,8 @@ dismiss it. It also goes off if the train is cancelled or diverted away from you
   the alert. Do not rely on it to wake you.
 - The time follows the train's latest report, so it moves when the delay changes.
 - You can have one alert at a time. Setting another replaces it.
-- After reloading the page, some browsers play no sound until you click on it. The message still shows.
+- After reloading the page, browsers block sound until you tap or click on it. The alert says **Sound is
+  off** until you do.
 
 ## Save trains
 

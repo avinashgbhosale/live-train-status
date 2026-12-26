@@ -95,6 +95,42 @@ test("goes off once and stays until dismissed", async () => {
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
+test("asks for a tap when the browser blocks sound, then goes off with it", async () => {
+  const start = vi.fn();
+  class FakeAudio {
+    state = "suspended";
+    destination = {};
+    currentTime = 0;
+    onstatechange = () => {};
+    async resume() {
+      this.state = "running";
+      this.onstatechange();
+    }
+    createGain = () => ({ gain: {}, connect: vi.fn() });
+    createOscillator = () => ({ frequency: {}, connect: () => ({ connect: vi.fn() }), start, stop: vi.fn() });
+  }
+  vi.stubGlobal("AudioContext", FakeAudio);
+  mockApi({ "/api/trains/12951/status": statusWith({ actual_arrival: "2026-12-27T08:15+05:30" }) });
+  saveAlert({ ...alert, minutes: 10 });
+  renderApp();
+  await userEvent.click(await screen.findByText(/Sound is off/));
+  expect(screen.queryByText(/Sound is off/)).toBeNull();
+  act(() => saveAlert(alert));
+  expect(await screen.findByRole("alert")).toBeVisible();
+  expect(start).toHaveBeenCalledTimes(3);
+});
+
+test("stays quiet when another tab is already signalling", async () => {
+  const request = vi.fn(async (_name: string, _options: unknown, run: (lock: null) => unknown) => run(null));
+  vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { locks: { request } }));
+  mockApi({ "/api/trains/12951/status": statusWith({ actual_arrival: "2026-12-27T08:15+05:30" }) });
+  saveAlert(alert);
+  renderApp();
+  expect(await screen.findByRole("alert")).toBeVisible();
+  expect(request).toHaveBeenCalledTimes(1);
+  expect(notify).not.toHaveBeenCalled();
+});
+
 test("says when the train cannot be checked", async () => {
   mockApi({});
   saveAlert(alert);
