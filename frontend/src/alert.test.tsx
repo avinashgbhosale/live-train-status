@@ -95,7 +95,7 @@ test("goes off once and stays until dismissed", async () => {
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
-test("asks for a tap when the browser blocks sound, then goes off with it", async () => {
+test("asks for a tap when the browser blocks sound, then sounds even if another tab set the alert off", async () => {
   const start = vi.fn();
   class FakeAudio {
     state = "suspended";
@@ -115,8 +115,12 @@ test("asks for a tap when the browser blocks sound, then goes off with it", asyn
   renderApp();
   await userEvent.click(await screen.findByText(/Sound is off/));
   expect(screen.queryByText(/Sound is off/)).toBeNull();
-  act(() => saveAlert(alert));
-  expect(await screen.findByRole("alert")).toBeVisible();
+  const fired = JSON.stringify({ ...alert, message: "Set off by another tab." });
+  act(() => {
+    localStorage.setItem("stop-alert", fired);
+    window.dispatchEvent(new Event("storage"));
+  });
+  expect(await screen.findByRole("alert")).toHaveTextContent("Set off by another tab.");
   expect(start).toHaveBeenCalledTimes(3);
 });
 
@@ -127,7 +131,7 @@ test("stays quiet when another tab is already signalling", async () => {
   saveAlert(alert);
   renderApp();
   expect(await screen.findByRole("alert")).toBeVisible();
-  expect(request).toHaveBeenCalledTimes(1);
+  expect(request).toHaveBeenCalled();
   expect(notify).not.toHaveBeenCalled();
 });
 

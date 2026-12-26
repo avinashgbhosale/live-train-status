@@ -101,18 +101,20 @@ const soundReady = () => !("AudioContext" in window) || audio?.state === "runnin
 
 export const useSoundReady = () => useSyncExternalStore(subscribe, soundReady);
 
-function play(message: string) {
-  if (audio?.state === "running") {
-    for (const start of [0, 0.5, 1]) {
-      const tone = audio.createOscillator();
-      const volume = audio.createGain();
-      tone.frequency.value = 880;
-      volume.gain.value = 0.3;
-      tone.connect(volume).connect(audio.destination);
-      tone.start(audio.currentTime + start);
-      tone.stop(audio.currentTime + start + 0.3);
-    }
+function beep() {
+  if (!audio) return;
+  for (const start of [0, 0.5, 1]) {
+    const tone = audio.createOscillator();
+    const volume = audio.createGain();
+    tone.frequency.value = 880;
+    volume.gain.value = 0.3;
+    tone.connect(volume).connect(audio.destination);
+    tone.start(audio.currentTime + start);
+    tone.stop(audio.currentTime + start + 0.3);
   }
+}
+
+function notify(message: string) {
   navigator.vibrate?.([300, 200, 300, 200, 300]);
   try {
     if (Notification.permission === "granted") new Notification("Live Train Status", { body: message, tag: KEY });
@@ -123,14 +125,20 @@ function play(message: string) {
 
 const CLAIM_MS = 3000;
 
-/** Signals from one tab only: the first holds a lock until the others have seen the alert go off. */
-export function signal({ train, date, station }: StopAlert, message: string) {
+/** Runs in one tab only: the first holds a lock until the others have tried. */
+function inOneTab(name: string, run: () => void) {
   // Browsers offer locks only on https and localhost. Two sounds are better than none.
-  if (!("locks" in navigator)) return play(message);
-  const name = [KEY, train.number, date, station.code].join(" ");
+  if (!("locks" in navigator)) return run();
   void navigator.locks.request(name, { ifAvailable: true }, async (lock) => {
     if (!lock) return;
-    play(message);
+    run();
     await new Promise((resolve) => setTimeout(resolve, CLAIM_MS));
   });
+}
+
+/** Every open tab calls this as the alert goes off. Only tabs that can sound compete for the sound. */
+export function signal({ train, date, station }: StopAlert, message: string) {
+  const name = [KEY, train.number, date, station.code].join(" ");
+  if (audio?.state === "running") inOneTab(`${name} sound`, beep);
+  inOneTab(`${name} notice`, () => notify(message));
 }
