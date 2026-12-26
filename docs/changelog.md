@@ -2,9 +2,21 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
-## Documentation site
+## Station board
 
 27 December 2026
+
+- Added a board of the trains due at a station, with delay and platform.
+- Added `/api/stations/{code}/board`.
+
+Fixed during testing:
+
+- A train could show at a station because of a report from before it left. This also affected the train
+  page.
+
+## Documentation site
+
+27 December 2026, [PR #4](https://github.com/avinashgbhosale/live-train-status/pull/4)
 
 - Added this site, and a check that it builds in every pull request.
 

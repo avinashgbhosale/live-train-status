@@ -20,6 +20,20 @@ off and a date up to 120 days ahead, then choose **Find trains**.
   train really uses.
 - Only direct trains are listed.
 
+## See what is due at a station
+
+Under **Station board**, pick a station and choose **Show trains**.
+
+![Trains due at New Delhi](images/station.png)
+
+- The board lists trains planned from one hour ago to two hours ahead. Trains that have left are not
+  shown.
+- A train running later than that is missing from the board. Search for its number instead.
+- **No live report** means only the planned time is known. Local trains often have no reports, so this
+  does not mean they are on time.
+- The first look at a busy station can take 10 seconds, because each train is checked. The board
+  refreshes every two minutes.
+
 ## Read the status
 
 | The page says | Meaning |

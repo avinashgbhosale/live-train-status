@@ -6,6 +6,7 @@ The page uses these requests. A running app also has interactive documentation a
 | --- | --- |
 | `GET /api/search?q=deccan` | Up to 20 trains matching a name or number (3 to 60 characters) |
 | `GET /api/stations?q=pune` | Up to 20 stations matching a name or code (2 to 60 characters) |
+| `GET /api/stations/PUNE/board` | Trains due at a station, planned from 1 hour ago to 2 hours ahead |
 | `GET /api/trains-between?from=PUNE&to=CSMT&date=2026-12-28` | Direct trains that day. Today if there is no date, up to 120 days ahead |
 | `GET /api/trains/12951/status` | The run on its way now, otherwise today's run |
 | `GET /api/trains/12951/status?date=2026-12-26` | The run that started on that date, up to 4 days back |
@@ -17,6 +18,20 @@ Times carry the Indian offset, for example `2026-12-28T07:15+05:30`.
 | 404 | No such train or station |
 | 422 | A value is missing or out of range |
 | 502 | RailYatri did not answer or its reply could not be read |
+
+## Station board
+
+Each train has planned and expected times, `delay` in minutes, `platform`, and one of these states:
+
+| `state` | Meaning |
+| --- | --- |
+| `at` | At the station now |
+| `expected` | On its way, with a live delay |
+| `planned` | No live report in the last three hours, so only planned times |
+| `cancelled` | This run is cancelled |
+| `diverted` | The train is taking a route that misses this station |
+
+`unchecked` is the number of trains left out because their live status did not load.
 
 ## Trains between stations
 

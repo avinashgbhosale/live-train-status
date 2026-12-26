@@ -3,6 +3,7 @@
 Web app that shows where an Indian train is right now.
 
 - Search by train number or name, or find the direct trains between two stations
+- Live board of the trains due at a station
 - Current position, delay and expected time at the next stop
 - Route map with the train on it
 - Planned and actual times, platform and delay for every station
@@ -47,6 +48,7 @@ Open http://localhost:8000. No API key is needed.
 | --- | --- |
 | `GET /api/search?q=deccan` | Trains matching a name or number (3 characters or more) |
 | `GET /api/stations?q=pune` | Stations matching a name or code (2 characters or more) |
+| `GET /api/stations/PUNE/board` | Trains due at a station, planned from 1 hour ago to 2 hours ahead |
 | `GET /api/trains-between?from=PUNE&to=CSMT&date=2026-12-28` | Direct trains that day, today if there is no date |
 | `GET /api/trains/12951/status` | The run that is on its way now, otherwise today's run |
 | `GET /api/trains/12951/status?date=2026-12-26` | The run that started on that date |
@@ -56,7 +58,7 @@ Interactive docs are at `/docs`.
 ## Where the data comes from
 
 Indian Railways has no open public API for running status. The app reads RailYatri's public search,
-timetable and live status pages. This is not an official or guaranteed interface: if RailYatri changes its
+timetable, station and live status pages. This is not an official or guaranteed interface: if RailYatri changes its
 pages, `app/railyatri.py` needs an update. Live status is cached for 30 seconds so that many
 viewers of one train cause one upstream request.
 
@@ -76,8 +78,8 @@ page opens on http://localhost:5173, reloads as you edit and sends API calls to 
 
 Install the API's development tools with `pip install -r requirements-dev.txt`.
 
-- `app/railyatri.py` fetches the data. `app/status.py` turns it into a live status and
-  `app/journeys.py` into the trains between two stations
+- `app/railyatri.py` fetches the data. `app/status.py` turns it into a live status,
+  `app/journeys.py` into the trains between two stations and `app/board.py` into a station board
 - `frontend/src/pages/` and `frontend/src/components/` are the page, built with React and Material UI
 - `docs/` is the documentation site. Add an entry to `docs/changelog.md` in every pull request, and
   preview the site with `pip install -r requirements-docs.txt` and `mkdocs serve -a localhost:8001`
