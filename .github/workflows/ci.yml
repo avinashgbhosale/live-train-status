@@ -34,3 +34,10 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t live-train-status .
+      - run: docker run -d -p 8000:8000 live-train-status
+      - run: curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 http://localhost:8000/train/12951
