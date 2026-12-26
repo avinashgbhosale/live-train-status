@@ -1,0 +1,89 @@
+export interface Station {
+  code: string;
+  name: string;
+}
+
+export interface Train {
+  number: string;
+  name: string;
+}
+
+export interface TrainMatch extends Train {
+  source: Station;
+  destination: Station;
+}
+
+export type RunState = "running" | "arrived" | "cancelled" | "not_running" | "not_started";
+export type StopStatus = "departed" | "at" | "upcoming" | "skipped" | "unreported" | "planned";
+
+export interface Stop extends Station {
+  km: number;
+  platform: number | null;
+  halt: number | null;
+  arrival: string | null;
+  departure: string | null;
+  actual_arrival: string | null;
+  actual_departure: string | null;
+  delay: number | null;
+  status: StopStatus;
+}
+
+export interface Position {
+  station: Station;
+  kind: "at" | "departed" | "passed";
+  time: string;
+  ahead_km: number;
+  km: number;
+  point: [number, number] | null;
+}
+
+export interface TrainStatus extends TrainMatch {
+  run_days: string[];
+  start_date: string;
+  dates: { date: string; runs: boolean }[];
+  state: RunState;
+  message: string | null;
+  alert: string | null;
+  delay: number;
+  position: Position | null;
+  next_stop: Stop | null;
+  total_km: number | null;
+  updated_at: string | null;
+  stale: boolean;
+  stops: Stop[];
+  track: [lat: number, lng: number, km: number][];
+}
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number | null,
+  ) {
+    super(message);
+  }
+}
+
+async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(url, { signal });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new ApiError("Could not reach the server. Check your connection and try again.", null);
+  }
+  const body = await response.json().catch(() => null);
+  if (!response.ok) {
+    const detail = typeof body?.detail === "string" ? body.detail : "Something went wrong. Please try again.";
+    throw new ApiError(detail, response.status);
+  }
+  return body as T;
+}
+
+export const searchTrains = (query: string, signal?: AbortSignal) =>
+  getJson<TrainMatch[]>(`/api/search?${new URLSearchParams({ q: query })}`, signal);
+
+export const getTrainStatus = (number: string, date: string | null, signal?: AbortSignal) =>
+  getJson<TrainStatus>(
+    `/api/trains/${encodeURIComponent(number)}/status${date ? `?${new URLSearchParams({ date })}` : ""}`,
+    signal,
+  );

@@ -3,3 +3,5 @@
 __pycache__
 tests
 .github
+frontend/node_modules
+frontend/dist

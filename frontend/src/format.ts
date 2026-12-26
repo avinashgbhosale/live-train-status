@@ -1,0 +1,60 @@
+import type { Stop, TrainStatus } from "./api";
+
+/** Times arrive as IST strings, so slicing keeps them in IST wherever the viewer is. */
+export const clock = (iso: string | null) => (iso ? iso.slice(11, 16) : "");
+
+export const dateLabel = (isoDate: string) =>
+  new Date(`${isoDate.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    timeZone: "UTC",
+  });
+
+export function duration(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (!hours) return `${rest} min`;
+  return rest ? `${hours} h ${rest} min` : `${hours} h`;
+}
+
+export function delayLabel(minutes: number) {
+  if (minutes > 0) return `${duration(minutes)} late`;
+  if (minutes < 0) return `${duration(-minutes)} early`;
+  return "On time";
+}
+
+export const minutesSince = (iso: string, now: number) =>
+  Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
+
+export function headline({ state, position, stops }: TrainStatus) {
+  if (state === "running" && position) {
+    const verb = { at: "At", departed: "Left", passed: "Passed" }[position.kind];
+    return `${verb} ${position.station.name}`;
+  }
+  if (state === "arrived" && position) return `Reached ${position.station.name}`;
+  if (state === "cancelled") return "Cancelled";
+  if (state === "not_running") return "Does not run on this day";
+  const departure = stops[0]?.departure;
+  return departure ? `Starts at ${clock(departure)}` : "Not started yet";
+}
+
+export function detail(status: TrainStatus) {
+  const { state, position } = status;
+  if (state === "running" && position) {
+    const ahead = position.ahead_km > 0 ? `, now about ${position.ahead_km} km further on` : "";
+    return `${position.kind === "at" ? "Arrived at" : "at"} ${position.time}${ahead}`;
+  }
+  if (state === "arrived" && position) return `at ${position.time}`;
+  if (state === "cancelled") return status.message;
+  if (state === "not_running") {
+    return `Runs on ${status.run_days.map((day) => day[0] + day.slice(1).toLowerCase()).join(", ")}`;
+  }
+  return `from ${status.source.name}, ${dateLabel(status.start_date)}`;
+}
+
+export function stopNote(stop: Stop) {
+  if (stop.status === "skipped") return "Not served, train diverted";
+  if (stop.status === "unreported") return "No report";
+  return stop.delay === null ? null : delayLabel(stop.delay);
+}

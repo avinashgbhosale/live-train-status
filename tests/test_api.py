@@ -5,6 +5,8 @@ from pathlib import Path
 import httpx
 import pytest
 from fastapi.testclient import TestClient
+from starlette.applications import Starlette
+from starlette.routing import Mount
 
 from app import main
 from app.railyatri import RailYatriClient
@@ -98,5 +100,21 @@ def test_search(api):
     assert api.get("/api/search?q=de").status_code == 422
 
 
-def test_page_is_served(api):
-    assert "Live Train Status" in api.get("/").text
+@pytest.fixture
+def built_page(tmp_path):
+    (tmp_path / "index.html").write_text("the page")
+    return TestClient(Starlette(routes=[Mount("/", main.WebPage(directory=tmp_path, html=True))]))
+
+
+@pytest.mark.parametrize("path", ["/", "/train/12951"])
+def test_page_is_served_for_its_own_addresses(built_page, path):
+    assert built_page.get(path).text == "the page"
+
+
+@pytest.mark.parametrize("path", ["/api/nothing", "/assets/old.js"])
+def test_missing_api_and_assets_are_not_the_page(built_page, path):
+    assert built_page.get(path).status_code == 404
+
+
+def test_unknown_api_address_is_not_found(api):
+    assert api.get("/api/nothing").status_code == 404

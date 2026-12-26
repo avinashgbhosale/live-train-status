@@ -1,0 +1,92 @@
+import Alert from "@mui/material/Alert";
+import Box from "@mui/material/Box";
+import Paper from "@mui/material/Paper";
+import Skeleton from "@mui/material/Skeleton";
+import Typography from "@mui/material/Typography";
+import { useQuery } from "@tanstack/react-query";
+import { lazy, Suspense, useEffect } from "react";
+
+import { getTrainStatus, type TrainStatus } from "../api";
+import { RunPicker } from "../components/RunPicker";
+import { StationTimeline } from "../components/StationTimeline";
+import { StatusBoard } from "../components/StatusBoard";
+import { headline } from "../format";
+import { useTitle } from "../hooks";
+import { rememberTrain } from "../trainLists";
+import { HomePage } from "./HomePage";
+
+const REFRESH_MS = 60_000;
+const RouteMap = lazy(() => import("../components/RouteMap"));
+
+const canChange = (status?: TrainStatus) => status?.state === "running" || status?.state === "not_started";
+
+const columns = {
+  display: "grid",
+  gap: 2.5,
+  alignItems: "start",
+  gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.15fr) minmax(0, 1fr)" },
+};
+
+export function TrainPage({ number, date }: { number: string; date: string | null }) {
+  const { data, error, isFetching, refetch } = useQuery({
+    queryKey: ["status", number, date],
+    queryFn: ({ signal }) => getTrainStatus(number, date, signal),
+    staleTime: REFRESH_MS,
+    refetchInterval: ({ state }) => canChange(state.data) && REFRESH_MS,
+    refetchOnWindowFocus: ({ state }) => canChange(state.data),
+  });
+  useTitle(data && `${data.number} ${headline(data)}`);
+
+  const name = data?.name;
+  useEffect(() => {
+    if (name) rememberTrain({ number, name });
+  }, [number, name]);
+
+  if (!data) {
+    if (error) return <HomePage notice={error.message} />;
+    return (
+      <Box role="status" aria-label="Getting live status">
+        <Skeleton variant="rounded" height={260} />
+        <Skeleton variant="rounded" height={42} sx={{ my: 2 }} />
+        <Box sx={columns}>
+          <Skeleton variant="rounded" height={420} />
+          <Skeleton variant="rounded" height={420} />
+        </Box>
+      </Box>
+    );
+  }
+
+  return (
+    <>
+      {error && (
+        <Alert severity="warning" variant="outlined" sx={{ mb: 2 }}>
+          Could not refresh. Showing the last status. {error.message}
+        </Alert>
+      )}
+      <StatusBoard status={data} refreshing={isFetching} onRefresh={() => refetch()} />
+      <RunPicker status={data} />
+      <Box sx={columns}>
+        <Paper component="section" variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, order: { xs: 1, md: 0 } }}>
+          <Typography variant="h2" gutterBottom>
+            Stations
+          </Typography>
+          <StationTimeline status={data} />
+        </Paper>
+        {data.track.length > 1 && (
+          <Paper
+            component="section"
+            variant="outlined"
+            sx={{ p: { xs: 2, md: 2.5 }, position: { md: "sticky" }, top: 16 }}
+          >
+            <Typography variant="h2" gutterBottom>
+              Route map
+            </Typography>
+            <Suspense fallback={<Skeleton variant="rounded" height={300} />}>
+              <RouteMap status={data} />
+            </Suspense>
+          </Paper>
+        )}
+      </Box>
+    </>
+  );
+}

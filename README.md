@@ -12,9 +12,20 @@ Web app that shows where an Indian train is right now.
 
 ## Run it
 
-With Python 3.10 or newer:
+With Docker:
 
 ```
+docker build -t live-train-status .
+docker run --rm -p 8000:8000 live-train-status
+```
+
+Without Docker you need Python 3.10 or newer and Node.js 22 or newer. Build the page:
+
+```
+cd frontend
+npm ci
+npm run build
+cd ..
 python -m venv .venv
 ```
 
@@ -23,13 +34,6 @@ Activate it with `.venv\Scripts\activate` on Windows or `source .venv/bin/activa
 ```
 pip install -r requirements.txt
 uvicorn app.main:app
-```
-
-With Docker:
-
-```
-docker build -t live-train-status .
-docker run --rm -p 8000:8000 live-train-status
 ```
 
 Open http://localhost:8000. No API key is needed.
@@ -56,12 +60,16 @@ before running it as a public or commercial service. Map tiles come from OpenStr
 
 ## Develop
 
-```
-pip install -r requirements-dev.txt
-pytest
-ruff check .
-ruff format .
-```
+Run the API with `uvicorn app.main:app --reload` and the page with `npm run dev` in `frontend/`. The
+page opens on http://localhost:5173, reloads as you edit and sends API calls to port 8000.
 
-`app/railyatri.py` fetches the data, `app/status.py` turns it into the status the page shows, and
-`app/static/` is the page itself (plain HTML, CSS and JavaScript, no build step).
+| Check | API | Page (in `frontend/`) |
+| --- | --- | --- |
+| Tests | `pytest` | `npm test` |
+| Lint | `ruff check .` | `npm run lint` |
+| Format or types | `ruff format .` | `npm run build` |
+
+Install the API's development tools with `pip install -r requirements-dev.txt`.
+
+- `app/railyatri.py` fetches the data and `app/status.py` turns it into the status the page shows
+- `frontend/src/pages/` and `frontend/src/components/` are the page, built with React and Material UI

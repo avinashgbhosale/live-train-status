@@ -8,11 +8,14 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi import Path as PathParam
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.responses import Response
+from starlette.types import Scope
 
 from app.railyatri import RailYatriClient, TrainNotFound, UpstreamError
 from app.status import IST, MAX_DAYS_AGO, WEEKDAYS, build_status, tidy_search_result
 
-STATIC = Path(__file__).parent / "static"
+PAGE = Path(__file__).parent.parent / "frontend" / "dist"
 LATE_RUNNING_ALLOWANCE = timedelta(hours=12)
 
 
@@ -83,4 +86,19 @@ async def current_run(client: RailYatriClient, number: str, now: datetime) -> di
     return today
 
 
-app.mount("/", StaticFiles(directory=STATIC, html=True), name="static")
+class WebPage(StaticFiles):
+    """Serves the built page, which does its own routing for addresses such as /train/12951."""
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as error:
+            is_page = not path.startswith(("api/", "assets/"))
+            if error.status_code != 404 or not is_page:
+                raise
+            return await super().get_response("index.html", scope)
+
+
+# Without a build the API still works on its own, for example behind the Vite dev server.
+if PAGE.is_dir():
+    app.mount("/", WebPage(directory=PAGE, html=True), name="page")
