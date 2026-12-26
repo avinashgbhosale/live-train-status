@@ -36,6 +36,14 @@ Without a date, the API returns today's run if it has started. Otherwise it look
 run that is still moving, allowing for up to 12 hours of delay, and returns that. If there is none, it
 returns today's run as not started.
 
+## Arrival alert
+
+The alert runs in the browser and nothing about it is stored on the server. It is kept in local storage,
+so it survives a reload. `AlertBar` is on every page: it loads the train's status every minute, also in a
+background tab, and compares the expected arrival with the clock every ten seconds. The rules are in
+`checkAlert` in `frontend/src/stopAlert.ts`. With several tabs open, a browser lock lets only one of them
+sound. Locks need https or localhost; elsewhere each tab sounds.
+
 ## Building a station board
 
 1. The station's page lists every train that calls there. Those planned from one hour ago to two hours

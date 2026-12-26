@@ -4,6 +4,7 @@ import Typography from "@mui/material/Typography";
 import { useEffect } from "react";
 import { Route, Routes, useLocation, useParams, useSearchParams } from "react-router";
 
+import { AlertBar } from "./components/AlertBar";
 import { TopBar } from "./components/TopBar";
 import { BetweenPage } from "./pages/BetweenPage";
 import { HomePage } from "./pages/HomePage";
@@ -38,6 +39,7 @@ export function App() {
     <Box sx={{ minHeight: "100dvh", display: "flex", flexDirection: "column" }}>
       <TopBar />
       <Container component="main" sx={{ py: 2.5, flexGrow: 1 }}>
+        <AlertBar />
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/train/:number" element={<TrainRoute />} />

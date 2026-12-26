@@ -4,6 +4,7 @@ Web app that shows where an Indian train is right now.
 
 - Search by train number or name, or find the direct trains between two stations
 - Live board of the trains due at a station
+- Alert before the train reaches your stop, while the site is open
 - Current position, delay and expected time at the next stop
 - Route map with the train on it
 - Planned and actual times, platform and delay for every station
