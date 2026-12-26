@@ -353,10 +353,10 @@ function route() {
   $("search").value = "";
   closeSuggestions();
   notify();
+  document.title = "Live Train Status";
   if (number) {
     load();
   } else {
-    document.title = "Live Train Status";
     renderHome();
     show("home");
   }
@@ -378,13 +378,18 @@ function refreshIfDue() {
 
 const search = { timer: null, request: null, active: -1 };
 
-function closeSuggestions() {
+function clearSelection() {
   clearTimeout(search.timer);
   search.request?.abort();
   search.active = -1;
+  $("suggestions").querySelector('[aria-selected="true"]')?.setAttribute("aria-selected", "false");
+  $("search").removeAttribute("aria-activedescendant");
+}
+
+function closeSuggestions() {
+  clearSelection();
   $("suggestions").hidden = true;
   $("search").setAttribute("aria-expanded", "false");
-  $("search").removeAttribute("aria-activedescendant");
 }
 
 function showSuggestions(items) {
@@ -427,7 +432,7 @@ function moveSelection(step) {
 }
 
 $("search").addEventListener("input", () => {
-  clearTimeout(search.timer);
+  clearSelection();
   search.timer = setTimeout(suggest, 250);
 });
 $("search").addEventListener("keydown", (event) => {
