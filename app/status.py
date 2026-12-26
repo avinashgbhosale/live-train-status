@@ -42,7 +42,7 @@ def station(code: str | None, name: str | None) -> dict[str, str]:
 
 
 def build_status(page: dict[str, Any], now: datetime) -> dict[str, Any]:
-    live = page["ltsData"]
+    live = drop_early_report(page["ltsData"])
     start = date.fromisoformat(live["train_start_date"])
     timetable = pick_timetable(page.get("timeTableData") or [], start)
     route = timetable.get("route") or []
@@ -76,6 +76,19 @@ def build_status(page: dict[str, Any], now: datetime) -> dict[str, Any]:
         "stops": stops,
         "track": track,
     }
+
+
+def drop_early_report(live: dict[str, Any]) -> dict[str, Any]:
+    """Some runs carry a report from before they left, which belongs to an earlier run."""
+    reported = parse_update_time(live.get("update_time"))
+    try:
+        starts = datetime.strptime(live.get("std") or "", "%Y-%m-%d %H:%M").replace(tzinfo=IST)
+    except ValueError:
+        return live
+    if reported is None or reported >= starts or not live.get("current_station_code"):
+        return live
+    unreported = dict.fromkeys(["current_station_code", "delay", "at_dstn", "update_time"])
+    return {**live, **unreported, "previous_stations": [], "upcoming_stations": []}
 
 
 def find_state(live: dict[str, Any]) -> str:

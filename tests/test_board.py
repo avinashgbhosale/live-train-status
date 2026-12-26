@@ -1,0 +1,117 @@
+from datetime import datetime
+
+import httpx
+import pytest
+
+from app import main
+from app.board import board_row, due_calls, parse_calls
+from app.status import IST, build_status
+from tests.test_api import api, load_run, page, upstream  # noqa: F401
+
+
+def row(name, arrives, departs, days):
+    cells = [f'<a href="#">{name}</a>', arrives, departs, "-", days, "Book"]
+    return f'<tr class="hide_list">{"".join(f"<td> {cell} </td>" for cell in cells)}</tr>'
+
+
+def at(hour, minute=0, day=27):
+    return datetime(2026, 12, day, hour, minute, tzinfo=IST)
+
+
+@pytest.fixture
+def station(api, upstream, monkeypatch):  # noqa: F811
+    """The board at New Delhi at 07:00, where 12951 is due at 08:32."""
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return at(7).astimezone(tz)
+
+    monkeypatch.setattr(main, "datetime", Clock)
+    upstream["rows"] = [row("RAJDHANI (12951)", "08:32", "ENDS", "S, M")]
+    runs = {"0": "not_started", "1": "running", "2": "arrived"}
+
+    def respond(request):
+        if request.url.host == "api.railyatri.in":
+            items = [{"station_code": "NDLS", "station_name": "NEW DELHI"}]
+            return httpx.Response(200, json={"items": items})
+        if "/stations/" in request.url.path:
+            rows = upstream["rows"]
+            return httpx.Response(200, text="".join(rows)) if rows else httpx.Response(404)
+        if not request.url.path.endswith("/12951"):
+            return httpx.Response(500)
+        return page(load_run(runs[request.url.params["start_day"]]))
+
+    upstream["respond"] = respond
+    return lambda: api.get("/api/stations/ndls/board")
+
+
+def test_board_uses_the_run_due_at_this_station(station, upstream):  # noqa: F811
+    board = station().json()
+    assert board["station"] == {"code": "NDLS", "name": "New Delhi"}
+    assert [(t["number"], t["start_date"], t["state"]) for t in board["trains"]] == [
+        ("12951", "2026-12-26", "expected")
+    ]
+    assert board["trains"][0]["arrival"] == "2026-12-27T08:32+05:30"
+    calls = len(upstream["calls"])
+    station()
+    assert len(upstream["calls"]) == calls
+
+
+def test_board_counts_trains_it_could_not_check(station, upstream):  # noqa: F811
+    upstream["rows"].append(row("OTHER (12952)", "08:00", "08:05", ""))
+    board = station().json()
+    assert (len(board["trains"]), board["unchecked"]) == (1, 1)
+
+
+def test_board_fails_when_no_train_can_be_checked(station, upstream):  # noqa: F811
+    upstream["rows"] = [row("OTHER (12952)", "08:00", "08:05", "")]
+    assert station().status_code == 502
+
+
+def test_station_without_a_timetable_page(station, upstream):  # noqa: F811
+    upstream["rows"] = []
+    assert station().json()["trains"] == []
+
+
+def test_calls_are_read_from_the_station_page():
+    rows = row("A &amp; B Exp (12124)", "START", "07:15", "S, M") + row("Bad (1)", "x", "y", "")
+    [call] = parse_calls(rows)
+    assert (call["number"], call["name"], call["days"]) == ("12124", "A & B Exp", {"S", "M"})
+    assert (call["clock"].hour, call["clock"].minute) == (7, 15)
+
+
+@pytest.mark.parametrize(
+    ("clock", "days", "now", "due"),
+    [
+        ("06:00", "S", at(7), [at(6)]),
+        ("05:59", "S", at(7), []),
+        ("09:01", "S", at(7), []),
+        ("00:30", "M", at(23), [at(0, 30, day=28)]),
+        ("23:30", "S", at(0, 15), [at(23, 30, day=26)]),
+        ("08:00", "W", at(7), []),
+        ("08:00", "", at(7), [at(8)]),
+    ],
+)
+def test_due_calls(clock, days, now, due):
+    calls = parse_calls(row("X (12124)", clock, clock, days))
+    assert [moment for _, moment in due_calls(calls, now)] == due
+
+
+@pytest.mark.parametrize(
+    ("status", "stop", "state"),
+    [
+        ({}, {}, "expected"),
+        ({}, {"status": "at"}, "at"),
+        ({}, {"status": "skipped"}, "diverted"),
+        ({}, {"delay": None}, "planned"),
+        ({"stale": True}, {"status": "at"}, "planned"),
+        ({"state": "cancelled"}, {"status": "planned"}, "cancelled"),
+        ({"state": "not_running"}, {}, None),
+        ({}, {"status": "departed"}, None),
+    ],
+)
+def test_board_row_state(status, stop, state):
+    run = build_status(load_run("running"), at(4, 30))
+    result = board_row({**run, **status}, {**run["next_stop"], **stop})
+    assert (result and result["state"]) == state

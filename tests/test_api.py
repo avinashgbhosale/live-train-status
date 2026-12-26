@@ -45,7 +45,7 @@ def api(upstream, monkeypatch):
             train = {"train_number": "12123", "train_name": "Deccan Queen", "src_stn_code": "CSMT"}
             return httpx.Response(200, json={"success": True, "trains": [train]})
         name = RUNS[request.url.params["start_day"]]
-        return page(json.loads((FIXTURES / f"{name}.json").read_text()))
+        return page(load_run(name))
 
     monkeypatch.setattr(main, "datetime", FixedDatetime)
     monkeypatch.setattr(
@@ -53,6 +53,10 @@ def api(upstream, monkeypatch):
     )
     with TestClient(main.app) as client:
         yield client
+
+
+def load_run(name):
+    return json.loads((FIXTURES / f"{name}.json").read_text())
 
 
 def page(props):
