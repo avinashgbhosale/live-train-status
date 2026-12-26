@@ -99,5 +99,6 @@ class WebPage(StaticFiles):
             return await super().get_response("index.html", scope)
 
 
-# The API also works on its own, for example behind the Vite dev server, so a missing build is fine.
-app.mount("/", WebPage(directory=PAGE, html=True, check_dir=False), name="page")
+# Without a build the API still works on its own, for example behind the Vite dev server.
+if PAGE.is_dir():
+    app.mount("/", WebPage(directory=PAGE, html=True), name="page")
