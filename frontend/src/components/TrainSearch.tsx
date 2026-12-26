@@ -1,9 +1,6 @@
-import ClearIcon from "@mui/icons-material/Clear";
 import Autocomplete from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import IconButton from "@mui/material/IconButton";
-import InputAdornment from "@mui/material/InputAdornment";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { type SubmitEvent, useRef, useState } from "react";
@@ -12,6 +9,7 @@ import { useNavigate } from "react-router";
 import { searchTrains, type TrainMatch } from "../api";
 import { useSuggestions } from "../hooks";
 import { INK, YELLOW } from "../theme";
+import { ClearButton } from "./ClearButton";
 
 const MIN_LETTERS = 3;
 
@@ -93,16 +91,9 @@ export function TrainSearch() {
             placeholder="Train number or name"
             slotProps={{
               ...params.slotProps,
-              // Autocomplete only offers its own clear button once an option is held as the value.
               input: {
                 ...params.slotProps.input,
-                endAdornment: text && (
-                  <InputAdornment position="end">
-                    <IconButton size="small" aria-label="Clear" onClick={clear} sx={{ color: INK }}>
-                      <ClearIcon fontSize="small" />
-                    </IconButton>
-                  </InputAdornment>
-                ),
+                endAdornment: text && <ClearButton onClick={clear} />,
               },
               htmlInput: {
                 ...params.slotProps.htmlInput,

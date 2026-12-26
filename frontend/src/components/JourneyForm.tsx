@@ -5,29 +5,50 @@ import IconButton from "@mui/material/IconButton";
 import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
 import Tooltip from "@mui/material/Tooltip";
-import { type SubmitEvent, useState } from "react";
+import { type SubmitEvent, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { searchStations, type Station } from "../api";
 import { addDays, istNow } from "../format";
 import { useSuggestions } from "../hooks";
+import { ClearButton } from "./ClearButton";
 
 const MIN_LETTERS = 2;
 const MAX_DAYS_AHEAD = 120;
 
 const stationLabel = ({ name, code }: Station) => `${name} (${code})`;
 
-interface StationFieldProps {
-  label: string;
-  value: Station | null;
-  problem?: string;
-  onChange: (station: Station | null) => void;
+/** `station` is only set while `text` is its label, so edited text never stands for an earlier choice. */
+interface Choice {
+  station: Station | null;
+  text: string;
 }
 
-function StationField({ label, value, problem, onChange }: StationFieldProps) {
-  const [text, setText] = useState(value ? stationLabel(value) : "");
-  const typed = value && text === stationLabel(value) ? "" : text;
-  const { options, loading, error, longEnough } = useSuggestions("stations", typed, MIN_LETTERS, searchStations);
+const NONE: Choice = { station: null, text: "" };
+const choiceOf = (station?: Station | null): Choice =>
+  station ? { station, text: stationLabel(station) } : NONE;
+
+interface StationFieldProps {
+  label: string;
+  choice: Choice;
+  problem?: string;
+  onChange: (choice: Choice) => void;
+}
+
+function StationField({ label, choice, problem, onChange }: StationFieldProps) {
+  const input = useRef<HTMLInputElement>(null);
+  const { station, text } = choice;
+  const { options, loading, error, longEnough } = useSuggestions(
+    "stations",
+    station ? "" : text,
+    MIN_LETTERS,
+    searchStations,
+  );
+
+  function clear() {
+    onChange(NONE);
+    input.current?.focus();
+  }
 
   let emptyText = "No stations match.";
   if (!longEnough) emptyText = "Type a station name or code.";
@@ -35,21 +56,37 @@ function StationField({ label, value, problem, onChange }: StationFieldProps) {
 
   return (
     <Autocomplete<Station>
-      value={value}
+      value={station}
       inputValue={text}
       options={options}
       loading={loading}
       loadingText="Searching…"
       noOptionsText={emptyText}
       autoHighlight
+      clearOnBlur={false}
       forcePopupIcon={false}
       filterOptions={(stations) => stations}
       getOptionLabel={stationLabel}
       getOptionKey={(station) => station.code}
       isOptionEqualToValue={(option, chosen) => option.code === chosen.code}
-      onInputChange={(_, next) => setText(next)}
-      onChange={(_, station) => onChange(station)}
-      renderInput={(params) => <TextField {...params} label={label} error={!!problem} helperText={problem} />}
+      onInputChange={(_, next, reason) => reason === "input" && onChange({ station: null, text: next })}
+      onChange={(_, chosen) => chosen && onChange(choiceOf(chosen))}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          inputRef={input}
+          label={label}
+          error={!!problem}
+          helperText={problem}
+          slotProps={{
+            ...params.slotProps,
+            input: {
+              ...params.slotProps.input,
+              endAdornment: text && <ClearButton label={`Clear ${label}`} onClick={clear} />,
+            },
+          }}
+        />
+      )}
     />
   );
 }
@@ -64,24 +101,24 @@ export function JourneyForm({ from: initialFrom, to: initialTo, date: initialDat
   const navigate = useNavigate();
   const [today] = useState(() => istNow(Date.now()).slice(0, 10));
   const lastDay = addDays(today, MAX_DAYS_AHEAD);
-  const [from, setFrom] = useState(initialFrom ?? null);
-  const [to, setTo] = useState(initialTo ?? null);
+  const [from, setFrom] = useState(() => choiceOf(initialFrom));
+  const [to, setTo] = useState(() => choiceOf(initialTo));
   const [date, setDate] = useState(initialDate ?? today);
   const [submitted, setSubmitted] = useState(false);
 
   const problems: Record<"from" | "to" | "date", string | undefined> = {
-    from: from ? undefined : "Choose a station from the list.",
-    to: to ? undefined : "Choose a station from the list.",
+    from: from.station ? undefined : "Choose a station from the list.",
+    to: to.station ? undefined : "Choose a station from the list.",
     date: date >= today && date <= lastDay ? undefined : `Choose a date up to ${MAX_DAYS_AHEAD} days ahead.`,
   };
-  if (from && from.code === to?.code) problems.to = "Choose a different station.";
+  if (from.station && from.station.code === to.station?.code) problems.to = "Choose a different station.";
   const shown: Partial<typeof problems> = submitted ? problems : {};
 
   function submit(event: SubmitEvent) {
     event.preventDefault();
     setSubmitted(true);
-    if (!from || !to || problems.to || problems.date) return;
-    navigate(`/between/${from.code}/${to.code}?date=${date}`);
+    if (!from.station || !to.station || problems.to || problems.date) return;
+    navigate(`/between/${from.station.code}/${to.station.code}?date=${date}`);
   }
 
   function swap() {
@@ -105,7 +142,7 @@ export function JourneyForm({ from: initialFrom, to: initialTo, date: initialDat
         "& > :not(button)": { gridColumn: { xs: "1 / 2", md: "auto" } },
       }}
     >
-      <StationField label="From" value={from} problem={shown.from} onChange={setFrom} />
+      <StationField label="From" choice={from} problem={shown.from} onChange={setFrom} />
       <Tooltip title="Swap stations">
         <IconButton
           aria-label="Swap stations"
@@ -115,7 +152,7 @@ export function JourneyForm({ from: initialFrom, to: initialTo, date: initialDat
           <SwapHorizIcon sx={{ rotate: { xs: "90deg", md: "0deg" } }} />
         </IconButton>
       </Tooltip>
-      <StationField label="To" value={to} problem={shown.to} onChange={setTo} />
+      <StationField label="To" choice={to} problem={shown.to} onChange={setTo} />
       <TextField
         type="date"
         label="Date"

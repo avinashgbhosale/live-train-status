@@ -1,4 +1,4 @@
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
@@ -78,6 +78,25 @@ test("asks for stations picked from the list", async () => {
   await choose("To", "pune", /Pune Jn/);
   expect(screen.getByText("Choose a different station.")).toBeVisible();
   expect(address()).toBe("/");
+});
+
+test.each([
+  ["Enter", () => userEvent.keyboard("{Enter}")],
+  ["Find trains", () => userEvent.click(screen.getByRole("button", { name: "Find trains" }))],
+])("typing over a chosen station drops it before %s", async (_, submit) => {
+  mockApi({ "/api/stations?q=ndls": [], "/api/stations": [PUNE, CSMT] });
+  renderApp();
+  await choose("From", "pune", /Pune Jn/);
+  await choose("To", "mumbai", /Mumbai CSMT/);
+  const to = screen.getByRole("combobox", { name: "To" });
+  await userEvent.tripleClick(to);
+  await userEvent.keyboard("ndls");
+  await submit();
+  expect(address()).toBe("/");
+  expect(screen.getByText("Choose a station from the list.")).toBeVisible();
+  expect(to).toHaveValue("ndls");
+  await userEvent.click(within(screen.getByRole("form")).getByRole("button", { name: "Clear To" }));
+  expect(to).toHaveValue("");
 });
 
 test("lists later trains first and opens the run that will reach the station", async () => {
