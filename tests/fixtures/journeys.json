@@ -1,0 +1,83 @@
+[
+ {
+  "train_number": "22226",
+  "train_name": "Vande Bharat Express",
+  "from": "PUNE",
+  "from_station_name": "PUNE JN",
+  "from_std": "09:20",
+  "from_day": 0,
+  "to": "CSMT",
+  "to_station_name": "MUMBAI CSMT",
+  "to_sta": "12:35",
+  "to_day": 0,
+  "duration_min": 195,
+  "distance": 191.0,
+  "run_days": [
+   "Mon",
+   "Tue",
+   "Wed",
+   "Fri",
+   "Sat",
+   "Sun"
+  ]
+ },
+ {
+  "train_number": "22193",
+  "train_name": "Daund - Gwalior SF Express",
+  "from": "PUNE",
+  "from_station_name": "PUNE JN",
+  "from_std": "00:25",
+  "from_day": 1,
+  "to": "PNVL",
+  "to_station_name": "PANVEL",
+  "to_sta": "02:45",
+  "to_day": 1,
+  "duration_min": 140,
+  "distance": 120,
+  "run_days": [
+   "Mon"
+  ]
+ },
+ {
+  "train_number": "18519",
+  "train_name": "Visakhapatnam - Mumbai LTT Express",
+  "from": "PUNE",
+  "from_station_name": "PUNE JN",
+  "from_std": "00:40",
+  "from_day": 2,
+  "to": "LTT",
+  "to_station_name": "LOKMANYA TILAK TERM",
+  "to_sta": "04:30",
+  "to_day": 2,
+  "duration_min": 230,
+  "distance": 176.0,
+  "run_days": [
+   "Mon",
+   "Tue",
+   "Wed",
+   "Thu",
+   "Fri",
+   "Sat",
+   "Sun"
+  ]
+ },
+ {
+  "train_number": "12298",
+  "train_name": "Duronto Express",
+  "from": "PUNE",
+  "from_station_name": "PUNE JN",
+  "from_std": "21:00",
+  "from_day": 0,
+  "to": "BSR",
+  "to_station_name": "VASAI ROAD",
+  "to_sta": "00:30",
+  "to_day": 1,
+  "duration_min": 210,
+  "distance": 191.0,
+  "run_days": [
+   "Mon",
+   "Thu",
+   "Sat"
+  ]
+ }
+]

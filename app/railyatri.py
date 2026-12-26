@@ -1,16 +1,19 @@
-"""Client for RailYatri's public train search and live status pages."""
+"""Client for RailYatri's public train search, station search, timetable and live status."""
 
 import asyncio
 import json
 import re
 import time
 from collections.abc import Awaitable, Callable
+from datetime import date
 from typing import Any
 
 import httpx
 
 STATUS_URL = "https://www.railyatri.in/live-train-status/{number}"
 SEARCH_URL = "https://search.railyatri.in/v2/mobile/trainsearch.json"
+STATION_SEARCH_URL = "https://api.railyatri.in/api/common_city_station_search.json"
+JOURNEYS_URL = "https://trainticketapi.railyatri.in/api/trains-between-station-with-sa.json"
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) "
     "Chrome/126.0 Safari/537.36"
@@ -20,6 +23,12 @@ NEXT_DATA = re.compile(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', re.S)
 STATUS_TTL = 30
 SEARCH_TTL = 3600
 MAX_CACHE_ENTRIES = 500
+
+# Rows also carry seat availability, which is over 90% of the reply and not worth caching.
+JOURNEY_FIELDS = [
+    "train_number", "train_name", "from", "from_station_name", "from_std", "from_day",
+    "to", "to_station_name", "duration_min", "distance", "run_days",
+]  # fmt: skip
 
 
 class TrainNotFound(Exception):
@@ -52,6 +61,30 @@ class RailYatriClient:
                 raise UpstreamError("Train search returned an unreadable response") from error
 
         return await self._cached(("search", query.lower()), SEARCH_TTL, load)
+
+    async def stations(self, query: str) -> list[dict[str, Any]]:
+        async def load() -> list[dict[str, Any]]:
+            response = await self._get(STATION_SEARCH_URL, {"hide_city": "true", "q": query})
+            try:
+                return response.json().get("items") or []
+            except (ValueError, AttributeError) as error:
+                raise UpstreamError("Station search returned an unreadable response") from error
+
+        return await self._cached(("stations", query.lower()), SEARCH_TTL, load)
+
+    async def journeys(self, origin: str, destination: str, day: date) -> list[dict[str, Any]]:
+        """Timetable rows for trains leaving `origin` for `destination` on `day`."""
+
+        async def load() -> list[dict[str, Any]]:
+            params = {"from": origin, "to": destination, "dateOfJourney": f"{day:%d-%m-%Y}"}
+            response = await self._get(JOURNEYS_URL, params)
+            try:
+                rows = response.json()["train_between_stations"] or []
+                return [{field: row.get(field) for field in JOURNEY_FIELDS} for row in rows]
+            except (ValueError, KeyError, TypeError, AttributeError) as error:
+                raise UpstreamError("Timetable returned an unreadable response") from error
+
+        return await self._cached(("journeys", origin, destination, day), SEARCH_TTL, load)
 
     async def status(self, number: str, days_ago: int) -> dict[str, Any]:
         """Raw page data (`ltsData` and `timeTableData`) for the run that started `days_ago`."""
