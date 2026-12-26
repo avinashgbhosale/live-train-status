@@ -107,6 +107,7 @@ export function TrainSearch() {
         sx={{
           "& .MuiOutlinedInput-root": { bgcolor: "#fff", color: INK, borderRadius: "8px 0 0 8px" },
           "& .MuiOutlinedInput-notchedOutline": { borderColor: "transparent" },
+          "& .MuiInputAdornment-root": { color: INK },
           "& input::placeholder": { color: "#5d626d", opacity: 1 },
         }}
       />
