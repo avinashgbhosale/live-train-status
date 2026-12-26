@@ -1,0 +1,49 @@
+# Change log
+
+Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
+
+## Documentation site
+
+27 December 2026
+
+- Added this site, and a check that it builds in every pull request.
+
+## Trains between two stations
+
+27 December 2026, [PR #3](https://github.com/avinashgbhosale/live-train-status/pull/3)
+
+- Added a search by two stations and a date, with links to the run that serves your station.
+- Added `/api/stations` and `/api/trains-between`.
+
+Fixed during testing:
+
+- Typing over a chosen station and searching at once used the old station.
+- The clear button in train search was invisible in dark mode.
+
+## React and Material UI
+
+27 December 2026, [PR #2](https://github.com/avinashgbhosale/live-train-status/pull/2)
+
+- Rebuilt the page with React, TypeScript and Material UI.
+- Added a light and dark switch.
+- Train addresses changed from `/?train=12951` to `/train/12951`.
+- Fonts and map code are now part of the app instead of loaded from other sites.
+
+Fixed during testing:
+
+- Opening a train from the home page or search showed a blank page.
+- The search box had no clear button.
+- Unknown addresses gave a server error when the page had not been built.
+
+## First version
+
+27 December 2026, [PR #1](https://github.com/avinashgbhosale/live-train-status/pull/1)
+
+- Search by number or name, live position, delay, next stop, route map and station times.
+- Runs from the last four days, cancelled and diverted trains, saved and recent trains.
+- Docker image and automatic tests.
+
+Fixed during testing:
+
+- Typing a new number right after picking a suggestion could open the previous train.
+- The browser tab kept the previous train's position after a search that found nothing.

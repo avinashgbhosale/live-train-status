@@ -2,13 +2,16 @@
 
 Web app that shows where an Indian train is right now.
 
-- Search by train number or name
+- Search by train number or name, or find the direct trains between two stations
 - Current position, delay and expected time at the next stop
 - Route map with the train on it
 - Planned and actual times, platform and delay for every station
 - Runs that started in the last 4 days, plus cancelled and diverted trains
 - Saved and recent trains, kept in your browser
 - Refreshes every minute while the train is running
+
+The [documentation](docs/index.md) has a user guide, how the app works, research, decisions and the
+change log.
 
 ## Run it
 
@@ -54,8 +57,8 @@ Interactive docs are at `/docs`.
 
 Indian Railways has no open public API for running status. The app reads RailYatri's public search,
 timetable and live status pages. This is not an official or guaranteed interface: if RailYatri changes its
-pages, `app/railyatri.py` needs an update. Responses are cached for 30 seconds so that many viewers
-of one train cause one upstream request.
+pages, `app/railyatri.py` needs an update. Live status is cached for 30 seconds so that many
+viewers of one train cause one upstream request.
 
 The app suits personal use. Get RailYatri's permission, or switch to a licensed data provider,
 before running it as a public or commercial service. Map tiles come from OpenStreetMap.
@@ -76,3 +79,5 @@ Install the API's development tools with `pip install -r requirements-dev.txt`.
 - `app/railyatri.py` fetches the data. `app/status.py` turns it into a live status and
   `app/journeys.py` into the trains between two stations
 - `frontend/src/pages/` and `frontend/src/components/` are the page, built with React and Material UI
+- `docs/` is the documentation site. Add an entry to `docs/changelog.md` in every pull request, and
+  preview the site with `pip install -r requirements-docs.txt` and `mkdocs serve -a localhost:8001`

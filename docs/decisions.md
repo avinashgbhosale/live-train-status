@@ -1,0 +1,48 @@
+# Decisions
+
+Newest first.
+
+## Keep trains that use a nearby station
+
+27 December 2026, [PR #3](https://github.com/avinashgbhosale/live-train-status/pull/3)
+
+RailYatri includes them, and for a city with several stations they are often useful. Each result
+shows the station the train really uses. Hiding them would leave out real options.
+
+## Do not guess the run when the day is missing
+
+27 December 2026, [PR #3](https://github.com/avinashgbhosale/live-train-status/pull/3)
+
+A few timetable rows do not say which day of the journey a station falls on. Those results open the
+train's current run. A guess could show the wrong day's train without any sign of it.
+
+## React and Material UI for the page
+
+27 December 2026, [PR #2](https://github.com/avinashgbhosale/live-train-status/pull/2)
+
+The first version was plain HTML and JavaScript. Avinash asked for React with Material UI before
+phone support. It gives later features shared components, page addresses and data loading. The cost is a
+Node.js build step, which the Docker image runs itself.
+
+## Offer only suggestions for the exact text typed
+
+27 December 2026, [PR #1](https://github.com/avinashgbhosale/live-train-status/pull/1) and
+[PR #3](https://github.com/avinashgbhosale/live-train-status/pull/3)
+
+Testing twice found that fast typing could open the previous train or station. Suggestions for
+earlier text are never offered, and editing a chosen station drops the choice at once.
+
+## Read RailYatri through a server
+
+27 December 2026, [PR #1](https://github.com/avinashgbhosale/live-train-status/pull/1)
+
+Indian Railways has no open public API for running status, and its enquiry site did not respond.
+RailYatri's pages had the needed data. A server in between caches replies, and keeps the
+RailYatri-specific code in one place in case the source has to change.
+
+## Estimate the position on the map
+
+27 December 2026, [PR #1](https://github.com/avinashgbhosale/live-train-status/pull/1)
+
+There is no GPS position in the data. The app places the train between two stations by distance
+travelled, and falls back to the last station when it cannot.
