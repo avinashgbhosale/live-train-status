@@ -1,0 +1,51 @@
+site_name: Live Train Status
+site_description: See where an Indian train is right now
+site_url: https://avinashgbhosale.github.io/live-train-status/
+repo_url: https://github.com/avinashgbhosale/live-train-status
+strict: true
+
+theme:
+  name: material
+  features:
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+plugins:
+  - search
+
+markdown_extensions:
+  - admonition
+  - pymdownx.highlight
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - User guide: guide.md
+  - Run and host it: hosting.md
+  - How it works: architecture.md
+  - API: api.md
+  - Research: research.md
+  - Decisions: decisions.md
+  - Change log: changelog.md
