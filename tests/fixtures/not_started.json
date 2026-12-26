@@ -1,0 +1,125 @@
+{
+ "ltsData": {
+  "train_number": "12951",
+  "train_name": "Mumbai Central - New Delhi Rajdhani Express",
+  "train_start_date": "2026-12-27",
+  "is_run_day": true,
+  "run_days": "MON,TUE,WED,THU,FRI,SAT,SUN",
+  "at_dstn": false,
+  "journey_time": 932,
+  "std": "2026-12-27 17:00",
+  "source": "MMCT",
+  "destination": "NDLS",
+  "source_stn_name": "MUMBAI CENTRAL",
+  "dest_stn_name": "NEW DELHI",
+  "new_message": "Train hasn't started yet. But all looks good.",
+  "platform_number": 6,
+  "success": true,
+  "previous_stations": [],
+  "upcoming_stations": []
+ },
+ "timeTableData": [
+  {
+   "valid_from": "2026-01-01",
+   "valid_to": "2099-12-28",
+   "route": [
+    {
+     "station_code": "MMCT",
+     "station_name": "MUMBAI CENTRAL",
+     "stop": true,
+     "sta_min": 0,
+     "std_min": 1020,
+     "halt": 0,
+     "distance_from_source": "0.0",
+     "platform_number": 1,
+     "lat": "18.970727",
+     "lng": "72.819443"
+    },
+    {
+     "station_code": "BVI",
+     "station_name": "BORIVALI",
+     "stop": true,
+     "sta_min": 1040,
+     "std_min": 1042,
+     "halt": 2,
+     "distance_from_source": "30.0",
+     "platform_number": 6,
+     "lat": "19.229149",
+     "lng": "72.856822"
+    },
+    {
+     "station_code": "ST",
+     "station_name": "SURAT",
+     "stop": true,
+     "sta_min": 1183,
+     "std_min": 1188,
+     "halt": 5,
+     "distance_from_source": "263.0",
+     "platform_number": 1,
+     "lat": "21.206418",
+     "lng": "72.840643"
+    },
+    {
+     "station_code": "BRC",
+     "station_name": "VADODARA JN",
+     "stop": true,
+     "sta_min": 1266,
+     "std_min": 1276,
+     "halt": 10,
+     "distance_from_source": "392.0",
+     "platform_number": 2,
+     "lat": "22.310696",
+     "lng": "73.181005"
+    },
+    {
+     "station_code": "RTM",
+     "station_name": "RATLAM JN",
+     "stop": true,
+     "sta_min": 1465,
+     "std_min": 1468,
+     "halt": 3,
+     "distance_from_source": "653.0",
+     "platform_number": 5,
+     "lat": "23.34068",
+     "lng": "75.051126"
+    },
+    {
+     "station_code": "NAD",
+     "station_name": "NAGDA JN",
+     "stop": true,
+     "sta_min": 1508,
+     "std_min": 1510,
+     "halt": 2,
+     "distance_from_source": "695.0",
+     "platform_number": 1,
+     "lat": "23.45616",
+     "lng": "75.412731"
+    },
+    {
+     "station_code": "KOTA",
+     "station_name": "KOTA JN",
+     "stop": true,
+     "sta_min": 1635,
+     "std_min": 1640,
+     "halt": 5,
+     "distance_from_source": "920.0",
+     "platform_number": 1,
+     "lat": "25.223733",
+     "lng": "75.88068"
+    },
+    {
+     "station_code": "NDLS",
+     "station_name": "NEW DELHI",
+     "stop": true,
+     "sta_min": 1952,
+     "std_min": 0,
+     "halt": 0,
+     "distance_from_source": "1384.0",
+     "platform_number": 3,
+     "lat": "28.642464",
+     "lng": "77.220154"
+    }
+   ]
+  }
+ ]
+}

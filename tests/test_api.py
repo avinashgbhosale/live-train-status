@@ -1,0 +1,102 @@
+import json
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import httpx
+import pytest
+from fastapi.testclient import TestClient
+
+from app import main
+from app.railyatri import RailYatriClient
+from app.status import IST
+
+FIXTURES = Path(__file__).parent / "fixtures"
+RUNS = {"0": "not_started", "1": "running", "2": "arrived"}
+
+
+class FixedDatetime(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return datetime(2026, 12, 27, 4, 30, tzinfo=IST).astimezone(tz)
+
+
+@pytest.fixture
+def upstream():
+    """Requests seen by the fake upstream, and the response override it should use."""
+    return {"calls": [], "respond": None}
+
+
+@pytest.fixture
+def api(upstream, monkeypatch):
+    def handle(request: httpx.Request) -> httpx.Response:
+        upstream["calls"].append(request)
+        if upstream["respond"]:
+            return upstream["respond"](request)
+        if request.url.host == "search.railyatri.in":
+            train = {"train_number": "12123", "train_name": "Deccan Queen", "src_stn_code": "CSMT"}
+            return httpx.Response(200, json={"success": True, "trains": [train]})
+        name = RUNS[request.url.params["start_day"]]
+        return page(json.loads((FIXTURES / f"{name}.json").read_text()))
+
+    monkeypatch.setattr(main, "datetime", FixedDatetime)
+    monkeypatch.setattr(
+        main, "RailYatriClient", lambda: RailYatriClient(httpx.MockTransport(handle))
+    )
+    with TestClient(main.app) as client:
+        yield client
+
+
+def page(props):
+    data = json.dumps({"props": {"pageProps": props}})
+    return httpx.Response(
+        200, text=f'<script id="__NEXT_DATA__" type="application/json">{data}</script>'
+    )
+
+
+def test_default_run_is_the_one_on_its_way(api):
+    status = api.get("/api/trains/12951/status").json()
+    assert (status["state"], status["start_date"]) == ("running", "2026-12-26")
+
+
+def test_chosen_date(api, upstream):
+    status = api.get("/api/trains/12951/status?date=2026-12-25").json()
+    assert status["state"] == "arrived"
+    assert [call.url.params["start_day"] for call in upstream["calls"]] == ["2"]
+
+
+@pytest.mark.parametrize("days", [-1, 5])
+def test_date_outside_range(api, days):
+    chosen = FixedDatetime.now(IST).date() - timedelta(days=days)
+    assert api.get(f"/api/trains/12951/status?date={chosen}").status_code == 422
+
+
+def test_repeat_requests_use_the_cache(api, upstream):
+    for _ in range(3):
+        api.get("/api/trains/12951/status?date=2026-12-26")
+    assert len(upstream["calls"]) == 1
+
+
+def test_unknown_train(api, upstream):
+    upstream["respond"] = lambda _: page({"ltsData": {"success": False}})
+    response = api.get("/api/trains/99999/status")
+    assert response.status_code == 404
+    assert "99999" in response.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    "reply", [httpx.Response(500), httpx.Response(200, text="<html>changed</html>")]
+)
+def test_upstream_failure_is_reported_and_not_cached(api, upstream, reply):
+    upstream["respond"] = lambda _: reply
+    assert api.get("/api/trains/12951/status?date=2026-12-26").status_code == 502
+    upstream["respond"] = None
+    assert api.get("/api/trains/12951/status?date=2026-12-26").status_code == 200
+
+
+def test_search(api):
+    assert api.get("/api/search?q=deccan").json()[0]["number"] == "12123"
+    assert api.get("/api/search?q=de").status_code == 422
+
+
+def test_page_is_served(api):
+    assert "Live Train Status" in api.get("/").text
