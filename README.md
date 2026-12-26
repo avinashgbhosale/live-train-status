@@ -43,6 +43,8 @@ Open http://localhost:8000. No API key is needed.
 | Request | Returns |
 | --- | --- |
 | `GET /api/search?q=deccan` | Trains matching a name or number (3 characters or more) |
+| `GET /api/stations?q=pune` | Stations matching a name or code (2 characters or more) |
+| `GET /api/trains-between?from=PUNE&to=CSMT&date=2026-12-28` | Direct trains that day, today if there is no date |
 | `GET /api/trains/12951/status` | The run that is on its way now, otherwise today's run |
 | `GET /api/trains/12951/status?date=2026-12-26` | The run that started on that date |
 
@@ -50,8 +52,8 @@ Interactive docs are at `/docs`.
 
 ## Where the data comes from
 
-Indian Railways has no open public API for running status. The app reads RailYatri's public search
-and live status pages. This is not an official or guaranteed interface: if RailYatri changes its
+Indian Railways has no open public API for running status. The app reads RailYatri's public search,
+timetable and live status pages. This is not an official or guaranteed interface: if RailYatri changes its
 pages, `app/railyatri.py` needs an update. Responses are cached for 30 seconds so that many viewers
 of one train cause one upstream request.
 
@@ -71,5 +73,6 @@ page opens on http://localhost:5173, reloads as you edit and sends API calls to 
 
 Install the API's development tools with `pip install -r requirements-dev.txt`.
 
-- `app/railyatri.py` fetches the data and `app/status.py` turns it into the status the page shows
+- `app/railyatri.py` fetches the data. `app/status.py` turns it into a live status and
+  `app/journeys.py` into the trains between two stations
 - `frontend/src/pages/` and `frontend/src/components/` are the page, built with React and Material UI

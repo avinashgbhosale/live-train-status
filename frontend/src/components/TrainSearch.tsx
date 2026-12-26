@@ -6,12 +6,11 @@ import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import { useQuery } from "@tanstack/react-query";
 import { type SubmitEvent, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
 import { searchTrains, type TrainMatch } from "../api";
-import { useDebounced } from "../hooks";
+import { useSuggestions } from "../hooks";
 import { INK, YELLOW } from "../theme";
 
 const MIN_LETTERS = 3;
@@ -22,17 +21,7 @@ export function TrainSearch() {
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const query = text.trim();
-  const settled = useDebounced(query, 250);
-  const longEnough = query.length >= MIN_LETTERS;
-
-  const { data, error, isFetching } = useQuery({
-    queryKey: ["search", settled],
-    queryFn: ({ signal }) => searchTrains(settled, signal),
-    enabled: settled.length >= MIN_LETTERS,
-    staleTime: 60 * 60_000,
-  });
-  // Matches for earlier text must never be selectable, or Enter could open the wrong train.
-  const current = longEnough && settled === query;
+  const { options, loading, error, longEnough } = useSuggestions("trains", text, MIN_LETTERS, searchTrains);
 
   function openTrain(number: string) {
     setText("");
@@ -65,8 +54,8 @@ export function TrainSearch() {
         value={null}
         inputValue={text}
         open={open}
-        options={(current && data) || []}
-        loading={longEnough && (!current || isFetching)}
+        options={options}
+        loading={loading}
         loadingText="Searching…"
         noOptionsText={emptyText}
         filterOptions={(options) => options}

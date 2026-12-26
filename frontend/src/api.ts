@@ -54,6 +54,24 @@ export interface TrainStatus extends TrainMatch {
   track: [lat: number, lng: number, km: number][];
 }
 
+export interface Journey extends Train {
+  from: Station;
+  to: Station;
+  departs: string;
+  arrives: string;
+  minutes: number;
+  km: number | null;
+  run_days: string[];
+  start_date: string | null;
+}
+
+export interface TrainsBetween {
+  from: Station;
+  to: Station;
+  date: string;
+  trains: Journey[];
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -81,6 +99,12 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
 
 export const searchTrains = (query: string, signal?: AbortSignal) =>
   getJson<TrainMatch[]>(`/api/search?${new URLSearchParams({ q: query })}`, signal);
+
+export const searchStations = (query: string, signal?: AbortSignal) =>
+  getJson<Station[]>(`/api/stations?${new URLSearchParams({ q: query })}`, signal);
+
+export const getTrainsBetween = (from: string, to: string, date: string, signal?: AbortSignal) =>
+  getJson<TrainsBetween>(`/api/trains-between?${new URLSearchParams({ from, to, date })}`, signal);
 
 export const getTrainStatus = (number: string, date: string | null, signal?: AbortSignal) =>
   getJson<TrainStatus>(

@@ -13,6 +13,7 @@ from app.railyatri import RailYatriClient
 from app.status import IST
 
 FIXTURES = Path(__file__).parent / "fixtures"
+STATIONS = [("PUNE", "PUNE JN"), ("CSMT", "MUMBAI CSMT")]
 RUNS = {"0": "not_started", "1": "running", "2": "arrived"}
 
 
@@ -34,6 +35,12 @@ def api(upstream, monkeypatch):
         upstream["calls"].append(request)
         if upstream["respond"]:
             return upstream["respond"](request)
+        if request.url.host == "api.railyatri.in":
+            items = [{"station_code": code, "station_name": name} for code, name in STATIONS]
+            return httpx.Response(200, json={"success": True, "items": items})
+        if request.url.host == "trainticketapi.railyatri.in":
+            rows = json.loads((FIXTURES / "journeys.json").read_text())
+            return httpx.Response(200, json={"train_between_stations": rows})
         if request.url.host == "search.railyatri.in":
             train = {"train_number": "12123", "train_name": "Deccan Queen", "src_stn_code": "CSMT"}
             return httpx.Response(200, json={"success": True, "trains": [train]})
@@ -98,6 +105,36 @@ def test_upstream_failure_is_reported_and_not_cached(api, upstream, reply):
 def test_search(api):
     assert api.get("/api/search?q=deccan").json()[0]["number"] == "12123"
     assert api.get("/api/search?q=de").status_code == 422
+
+
+def test_station_search(api):
+    assert api.get("/api/stations?q=pu").json()[0] == {"code": "PUNE", "name": "Pune Jn"}
+    assert api.get("/api/stations?q=p").status_code == 422
+
+
+def test_trains_between_stations(api, upstream):
+    found = api.get("/api/trains-between?from=pune&to=csmt&date=2026-12-28").json()
+    assert found["from"] == {"code": "PUNE", "name": "Pune Jn"}
+    assert [train["number"] for train in found["trains"]] == ["22193", "18519", "22226", "12298"]
+    assert upstream["calls"][-1].url.params["dateOfJourney"] == "28-12-2026"
+
+
+def test_trains_between_stations_defaults_to_today(api):
+    assert api.get("/api/trains-between?from=PUNE&to=CSMT").json()["date"] == "2026-12-27"
+
+
+@pytest.mark.parametrize(
+    ("query", "status"),
+    [
+        ("from=PUNE&to=pune", 422),
+        ("from=PUNE&to=NOPE", 404),
+        ("from=PUNE&to=CS%26x", 422),
+        ("from=PUNE&to=CSMT&date=2026-12-26", 422),
+        ("from=PUNE&to=CSMT&date=2027-04-27", 422),
+    ],
+)
+def test_trains_between_stations_rejects(api, query, status):
+    assert api.get(f"/api/trains-between?{query}").status_code == status
 
 
 @pytest.fixture

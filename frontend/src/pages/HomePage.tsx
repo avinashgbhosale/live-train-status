@@ -6,6 +6,7 @@ import Typography from "@mui/material/Typography";
 import { Link } from "react-router";
 
 import type { Train } from "../api";
+import { JourneyForm } from "../components/JourneyForm";
 import { useTitle } from "../hooks";
 import { useTrainList } from "../trainLists";
 
@@ -62,6 +63,12 @@ export function HomePage({ notice }: { notice?: string }) {
       <Typography>
         Search by train number or name to see where it is now, how late it is and when it reaches each station.
       </Typography>
+      <Box component="section" sx={{ mt: 4 }}>
+        <Typography variant="h2" gutterBottom>
+          Trains between stations
+        </Typography>
+        <JourneyForm />
+      </Box>
       <TrainGroup title="Saved trains" trains={saved} />
       <TrainGroup title="Recent trains" trains={recent} />
       <TrainGroup title="Popular trains" trains={POPULAR} />

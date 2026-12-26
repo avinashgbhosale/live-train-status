@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta
@@ -12,11 +13,13 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 from starlette.types import Scope
 
+from app.journeys import MAX_DAYS_AHEAD, build_journeys, tidy_stations
 from app.railyatri import RailYatriClient, TrainNotFound, UpstreamError
 from app.status import IST, MAX_DAYS_AGO, WEEKDAYS, build_status, tidy_search_result
 
 PAGE = Path(__file__).parent.parent / "frontend" / "dist"
 LATE_RUNNING_ALLOWANCE = timedelta(hours=12)
+STATION_CODE = r"^[A-Za-z]{1,8}$"
 
 
 @asynccontextmanager
@@ -47,6 +50,46 @@ async def search(
 ) -> list[dict[str, Any]]:
     trains = await request.app.state.client.search(q.strip())
     return [tidy_search_result(train) for train in trains[:20]]
+
+
+@app.get("/api/stations")
+async def stations(
+    request: Request, q: Annotated[str, Query(min_length=2, max_length=60)]
+) -> list[dict[str, str]]:
+    return tidy_stations(await request.app.state.client.stations(q.strip()))[:20]
+
+
+@app.get("/api/trains-between")
+async def trains_between(
+    request: Request,
+    origin: Annotated[str, Query(alias="from", pattern=STATION_CODE)],
+    destination: Annotated[str, Query(alias="to", pattern=STATION_CODE)],
+    day: Annotated[date | None, Query(alias="date")] = None,
+) -> dict[str, Any]:
+    client: RailYatriClient = request.app.state.client
+    today = datetime.now(IST).date()
+    day = day or today
+    if not 0 <= (day - today).days <= MAX_DAYS_AHEAD:
+        raise HTTPException(422, f"Choose a date from today to {MAX_DAYS_AHEAD} days ahead.")
+    if origin.upper() == destination.upper():
+        raise HTTPException(422, "Choose two different stations.")
+    start, end = await asyncio.gather(
+        find_station(client, origin.upper()), find_station(client, destination.upper())
+    )
+    rows = await client.journeys(start["code"], end["code"], day)
+    return {
+        "from": start,
+        "to": end,
+        "date": day.isoformat(),
+        "trains": build_journeys(rows, day, start, end),
+    }
+
+
+async def find_station(client: RailYatriClient, code: str) -> dict[str, str]:
+    for place in tidy_stations(await client.stations(code)):
+        if place["code"] == code:
+            return place
+    raise HTTPException(404, f"There is no station with the code {code}.")
 
 
 @app.get("/api/trains/{number}/status")

@@ -11,6 +11,20 @@ export const dateLabel = (isoDate: string) =>
     timeZone: "UTC",
   });
 
+const IST_OFFSET = 5.5 * 60 * 60_000;
+
+/** The date and time now in India, in the same shape as the API's times. */
+export const istNow = (now: number) => new Date(now + IST_OFFSET).toISOString().slice(0, 16);
+
+export function addDays(isoDate: string, days: number) {
+  const day = new Date(`${isoDate}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + days);
+  return day.toISOString().slice(0, 10);
+}
+
+export const runDays = (days: string[]) =>
+  days.length === 7 ? "Daily" : days.map((day) => day[0] + day.slice(1).toLowerCase()).join(", ");
+
 export function duration(minutes: number) {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
@@ -48,7 +62,7 @@ export function detail(status: TrainStatus) {
   if (state === "arrived" && position) return `at ${position.time}`;
   if (state === "cancelled") return status.message;
   if (state === "not_running") {
-    return `Runs on ${status.run_days.map((day) => day[0] + day.slice(1).toLowerCase()).join(", ")}`;
+    return `Runs on ${runDays(status.run_days)}`;
   }
   return `from ${status.source.name}, ${dateLabel(status.start_date)}`;
 }

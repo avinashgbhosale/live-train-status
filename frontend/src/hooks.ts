@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 export function useTitle(title?: string) {
@@ -22,4 +23,29 @@ export function useNow(interval: number) {
     return () => clearInterval(timer);
   }, [interval]);
   return now;
+}
+
+/** Suggestions for exactly the text given: while they load, earlier ones are never offered. */
+export function useSuggestions<T>(
+  kind: string,
+  text: string,
+  minLength: number,
+  search: (query: string, signal: AbortSignal) => Promise<T[]>,
+) {
+  const query = text.trim();
+  const settled = useDebounced(query, 250);
+  const longEnough = query.length >= minLength;
+  const { data, error, isFetching } = useQuery({
+    queryKey: ["search", kind, settled],
+    queryFn: ({ signal }) => search(settled, signal),
+    enabled: settled.length >= minLength,
+    staleTime: 60 * 60_000,
+  });
+  const current = longEnough && settled === query;
+  return {
+    options: (current && data) || [],
+    loading: longEnough && (!current || isFetching),
+    error: current ? error : null,
+    longEnough,
+  };
 }

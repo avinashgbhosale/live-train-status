@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { Route, Routes, useLocation, useParams, useSearchParams } from "react-router";
 
 import { TopBar } from "./components/TopBar";
+import { BetweenPage } from "./pages/BetweenPage";
 import { HomePage } from "./pages/HomePage";
 import { TrainPage } from "./pages/TrainPage";
 
@@ -13,6 +14,13 @@ function TrainRoute() {
   const [params] = useSearchParams();
   const date = params.get("date");
   return <TrainPage key={`${number} ${date}`} number={number} date={date} />;
+}
+
+function BetweenRoute() {
+  const { from = "", to = "" } = useParams();
+  const [params] = useSearchParams();
+  const date = params.get("date");
+  return <BetweenPage key={`${from} ${to} ${date}`} from={from} to={to} date={date} />;
 }
 
 export function App() {
@@ -27,6 +35,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/train/:number" element={<TrainRoute />} />
+          <Route path="/between/:from/:to" element={<BetweenRoute />} />
           <Route path="*" element={<HomePage notice="That page does not exist. Search for a train instead." />} />
         </Routes>
       </Container>
