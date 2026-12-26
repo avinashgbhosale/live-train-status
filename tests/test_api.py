@@ -101,19 +101,19 @@ def test_search(api):
 
 
 @pytest.fixture
-def page(tmp_path):
+def built_page(tmp_path):
     (tmp_path / "index.html").write_text("the page")
     return TestClient(Starlette(routes=[Mount("/", main.WebPage(directory=tmp_path, html=True))]))
 
 
 @pytest.mark.parametrize("path", ["/", "/train/12951"])
-def test_page_is_served_for_its_own_addresses(page, path):
-    assert page.get(path).text == "the page"
+def test_page_is_served_for_its_own_addresses(built_page, path):
+    assert built_page.get(path).text == "the page"
 
 
 @pytest.mark.parametrize("path", ["/api/nothing", "/assets/old.js"])
-def test_missing_api_and_assets_are_not_the_page(page, path):
-    assert page.get(path).status_code == 404
+def test_missing_api_and_assets_are_not_the_page(built_page, path):
+    assert built_page.get(path).status_code == 404
 
 
 def test_unknown_api_address_is_not_found(api):
