@@ -15,7 +15,8 @@ const address = () => screen.getByTestId("address").textContent;
 const searchBox = () => screen.getByRole("combobox", { name: "Train number or name" });
 
 beforeEach(() => {
-  vi.stubGlobal("scrollTo", vi.fn());
+  // Newer browsers return a promise here, which React must not mistake for an effect's cleanup.
+  vi.stubGlobal("scrollTo", vi.fn(async () => {}));
 });
 
 afterEach(() => {
