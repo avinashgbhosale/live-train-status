@@ -1,6 +1,9 @@
+import ClearIcon from "@mui/icons-material/Clear";
 import Autocomplete from "@mui/material/Autocomplete";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
+import InputAdornment from "@mui/material/InputAdornment";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
@@ -36,6 +39,12 @@ export function TrainSearch() {
     setOpen(false);
     input.current?.blur();
     navigate(`/train/${number}`);
+  }
+
+  function clear() {
+    setText("");
+    setOpen(false);
+    input.current?.focus();
   }
 
   function submit(event: SubmitEvent) {
@@ -95,6 +104,17 @@ export function TrainSearch() {
             placeholder="Train number or name"
             slotProps={{
               ...params.slotProps,
+              // Autocomplete only offers its own clear button once an option is held as the value.
+              input: {
+                ...params.slotProps.input,
+                endAdornment: text && (
+                  <InputAdornment position="end">
+                    <IconButton size="small" aria-label="Clear" onClick={clear} sx={{ color: INK }}>
+                      <ClearIcon fontSize="small" />
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              },
               htmlInput: {
                 ...params.slotProps.htmlInput,
                 "aria-label": "Train number or name",
@@ -107,7 +127,6 @@ export function TrainSearch() {
         sx={{
           "& .MuiOutlinedInput-root": { bgcolor: "#fff", color: INK, borderRadius: "8px 0 0 8px" },
           "& .MuiOutlinedInput-notchedOutline": { borderColor: "transparent" },
-          "& .MuiAutocomplete-clearIndicator": { color: INK },
           "& input::placeholder": { color: "#5d626d", opacity: 1 },
         }}
       />

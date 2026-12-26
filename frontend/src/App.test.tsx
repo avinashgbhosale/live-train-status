@@ -52,6 +52,19 @@ test("suggests trains for pasted text", async () => {
   expect(await screen.findAllByRole("option")).toHaveLength(2);
 });
 
+test("clears the search box", async () => {
+  mockApi({ "/api/search": MATCHES });
+  renderApp();
+  expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
+  await userEvent.type(searchBox(), "pune");
+  await screen.findByRole("option", { name: /26102/ });
+  await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+  expect(searchBox()).toHaveValue("");
+  expect(searchBox()).toHaveFocus();
+  expect(screen.queryByRole("option")).toBeNull();
+  expect(address()).toBe("/");
+});
+
 test("explains searches that are too short or match nothing", async () => {
   mockApi({ "/api/search": [] });
   renderApp();
