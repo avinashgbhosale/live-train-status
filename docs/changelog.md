@@ -4,7 +4,7 @@ Newest first. Each entry is one merged pull request, with the bugs that testing 
 
 ## Station board
 
-27 December 2026
+27 December 2026, [PR #5](https://github.com/avinashgbhosale/live-train-status/pull/5)
 
 - Added a board of the trains due at a station, with delay and platform.
 - Added `/api/stations/{code}/board`.
@@ -13,6 +13,7 @@ Fixed during testing:
 
 - A train could show at a station because of a report from before it left. This also affected the train
   page.
+- A station without a name in the source was blank. Its code is shown instead.
 
 ## Documentation site
 

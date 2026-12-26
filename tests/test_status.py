@@ -82,6 +82,12 @@ def test_report_from_before_the_run_left_is_ignored():
     assert {stop["status"] for stop in status["stops"]} == {"planned"}
 
 
+def test_station_without_a_name_shows_its_code():
+    page = load("running")
+    page["ltsData"]["dest_stn_name"] = ""
+    assert build_status(page, NOW)["destination"] == {"code": "NDLS", "name": "NDLS"}
+
+
 def test_old_report_is_stale():
     assert build_status(load("running"), NOW.replace(hour=12))["stale"]
 

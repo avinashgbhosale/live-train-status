@@ -38,7 +38,7 @@ def tidy_search_result(train: dict[str, Any]) -> dict[str, Any]:
 
 
 def station(code: str | None, name: str | None) -> dict[str, str]:
-    return {"code": code or "", "name": tidy_name(name)}
+    return {"code": code or "", "name": tidy_name(name) or code or ""}
 
 
 def build_status(page: dict[str, Any], now: datetime) -> dict[str, Any]:
