@@ -16,6 +16,10 @@ const IST_OFFSET = 5.5 * 60 * 60_000;
 /** The date and time now in India, in the same shape as the API's times. */
 export const istNow = (now: number) => new Date(now + IST_OFFSET).toISOString().slice(0, 16);
 
+/** A time, with its day unless that is today in India. */
+export const dayAndClock = (iso: string, now: number) =>
+  iso.slice(0, 10) === istNow(now).slice(0, 10) ? clock(iso) : `${clock(iso)} on ${dateLabel(iso)}`;
+
 export function addDays(isoDate: string, days: number) {
   const day = new Date(`${isoDate}T00:00:00Z`);
   day.setUTCDate(day.getUTCDate() + days);

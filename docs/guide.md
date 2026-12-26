@@ -62,6 +62,24 @@ before it reaches yours. Runs from the last four days are available.
 
 Opening a train from **Trains between stations** selects the run that serves your station that day.
 
+## Get an alert before your stop
+
+On the page of a train that is running or about to start:
+
+1. Under **Alert me before my stop**, choose your stop and how early to be told.
+2. Choose **Set alert**, and allow notifications if the browser asks.
+
+![An alert set on a train](images/alert.png)
+
+The alert shows at the top of every page. It goes off with a sound and a message, and stays until you
+dismiss it. It also goes off if the train is cancelled or diverted away from your stop.
+
+- **Keep the site open.** A closed page, a locked phone or a phone that puts the browser to sleep stops
+  the alert. Do not rely on it to wake you.
+- The time follows the train's latest report, so it moves when the delay changes.
+- You can have one alert at a time. Setting another replaces it.
+- After reloading the page, some browsers play no sound until you click on it. The message still shows.
+
 ## Save trains
 
 **Save** keeps a train on the home page. Saved trains and the last six you opened are stored in your

@@ -2,6 +2,14 @@
 
 Newest first.
 
+## Run arrival alerts in the browser
+
+27 December 2026
+
+An alert that works with the site closed needs push messages, which means storing each person's alert
+and browser address on a server that is always running. The app has no accounts and no database, so the
+alert runs in the open page instead. The cost is that a locked phone can stop it, which the page says.
+
 ## Build the station board from single trains
 
 27 December 2026, [PR #5](https://github.com/avinashgbhosale/live-train-status/pull/5)
