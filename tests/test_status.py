@@ -1,0 +1,121 @@
+import json
+from datetime import datetime
+from pathlib import Path
+
+import pytest
+
+from app.status import IST, build_status, locate, nearest, tidy_name
+
+FIXTURES = Path(__file__).parent / "fixtures"
+NOW = datetime(2026, 12, 27, 4, 30, tzinfo=IST)
+
+
+def load(name):
+    return json.loads((FIXTURES / f"{name}.json").read_text())
+
+
+def stops_by_code(status):
+    return {stop["code"]: stop for stop in status["stops"]}
+
+
+def test_running_train():
+    page = load("running")
+    live = page["ltsData"]
+    status = build_status(page, NOW)
+
+    assert status["state"] == "running"
+    assert not status["stale"]
+    assert status["delay"] == live["delay"]
+    assert status["position"]["km"] == live["distance_from_source"] + live["ahead_distance"]
+    assert status["position"]["point"]
+    assert status["next_stop"]["code"] == "NDLS"
+
+    borivali = stops_by_code(status)["BVI"]
+    assert borivali["status"] == "departed"
+    assert borivali["arrival"] == "2026-12-26T17:20+05:30"
+    assert borivali["actual_arrival"] == "2026-12-26T17:34+05:30"
+    assert borivali["delay"] == 14
+    assert stops_by_code(status)["RTM"]["arrival"].startswith("2026-12-27T00:25")
+
+
+def test_arrived_train():
+    status = build_status(load("arrived"), NOW)
+
+    assert status["state"] == "arrived"
+    assert status["next_stop"] is None
+    assert not status["stale"]
+    last = status["stops"][-1]
+    assert (last["code"], last["status"], last["delay"]) == ("NDLS", "at", 109)
+
+
+def test_cancelled_train():
+    status = build_status(load("cancelled"), NOW)
+
+    assert status["state"] == "cancelled"
+    assert "cancelled" in status["message"]
+    assert status["position"] is None
+    assert {stop["status"] for stop in status["stops"]} == {"planned"}
+
+
+def test_diverted_train_marks_only_missed_stations():
+    status = build_status(load("diverted"), NOW)
+    stops = stops_by_code(status)
+
+    assert "Diverted" in status["alert"]
+    assert stops["CPR"]["status"] == "departed"
+    assert stops["SV"]["status"] == "skipped"
+    assert stops["MAU"]["status"] == "departed"
+
+
+def test_not_started_and_not_running():
+    page = load("not_started")
+    assert build_status(page, NOW)["state"] == "not_started"
+    page["ltsData"]["is_run_day"] = False
+    assert build_status(page, NOW)["state"] == "not_running"
+
+
+def test_old_report_is_stale():
+    assert build_status(load("running"), NOW.replace(hour=12))["stale"]
+
+
+def test_stops_without_a_timetable():
+    page = load("running")
+    page["timeTableData"] = []
+    status = build_status(page, NOW)
+
+    assert [stop["code"] for stop in status["stops"]][-1] == "NDLS"
+    assert stops_by_code(status)["BVI"]["delay"] == 14
+    assert status["track"] == []
+
+
+def test_dates_follow_run_days():
+    page = load("running")
+    page["ltsData"]["run_days"] = "SUN,FRI"
+    dates = build_status(page, NOW)["dates"]
+
+    assert [day["runs"] for day in dates] == [True, False, True, False, False]
+
+
+def test_nearest_crosses_midnight():
+    planned = datetime(2026, 12, 26, 23, 50, tzinfo=IST)
+    assert nearest(planned, "00:15", 25) == datetime(2026, 12, 27, 0, 15, tzinfo=IST)
+    assert nearest(planned, "", 0) is None
+
+
+def test_locate_interpolates():
+    track = [[20.0, 70.0, 0], [22.0, 72.0, 100]]
+    assert locate(track, 50) == [21.0, 71.0]
+    assert locate(track, 150) is None
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("MUMBAI CSMT~", "Mumbai CSMT"),
+        ("GHAZIABAD'.", "Ghaziabad"),
+        ("Karnataka SF Express", "Karnataka SF Express"),
+        (None, ""),
+    ],
+)
+def test_tidy_name(raw, expected):
+    assert tidy_name(raw) == expected
