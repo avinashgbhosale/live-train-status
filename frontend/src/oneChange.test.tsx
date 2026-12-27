@@ -73,7 +73,7 @@ test("looks only when asked, and shows both trains and the wait", async () => {
   expect(row).toHaveTextContent("46 h 5 min, change at Pt Deen Dayal Upadhyaya Jn");
   expect(row).toHaveTextContent("2 h 22 min between trains");
   const [first, second] = within(row).getAllByRole("link");
-  expect(first).toHaveAttribute("href", "/train/11401?date=2026-12-27");
+  expect(first).toHaveAttribute("href", "/train/11401?date=2026-12-27&from=PUNE&to=DDU");
   expect(second).toHaveAttribute("href", "/train/12424");
   expect(second).toHaveTextContent("29 Dec");
   expect(screen.getByRole("heading", { name: "With one change" })).toHaveFocus();

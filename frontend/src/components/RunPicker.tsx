@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import ToggleButton from "@mui/material/ToggleButton";
 import Typography from "@mui/material/Typography";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 import type { TrainStatus } from "../api";
 import { dateLabel } from "../format";
@@ -9,6 +9,14 @@ import { INK, YELLOW } from "../theme";
 
 export function RunPicker({ status }: { status: TrainStatus }) {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+
+  function open(date: string) {
+    const next = new URLSearchParams(params);
+    next.set("date", date);
+    navigate(`/train/${status.number}?${next}`);
+  }
+
   return (
     <Box
       component="nav"
@@ -27,7 +35,7 @@ export function RunPicker({ status }: { status: TrainStatus }) {
             size="small"
             selected={selected}
             disabled={!runs && !selected}
-            onClick={() => navigate(`/train/${status.number}?date=${date}`)}
+            onClick={() => open(date)}
             sx={{
               flexShrink: 0,
               px: 1.75,

@@ -6,6 +6,7 @@ import { Fragment, useState } from "react";
 import type { Stop, TrainStatus } from "../api";
 import { clock, dateLabel, stopNote } from "../format";
 import { INK, YELLOW } from "../theme";
+import type { Trip } from "../trip";
 
 const EARLIER_STOPS_SHOWN = 2;
 const INDENT = "28px";
@@ -37,7 +38,15 @@ function Times({ label, planned, actual }: { label: string; planned: string | nu
   );
 }
 
-function StopRow({ stop, first, last }: { stop: Stop; first: boolean; last: boolean }) {
+interface StopRowProps {
+  stop: Stop;
+  first: boolean;
+  last: boolean;
+  /** What the user does here, on their own stops. */
+  mine?: string;
+}
+
+function StopRow({ stop, first, last, mine }: StopRowProps) {
   const passed = PASSED.includes(stop.status);
   const at = stop.status === "at";
   const meta = [stop.platform ? `Platform ${stop.platform}` : null, `${stop.km} km`, stopNote(stop)];
@@ -90,6 +99,11 @@ function StopRow({ stop, first, last }: { stop: Stop; first: boolean; last: bool
         <Typography variant="body2" color="textSecondary">
           {meta.filter(Boolean).join(" · ")}
         </Typography>
+        {mine && (
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            {mine}
+          </Typography>
+        )}
       </Box>
       <Times label="Arrives" planned={stop.arrival} actual={stop.actual_arrival} />
       <Times label="Departs" planned={stop.departure} actual={stop.actual_departure} />
@@ -137,7 +151,7 @@ function TrainMarker({ near }: { near: string }) {
 
 const dayOf = (stop: Stop) => (stop.arrival ?? stop.departure ?? "").slice(0, 10);
 
-export function StationTimeline({ status }: { status: TrainStatus }) {
+export function StationTimeline({ status, trip }: { status: TrainStatus; trip: Trip | null }) {
   const [showEarlier, setShowEarlier] = useState(false);
   const { stops, position, state } = status;
   const running = state === "running";
@@ -157,6 +171,7 @@ export function StationTimeline({ status }: { status: TrainStatus }) {
       {stops.slice(hidden).map((stop, offset) => {
         const index = hidden + offset;
         const day = dayOf(stop);
+        const mine = stop === trip?.on ? "You get on here" : stop === trip?.off ? "You get off here" : undefined;
         return (
           <Fragment key={`${stop.code} ${stop.km}`}>
             {running && position && index === firstAhead && stop.status === "upcoming" && (
@@ -171,7 +186,7 @@ export function StationTimeline({ status }: { status: TrainStatus }) {
                 {dateLabel(day)}
               </Typography>
             )}
-            <StopRow stop={stop} first={index === 0} last={index === stops.length - 1} />
+            <StopRow stop={stop} first={index === 0} last={index === stops.length - 1} mine={mine} />
           </Fragment>
         );
       })}

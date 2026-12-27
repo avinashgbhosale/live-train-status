@@ -79,6 +79,12 @@ before it reaches yours. Runs from the last four days are available.
 
 Opening a train from **Trains between stations** selects the run that serves your station that day.
 
+**Your trip** then shows the times, delay and platform where you get on and where you get off. Both are
+marked in the station list, and the alert and recent delays start with the station where you get off.
+
+A run that starts on a later day has no live status yet. Opening it shows the train's current run, without
+your trip.
+
 ## See how late it has been
 
 On a train's page, choose **Show recent delays** and pick your station. The list shows how late the train

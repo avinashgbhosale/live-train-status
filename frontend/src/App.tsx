@@ -23,6 +23,8 @@ function TrainRoute() {
       key={`${number} ${date}`}
       number={number}
       date={date}
+      from={params.get("from")}
+      to={params.get("to")}
       delaysAt={delays?.number === number ? delays.code : null}
       onDelaysAt={(code) => setDelays({ number, code })}
     />

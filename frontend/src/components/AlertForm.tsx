@@ -12,8 +12,8 @@ import { askToNotify, expectedAt, setNewAlert, unlockSound } from "../stopAlert"
 
 const CHOICES = [10, 20, 30, 60];
 
-export function AlertForm({ status }: { status: TrainStatus }) {
-  const [chosen, setChosen] = useState("");
+export function AlertForm({ status, usual = "" }: { status: TrainStatus; usual?: string }) {
+  const [chosen, setChosen] = useState(usual);
   const [minutes, setMinutes] = useState(20);
   const now = useNow(60_000);
   const active = status.state === "running" || status.state === "not_started";

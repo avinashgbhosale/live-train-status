@@ -23,12 +23,14 @@ function result({ state, delays }: PastRun, code: string) {
 
 interface Props {
   status: TrainStatus;
+  /** The station to start with. Without one it is the last. */
+  usual: string | null;
   /** The chosen station, or null until the panel is opened. */
   station: string | null;
   onChoose: (code: string) => void;
 }
 
-export function RecentDelays({ status, station, onChoose }: Props) {
+export function RecentDelays({ status, usual, station, onChoose }: Props) {
   const stationInput = useRef<HTMLInputElement>(null);
   const open = station !== null;
   const { data, error, isFetching, refetch } = useQuery({
@@ -39,7 +41,7 @@ export function RecentDelays({ status, station, onChoose }: Props) {
   });
   const { stops } = status;
   if (!stops.length) return null;
-  const stop = stops.find(({ code }) => code === station) ?? stops[stops.length - 1];
+  const stop = stops.find(({ code }) => code === (station ?? usual)) ?? stops[stops.length - 1];
 
   function show() {
     flushSync(() => onChoose(stop.code));

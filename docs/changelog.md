@@ -2,6 +2,14 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Your trip
+
+27 December 2026, [PR #19](https://github.com/avinashgbhosale/live-train-status/pull/19)
+
+- A train opened from a route shows the times at your two stations first, and marks them in the station
+  list. The alert and recent delays start with the station where you get off.
+- A long station name no longer runs off the side of a train's page on narrow phones.
+
 ## Risky changes
 
 27 December 2026, [PR #18](https://github.com/avinashgbhosale/live-train-status/pull/18)
