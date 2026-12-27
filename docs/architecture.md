@@ -18,6 +18,7 @@ One server does everything: it answers `/api` requests and serves the built page
 | `app/railyatri.py` | The only file that contacts RailYatri; retries and caches |
 | `app/status.py` | Turns a live page into the status shown |
 | `app/journeys.py` | Turns timetable rows into the trains between two stations |
+| `app/connections.py` | Joins two timetables into journeys with one change |
 | `app/board.py` | Works out which trains are due at a station |
 
 A different data provider would replace `railyatri.py` and change the three files that read its data.

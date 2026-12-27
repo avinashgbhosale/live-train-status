@@ -24,7 +24,9 @@ off and a date up to 120 days ahead, then choose **Find trains**.
   **Yesterday's train**.
 - Some trains use a nearby station, such as Panvel for Mumbai. Each result shows the station the
   train really uses.
-- Only direct trains are listed.
+- If there is no direct train, **Find journeys with one change** looks for two trains that meet at one of
+  40 large stations, with 1 to 8 hours between them. It shows up to 10 journeys and takes up to about
+  10 seconds. These are timetable times: if the first train is late, the second will not wait.
 - Your last four routes are under **Recent routes** on the home page. They always open today's trains.
 
 ## See what is due at a station

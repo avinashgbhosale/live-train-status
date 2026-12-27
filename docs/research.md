@@ -63,6 +63,16 @@ code when it checks a station.
   planned before midnight on 11 routes left after it, up to 8 h 13 min late. The timetable of the day
   before still loads, so the app adds them from there.
 
+### Journeys with one change
+
+The timetable has direct trains only. On 27 December, 9 of the 12 long routes tried had none for the
+next day. Joining the timetables to and from 40 large stations gave journeys on 7 of those 9. The two
+without were Shimla to New Delhi and Jaisalmer to Chennai.
+
+- A search took 2 to 6 seconds and 39 to 101 requests, so the app searches only when asked.
+- On six of the routes, all 96 stops that could be checked were on the trains' own pages. Two special
+  trains, 06221 and 06137, had no page.
+
 ## Station board
 
 | Source | Result |

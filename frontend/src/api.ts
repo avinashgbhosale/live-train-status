@@ -84,6 +84,22 @@ export interface TrainsBetween {
   trains: Journey[];
 }
 
+export interface OneChangeJourney {
+  trains: [Journey, Journey];
+  /** Minutes between the two trains. */
+  wait: number;
+  minutes: number;
+}
+
+export interface OneChangeJourneys {
+  from: Station;
+  to: Station;
+  date: string;
+  journeys: OneChangeJourney[];
+  /** How many timetables did not load. */
+  unchecked: number;
+}
+
 export interface LiveTimes {
   state: "at" | "expected" | "planned" | "left" | "cancelled" | "diverted";
   delay: number | null;
@@ -162,6 +178,9 @@ export const getLateTrains = (code: string, signal?: AbortSignal) =>
 
 export const getTrainsBetween = (from: string, to: string, date: string, signal?: AbortSignal) =>
   getJson<TrainsBetween>(`/api/trains-between?${new URLSearchParams({ from, to, date })}`, signal);
+
+export const getOneChange = (from: string, to: string, date: string, signal?: AbortSignal) =>
+  getJson<OneChangeJourneys>(`/api/trains-between/one-change?${new URLSearchParams({ from, to, date })}`, signal);
 
 export const getLiveBetween = (from: string, to: string, signal?: AbortSignal) =>
   getJson<LiveBetween>(`/api/trains-between/live?${new URLSearchParams({ from, to })}`, signal);

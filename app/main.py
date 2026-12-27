@@ -24,6 +24,7 @@ from app.board import (
     parse_calls,
     still_to_come,
 )
+from app.connections import JUNCTIONS, change_days, join
 from app.journeys import (
     LOOK_BACK,
     MAX_DAYS_AHEAD,
@@ -185,11 +186,58 @@ async def trains_between(
     day: Annotated[date | None, Query(alias="date")] = None,
 ) -> dict[str, Any]:
     client: RailYatriClient = request.app.state.client
+    return await find_journeys(client, origin.upper(), destination.upper(), journey_date(day))
+
+
+@app.get("/api/trains-between/one-change")
+async def one_change(
+    request: Request,
+    origin: Annotated[str, Query(alias="from", pattern=STATION_CODE)],
+    destination: Annotated[str, Query(alias="to", pattern=STATION_CODE)],
+    day: Annotated[date | None, Query(alias="date")] = None,
+) -> dict[str, Any]:
+    """Timetable journeys with one change at a large station. Slow, so only for when it is asked."""
+    client: RailYatriClient = request.app.state.client
+    day = journey_date(day)
+    start, end = await find_ends(client, origin.upper(), destination.upper())
+
+    async def leg(first: str, last: str, leaves: date) -> list[dict[str, Any]]:
+        rows = await client.journeys(first, last, leaves)
+        return build_journeys(rows, leaves, start, end)
+
+    async def to_junction(code: str) -> tuple[str, list[dict[str, Any]]]:
+        return code, await leg(start["code"], code, day)
+
+    async def load() -> dict[str, Any]:
+        junctions = [code for code in JUNCTIONS if code not in (start["code"], end["code"])]
+        first, failed = await look_up_all(map(to_junction, junctions))
+        second, failed_onward = await look_up_all(
+            leg(code, end["code"], leaves)
+            for code, trains in first
+            for leaves in sorted(change_days(trains))
+        )
+        return {
+            "from": start,
+            "to": end,
+            "date": day.isoformat(),
+            "journeys": join(
+                [train for _, trains in first for train in trains],
+                [train for trains in second for train in trains],
+                datetime.now(IST),
+            ),
+            "unchecked": failed + failed_onward,
+        }
+
+    key = ("one change", start["code"], end["code"], day)
+    return await client.cached(key, BOARD_TTL, load)
+
+
+def journey_date(day: date | None) -> date:
     today = datetime.now(IST).date()
     day = day or today
     if not 0 <= (day - today).days <= MAX_DAYS_AHEAD:
         raise HTTPException(422, f"Choose a date from today to {MAX_DAYS_AHEAD} days ahead.")
-    return await find_journeys(client, origin.upper(), destination.upper(), day)
+    return day
 
 
 @app.get("/api/trains-between/live")
@@ -245,11 +293,7 @@ async def live_trains_between(
 async def find_journeys(
     client: RailYatriClient, origin: str, destination: str, day: date
 ) -> dict[str, Any]:
-    if origin == destination:
-        raise HTTPException(422, "Choose two different stations.")
-    start, end = await asyncio.gather(
-        find_station(client, origin), find_station(client, destination)
-    )
+    start, end = await find_ends(client, origin, destination)
     rows = await client.journeys(start["code"], end["code"], day)
     return {
         "from": start,
@@ -257,6 +301,14 @@ async def find_journeys(
         "date": day.isoformat(),
         "trains": build_journeys(rows, day, start, end),
     }
+
+
+async def find_ends(
+    client: RailYatriClient, origin: str, destination: str
+) -> tuple[dict[str, str], dict[str, str]]:
+    if origin == destination:
+        raise HTTPException(422, "Choose two different stations.")
+    return await asyncio.gather(find_station(client, origin), find_station(client, destination))
 
 
 async def find_station(client: RailYatriClient, code: str) -> dict[str, str]:
