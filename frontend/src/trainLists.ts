@@ -3,7 +3,7 @@ import { storedList } from "./storedList";
 
 const MAX_RECENT = 6;
 
-const isTrain = (train: Partial<Train> | null) => typeof train?.number === "string";
+const isTrain = (train: Partial<Train> | null) => typeof train?.number === "string" && typeof train.name === "string";
 const lists = {
   saved: storedList<Train>("saved-trains", isTrain),
   recent: storedList<Train>("recent-trains", isTrain),

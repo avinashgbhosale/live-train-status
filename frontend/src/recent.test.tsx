@@ -75,11 +75,13 @@ test("keeps what another tab added", () => {
   expect(links("Recent stations").map(([name]) => name)).toEqual(["NDLS Jn", "CSMT Jn", "PUNE Jn"]);
 });
 
-test.each(["not json", "{}", '[null, 1, {"code": 5}, {"from": {}}]'])("ignores unreadable storage: %s", (value) => {
+test.each(["not json", "{}", '[null, 1, {"code": 5}, {"from": {}}, {"number": "12951", "name": {}}]'])("ignores unreadable storage: %s", (value) => {
+  store("recent-trains", value);
   store("recent-stations", value);
   store("recent-routes", value);
   mockApi({});
   renderApp();
+  expect(screen.queryByText("Recent trains")).toBeNull();
   expect(screen.queryByText("Recent stations")).toBeNull();
   expect(screen.queryByText("Recent routes")).toBeNull();
 });
