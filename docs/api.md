@@ -11,6 +11,7 @@ The page uses these requests. A running app also has interactive documentation a
 | `GET /api/trains-between?from=PUNE&to=CSMT&date=2026-12-28` | Direct trains that day. Today if there is no date, up to 120 days ahead |
 | `GET /api/trains-between/one-change?from=PUNE&to=GHY&date=2026-12-28` | Timetable journeys with one change that day. `wait` and `minutes` are in minutes, `unchecked` counts timetables that did not load |
 | `GET /api/trains-between/live?from=PUNE&to=CSMT` | Live times for today's trains planned from 8 hours ago to 3 hours ahead |
+| `GET /api/trains-between/unlisted?from=LKO&to=BSB&date=2026-12-28` | Direct trains that day that `/api/trains-between` leaves out. Takes up to about 10 seconds |
 | `GET /api/trains/12951/status` | The run on its way now, otherwise today's run |
 | `GET /api/trains/12951/status?date=2026-12-26` | The run that started on that date, up to 4 days back |
 | `GET /api/trains/12951/delays` | Minutes late at each station on the runs of the last 4 days |
@@ -25,6 +26,15 @@ more than a week away or not known.
 | 404 | No such station, or a train without live status. `detail` says what is known |
 | 422 | A value is missing or out of range |
 | 502 | RailYatri did not answer or its reply could not be read |
+
+## Trains the search leaves out
+
+`/api/trains-between/unlisted` gives trains as in `/api/trains-between`, except that `classes` is `null`, because it
+is not known. Trains due around now have live times under `live`. For the others it is `null`.
+
+- `unchecked` counts trains that may belong in the list but did not load. `without_live` counts trains in the list
+  whose live times did not load.
+- `complete` is `false` if RailYatri has no train list for one of the stations. No trains can then be found.
 
 ## Recent delays
 

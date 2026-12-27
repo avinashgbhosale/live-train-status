@@ -2,6 +2,13 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Trains the search between stations leaves out
+
+27 December 2026, [PR #27](https://github.com/avinashgbhosale/live-train-status/pull/27)
+
+- RailYatri's search between stations leaves out some trains, many of them local. The list now adds them a few
+  seconds after it opens: 5 from Lucknow to Varanasi and 30 from Delhi to Ghaziabad on 28 December.
+
 ## Boards for stations RailYatri does not list
 
 27 December 2026, [PR #26](https://github.com/avinashgbhosale/live-train-status/pull/26)

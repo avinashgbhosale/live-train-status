@@ -31,10 +31,13 @@ from app.journeys import (
     MAX_DAYS_AHEAD,
     build_journeys,
     due_journeys,
+    find_trip,
     live_times,
+    may_call_on,
     tidy_stations,
+    trip_on,
 )
-from app.railyatri import JOURNEY_DAY, RailYatriClient, TrainNotFound, UpstreamError
+from app.railyatri import JOURNEY_DAY, TRIP, RailYatriClient, TrainNotFound, UpstreamError
 from app.status import (
     IST,
     MAX_DAYS_AGO,
@@ -337,6 +340,69 @@ async def live_trains_between(
 
     key = ("live between", origin.upper(), destination.upper(), now.date())
     return await client.cached(key, BOARD_TTL, load)
+
+
+@app.get("/api/trains-between/unlisted")
+async def unlisted_trains(
+    request: Request,
+    origin: Annotated[str, Query(alias="from", pattern=STATION_CODE)],
+    destination: Annotated[str, Query(alias="to", pattern=STATION_CODE)],
+    day: Annotated[date | None, Query(alias="date")] = None,
+) -> dict[str, Any]:
+    """Trains that the timetable search leaves out, found in the lists of trains at both stations.
+
+    Slower, so the search does not wait. `complete` is false if a station has no such list.
+    """
+    client: RailYatriClient = request.app.state.client
+    day = journey_date(day)
+    start, end = await find_ends(client, origin.upper(), destination.upper())
+    codes = start["code"], end["code"]
+
+    async def look_up_trip(number: str) -> dict[str, Any] | None:
+        async def load_trip() -> dict[str, Any] | None:
+            page = await client.status(number, 0)
+            status = build_status(page, datetime.now(IST))
+            return find_trip(status, page.get("timeTableData") or [], *codes)
+
+        trip = await client.cached((TRIP, number, *codes), JOURNEY_DAY_TTL, load_trip)
+        return trip and trip_on(trip, day, start, end)
+
+    async def load() -> dict[str, Any]:
+        now = datetime.now(IST)
+        pages = await asyncio.gather(*map(client.station_page, codes))
+        first, last = (
+            {call["number"]: call for call in parse_calls(page) if may_call_on(call, day)}
+            for page in pages
+        )
+        listed = await asyncio.gather(
+            client.journeys(*codes, day), client.journeys(*reversed(codes), day)
+        )
+        known = {row["train_number"] for rows in listed for row in rows}
+        found, unchecked = await look_up_all(
+            client, map(look_up_trip, sorted((first.keys() & last.keys()) - known))
+        )
+        trains = [journey for journey in found if journey]
+
+        async def look_up_live(journey: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
+            days_ago = (now.date() - date.fromisoformat(journey["start_date"])).days
+            status = build_status(await client.status(journey["number"], days_ago), now)
+            return journey["number"], live_times(status, journey)
+
+        due = due_journeys(trains, now) if day == now.date() else []
+        try:
+            live, not_live = await look_up_all(client, map(look_up_live, due))
+        except UpstreamError:
+            live, not_live = [], len(due)
+        times = dict(filter(None, live))
+        return {
+            "date": day.isoformat(),
+            "trains": [{**journey, "live": times.get(journey["number"])} for journey in trains],
+            "unchecked": unchecked,
+            "without_live": not_live,
+            "complete": all(pages),
+        }
+
+    return await client.cached(("unlisted", *codes, day), BOARD_TTL, load)
 
 
 async def find_journeys(

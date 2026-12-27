@@ -119,6 +119,15 @@ An early train is often overtaken. Of 64 trains from New Delhi to Kanpur on 28 D
 than another train that arrived no later. The fastest train from Kanpur to Prayagraj was 31st of 59 in
 order of departure. This is why the list can be sorted by arrival and travel time.
 
+**The search leaves out trains.** On 24 routes on 27 December, erail.in listed 224 daily trains. The search left out
+37 of them. 13 of those, on 6 routes, run daily between the two stations according to their own RailYatri page. Most of the rest have
+no such page.
+
+**The train lists of the two stations fill the gap.** A train on both lists that the search does not give is looked up
+on its own page, which has its route and running days. On 17 routes for 28 December, the search gave 604 trains and
+this added 67, on 8 of the routes. It found 12 of the 13 above. The other, 14225 from Ayodhya Cantt, cannot be
+found, because that station has no list.
+
 ## Station board
 
 | Source | Result |

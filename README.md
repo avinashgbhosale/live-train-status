@@ -61,6 +61,7 @@ Open http://localhost:8000. No API key is needed.
 | `GET /api/stations/PUNE/board` | Trains due at a station, planned from 1 hour ago to 2 hours ahead |
 | `GET /api/stations/PUNE/late` | Trains planned up to 8 hours ago that are still to come |
 | `GET /api/trains-between?from=PUNE&to=CSMT&date=2026-12-28` | Direct trains that day, today if there is no date |
+| `GET /api/trains-between/unlisted?from=LKO&to=BSB&date=2026-12-28` | Direct trains that the search leaves out |
 | `GET /api/trains-between/one-change?from=PUNE&to=GHY&date=2026-12-28` | Journeys with one change that day |
 | `GET /api/trains/12951/status` | The run that is on its way now, otherwise today's run |
 | `GET /api/trains/12951/status?date=2026-12-26` | The run that started on that date |

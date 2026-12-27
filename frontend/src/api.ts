@@ -76,8 +76,8 @@ export interface Journey extends Train {
   minutes: number;
   km: number | null;
   run_days: string[];
-  /** Only Sleeper, Third AC and Second AC. The source is often wrong about the others. */
-  classes: string[];
+  /** Only Sleeper, Third AC and Second AC. The source is often wrong about the others. Null if not known. */
+  classes: string[] | null;
   start_date: string | null;
   /** A special train with no sign that it runs. */
   unconfirmed: boolean;
@@ -121,6 +121,18 @@ export interface LiveBetween {
   /** Trains planned yesterday that are still to come. Null if they could not be checked. */
   yesterday: (Journey & { live: LiveTimes })[] | null;
   unchecked: number;
+}
+
+/** Trains that the timetable search leaves out. */
+export interface UnlistedTrains {
+  date: string;
+  /** With live times only for trains due around now. */
+  trains: (Journey & { live: LiveTimes | null })[];
+  /** Trains that may belong here but did not load. */
+  unchecked: number;
+  without_live: number;
+  /** False if the source has no list of trains for one of the stations, so none can be found. */
+  complete: boolean;
 }
 
 export interface BoardTrain extends Train {
@@ -192,6 +204,9 @@ export const getOneChange = (from: string, to: string, date: string, signal?: Ab
 
 export const getLiveBetween = (from: string, to: string, signal?: AbortSignal) =>
   getJson<LiveBetween>(`/api/trains-between/live?${new URLSearchParams({ from, to })}`, signal);
+
+export const getUnlistedTrains = (from: string, to: string, date: string, signal?: AbortSignal) =>
+  getJson<UnlistedTrains>(`/api/trains-between/unlisted?${new URLSearchParams({ from, to, date })}`, signal);
 
 export const getRecentDelays = (number: string, signal?: AbortSignal) =>
   getJson<RecentDelays>(`/api/trains/${encodeURIComponent(number)}/delays`, signal);

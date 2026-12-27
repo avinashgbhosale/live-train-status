@@ -2,6 +2,15 @@
 
 Newest first.
 
+## Look for trains the search leaves out after showing the list
+
+27 December 2026, [PR #27](https://github.com/avinashgbhosale/live-train-status/pull/27)
+
+RailYatri's search between stations leaves out some trains. The app finds them in the train lists of the two
+stations, but has to open the page of every train that may fit, over 100 on some routes. That takes up to about
+10 seconds, so the list opens first and these trains join it. How a train goes between two stations is kept for a
+day, so a second look is quick. Late trains from yesterday are not looked for in this way.
+
 ## Build a board from timetables where there is no train list
 
 27 December 2026, [PR #26](https://github.com/avinashgbhosale/live-train-status/pull/26)

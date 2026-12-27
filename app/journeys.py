@@ -1,11 +1,11 @@
 """Turns raw RailYatri timetable rows into the trains between two stations."""
 
 import re
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from app.board import board_row, find_stop
-from app.status import IST, MAX_DAYS_AGO, WEEKDAYS, station, tidy_name
+from app.status import IST, MAX_DAYS_AGO, WEEKDAYS, is_valid, station, tidy_name
 
 MAX_DAYS_AHEAD = 120
 LOOK_BACK = timedelta(hours=8)
@@ -88,4 +88,63 @@ def live_times(status: dict[str, Any], journey: dict[str, Any]) -> dict[str, Any
         "expected_departure": row["expected_departure"] if on_its_way else None,
         "expected_arrival": end["actual_arrival"] if on_its_way and end else None,
         "platform": row.get("platform"),
+    }
+
+
+def may_call_on(call: dict[str, Any], day: date) -> bool:
+    """False only if the station's list rules the day out. See `due_calls` about the letters."""
+    letters = {WEEKDAYS[(day - timedelta(days=n)).weekday()][0] for n in (0, 1)}
+    return not call["days"] or bool(letters & call["days"])
+
+
+def find_trip(
+    status: dict[str, Any], timetables: list[dict[str, Any]], origin: str, destination: str
+) -> dict[str, Any] | None:
+    """How a train goes from one station to another on any run, or nothing if it does not."""
+    first, last = find_stop(status, origin), find_stop(status, destination)
+    leaves = first and first["departure"]
+    arrives = last and last["arrival"]
+    if not leaves or not arrives or leaves >= arrives:
+        return None
+    start = datetime.combine(date.fromisoformat(status["start_date"]), time(), IST)
+    departs = datetime.fromisoformat(leaves)
+    known = first["km"] is not None and last["km"] is not None
+    return {
+        "number": status["number"],
+        "name": status["name"],
+        "after_start": departs - start,
+        "minutes": round((datetime.fromisoformat(arrives) - departs).total_seconds() / 60),
+        "km": last["km"] - first["km"] if known else None,
+        "run_days": status["run_days"],
+        "valid": [
+            {key: t[key] for key in ("valid_from", "valid_to") if key in t} for t in timetables
+        ],
+    }
+
+
+def trip_on(
+    trip: dict[str, Any], day: date, origin: dict[str, str], destination: dict[str, str]
+) -> dict[str, Any] | None:
+    """The trip as a row of `build_journeys`, if the train leaves `origin` on that day."""
+    start = day - timedelta(days=trip["after_start"].days)
+    if WEEKDAYS[start.weekday()] not in trip["run_days"]:
+        return None
+    if trip["valid"] and not any(is_valid(timetable, start) for timetable in trip["valid"]):
+        return None
+    departs = datetime.combine(start, time(), IST) + trip["after_start"]
+    arrives = departs + timedelta(minutes=trip["minutes"])
+    return {
+        "number": trip["number"],
+        "name": trip["name"],
+        "from": origin,
+        "to": destination,
+        "departs": departs.isoformat(timespec="minutes"),
+        "arrives": arrives.isoformat(timespec="minutes"),
+        "minutes": trip["minutes"],
+        "km": trip["km"],
+        "run_days": trip["run_days"],
+        # Not known, unlike an empty list.
+        "classes": None,
+        "start_date": start.isoformat(),
+        "unconfirmed": False,
     }
