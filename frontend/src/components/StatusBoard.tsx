@@ -13,6 +13,7 @@ import { clock, delayLabel, detail, duration, headline, minutesSince, nextRun, r
 import { useNow } from "../hooks";
 import { INK, YELLOW } from "../theme";
 import { toggleSaved, useTrainList } from "../trainLists";
+import { BusyButton } from "./BusyButton";
 import { ShareButton } from "./ShareButton";
 
 function NextStop({ stop, position }: { stop: Stop; position: Position | null }) {
@@ -134,17 +135,16 @@ export function StatusBoard({ status, refreshing, onRefresh }: Props) {
             {saved ? "Saved" : "Save"}
           </Button>
           <ShareButton status={status} sx={action} />
-          <Button
+          <BusyButton
             variant="outlined"
             size="small"
             startIcon={<RefreshIcon />}
-            loading={refreshing}
-            loadingPosition="start"
+            busy={refreshing}
             onClick={onRefresh}
             sx={action}
           >
             Refresh
-          </Button>
+          </BusyButton>
         </Stack>
       </Stack>
       <Typography

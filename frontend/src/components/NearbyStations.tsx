@@ -1,11 +1,11 @@
 import MyLocationIcon from "@mui/icons-material/MyLocation";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import { useState } from "react";
 
 import { distanceLabel, findNearby, type NearbyStation } from "../nearby";
+import { BusyButton } from "./BusyButton";
 import { RecentLinks } from "./RecentLinks";
 
 export function NearbyStations() {
@@ -27,16 +27,9 @@ export function NearbyStations() {
 
   return (
     <Box sx={{ mt: 1.5 }}>
-      <Button
-        variant="outlined"
-        color="inherit"
-        startIcon={<MyLocationIcon />}
-        loading={looking}
-        loadingPosition="start"
-        onClick={look}
-      >
+      <BusyButton variant="outlined" color="inherit" startIcon={<MyLocationIcon />} busy={looking} onClick={look}>
         Stations near me
-      </Button>
+      </BusyButton>
       <Box role="status">
         {problem && (
           <Alert severity="warning" variant="outlined" sx={{ mt: 1.5 }}>
