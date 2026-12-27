@@ -103,5 +103,8 @@ arrival alert still works only while the app is open.
 
 ## Save trains
 
-**Save** keeps a train on the home page. Saved trains and the last six you opened are stored in your
+**Save** keeps a train on the home page, with where it is now and how late it is. This refreshes every
+minute while the train is running.
+
+Saved trains and the last six you opened are stored in your
 browser only, so they do not follow you to another device.

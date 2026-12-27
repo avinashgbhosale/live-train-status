@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import { Link } from "react-router";
 
 import type { Train } from "../api";
+import { SavedTrainStatus } from "../components/SavedTrainStatus";
 import { JourneyForm } from "../components/JourneyForm";
 import { StationForm } from "../components/StationForm";
 import { useTitle } from "../hooks";
@@ -23,7 +24,13 @@ const POPULAR: Train[] = [
   { number: "12621", name: "Tamil Nadu SF Express" },
 ];
 
-function TrainGroup({ title, trains }: { title: string; trains: Train[] }) {
+interface GroupProps {
+  title: string;
+  trains: Train[];
+  showsStatus?: (number: string) => boolean;
+}
+
+function TrainGroup({ title, trains, showsStatus }: GroupProps) {
   if (!trains.length) return null;
   return (
     <Box component="section" sx={{ mt: 4 }}>
@@ -41,7 +48,10 @@ function TrainGroup({ title, trains }: { title: string; trains: Train[] }) {
               <Box component="b" sx={{ width: "4rem", flexShrink: 0 }}>
                 {number}
               </Box>
-              {name}
+              <Box sx={{ minWidth: 0 }}>
+                {name}
+                {showsStatus?.(number) && <SavedTrainStatus number={number} />}
+              </Box>
             </CardActionArea>
           </Card>
         ))}
@@ -50,7 +60,13 @@ function TrainGroup({ title, trains }: { title: string; trains: Train[] }) {
   );
 }
 
-export function HomePage({ notice }: { notice?: string }) {
+interface Props {
+  notice?: string;
+  /** The train whose page failed to load. Asking for it again here would restart that page, without end. */
+  failed?: string;
+}
+
+export function HomePage({ notice, failed }: Props) {
   useTitle();
   const canInstall = useCanInstall();
   const saved = useTrainList("saved");
@@ -85,7 +101,7 @@ export function HomePage({ notice }: { notice?: string }) {
         </Typography>
         <StationForm />
       </Box>
-      <TrainGroup title="Saved trains" trains={saved} />
+      <TrainGroup title="Saved trains" trains={saved} showsStatus={(number) => number !== failed} />
       <TrainGroup title="Recent trains" trains={recent} />
       <TrainGroup title="Popular trains" trains={POPULAR} />
     </>

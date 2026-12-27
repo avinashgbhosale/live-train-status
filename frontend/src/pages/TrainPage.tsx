@@ -3,10 +3,8 @@ import Box from "@mui/material/Box";
 import Paper from "@mui/material/Paper";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
-import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect } from "react";
 
-import { getTrainStatus, type TrainStatus } from "../api";
 import { AlertForm } from "../components/AlertForm";
 import { RecentDelays } from "../components/RecentDelays";
 import { RunPicker } from "../components/RunPicker";
@@ -15,12 +13,10 @@ import { StatusBoard } from "../components/StatusBoard";
 import { headline } from "../format";
 import { useTitle } from "../hooks";
 import { rememberTrain } from "../trainLists";
+import { useTrainStatus } from "../trainStatus";
 import { HomePage } from "./HomePage";
 
-const REFRESH_MS = 60_000;
 const RouteMap = lazy(() => import("../components/RouteMap"));
-
-const canChange = (status?: TrainStatus) => status?.state === "running" || status?.state === "not_started";
 
 const columns = {
   display: "grid",
@@ -38,13 +34,7 @@ interface Props {
 }
 
 export function TrainPage({ number, date, delaysAt, onDelaysAt }: Props) {
-  const { data, error, isFetching, refetch } = useQuery({
-    queryKey: ["status", number, date],
-    queryFn: ({ signal }) => getTrainStatus(number, date, signal),
-    staleTime: REFRESH_MS,
-    refetchInterval: ({ state }) => canChange(state.data) && REFRESH_MS,
-    refetchOnWindowFocus: ({ state }) => canChange(state.data),
-  });
+  const { data, error, isFetching, refetch } = useTrainStatus(number, date);
   useTitle(data && `${data.number} ${headline(data)}`);
 
   const name = data?.name;
@@ -53,7 +43,7 @@ export function TrainPage({ number, date, delaysAt, onDelaysAt }: Props) {
   }, [number, name]);
 
   if (!data) {
-    if (error) return <HomePage notice={error.message} />;
+    if (error) return <HomePage notice={error.message} failed={number} />;
     return (
       <Box role="status" aria-label="Getting live status">
         <Skeleton variant="rounded" height={260} />
