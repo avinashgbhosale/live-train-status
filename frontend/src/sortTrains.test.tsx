@@ -18,14 +18,15 @@ const make = (number: string, departs: string, arrives: string, minutes: number)
   minutes,
   km: 440,
   run_days: ["SUN"],
+  classes: [],
   start_date: "2026-12-27",
   unconfirmed: false,
 });
 
-const TRAINS = [
+const TRAINS: Journey[] = [
   make("10000", "06:00", "11:00", 300),
   make("10001", "13:00", "20:00", 420),
-  make("10002", "14:00", "19:00", 300),
+  { ...make("10002", "14:00", "19:00", 300), classes: ["SL", "3A"] },
   make("10003", "15:00", "19:30", 270),
 ];
 
@@ -98,4 +99,23 @@ test("keeps the order with earlier trains, and after going back", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Browser back" }));
   expect(await screen.findByRole("combobox", { name: "Sort by" })).toHaveTextContent("Travel time");
   expect(order()).toEqual(["10003", "10000", "10002", "10001"]);
+});
+
+test("lists only trains with the chosen class, also after going back", async () => {
+  show();
+  await screen.findByText(/^Live times/);
+  await userEvent.click(screen.getByRole("combobox", { name: "Class" }));
+  await userEvent.click(screen.getByRole("option", { name: "Sleeper (SL)" }));
+  expect(order()).toEqual(["10002"]);
+  expect(screen.getByText("1 train listed with this class. Check it when you book.")).toBeVisible();
+  expect(screen.queryByRole("button", { name: /due to leave earlier/ })).toBeNull();
+  await userEvent.click(screen.getByRole("link", { name: /10002/ }));
+  await userEvent.click(screen.getByRole("button", { name: "Browser back" }));
+  expect(await screen.findByRole("combobox", { name: "Class" })).toHaveTextContent("Sleeper (SL)");
+  await userEvent.click(screen.getByRole("combobox", { name: "Class" }));
+  await userEvent.click(screen.getByRole("option", { name: "Second AC (2A)" }));
+  expect(screen.getByText("0 trains listed with this class. Check it when you book.")).toBeVisible();
+  await userEvent.click(screen.getByRole("combobox", { name: "Class" }));
+  await userEvent.click(screen.getByRole("option", { name: "Any class" }));
+  expect(order()).toEqual(["10001", "10002", "10003"]);
 });

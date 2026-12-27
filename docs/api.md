@@ -62,11 +62,13 @@ Each train has planned and expected times, `delay` in minutes, `platform`, and o
   "minutes": 140,
   "km": 120,
   "run_days": ["MON"],
+  "classes": ["SL", "3A", "2A"],
   "start_date": "2026-12-27",
   "unconfirmed": false
 }
 ```
 
+- `classes` covers Sleeper, Third AC and Second AC only. A train may have other classes too.
 - `unconfirmed` marks a special train that is listed but may not run.
 - `from` and `to` are the stations the train really uses, which can be near the ones asked for.
 - `start_date` is the day the run left its first station. Use it as `date` in the status request. It

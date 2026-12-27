@@ -10,6 +10,8 @@ from app.status import IST, MAX_DAYS_AGO, WEEKDAYS, station, tidy_name
 MAX_DAYS_AHEAD = 120
 LOOK_BACK = timedelta(hours=8)
 LOOK_AHEAD = timedelta(hours=3)
+# RailYatri is often wrong about the other classes. See docs/research.md.
+CLASSES = ("SL", "3A", "2A")
 
 
 def tidy_stations(items: list[dict[str, Any]]) -> list[dict[str, str]]:
@@ -47,6 +49,7 @@ def build_journeys(
                 "minutes": row["duration_min"],
                 "km": row.get("distance"),
                 "run_days": [name for name in WEEKDAYS if name in run_days],
+                "classes": [name for name in CLASSES if name in (row.get("journey_class") or [])],
                 "start_date": start.isoformat() if start else None,
                 # Rows like this are special trains, nearly all without a timetable or live status.
                 "unconfirmed": row.get("train_from") == "tmp" and start is None,

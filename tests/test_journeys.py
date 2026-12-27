@@ -49,6 +49,12 @@ def test_run_days_are_in_week_order():
     assert journeys()["22226"]["run_days"] == ["MON", "TUE", "WED", "FRI", "SAT", "SUN"]
 
 
+def test_only_reliable_classes_are_kept():
+    row = {**ROWS[0], "journey_class": ["1A", "2A", "3E", "SL"]}
+    assert journeys([row])["22226"]["classes"] == ["SL", "2A"]
+    assert journeys([{**row, "journey_class": None}])["22226"]["classes"] == []
+
+
 @pytest.mark.parametrize(
     "gap", [{"from_std": None}, {"duration_min": None}, {"train_number": "X1"}]
 )

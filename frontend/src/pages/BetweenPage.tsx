@@ -23,6 +23,8 @@ import { type Sort, sortRows, SORTS } from "../sortTrains";
 import { journeyLink } from "../trip";
 import { HomePage } from "./HomePage";
 
+const CLASSES = { SL: "Sleeper (SL)", "3A": "Third AC (3A)", "2A": "Second AC (2A)" };
+
 const LIVE_REFRESH_MS = 2 * 60_000;
 
 function liveLabel({ state, delay, expected_departure: expected }: LiveTimes, now: string) {
@@ -117,6 +119,33 @@ function JourneyCard({ journey, live, day, now }: CardProps) {
   );
 }
 
+interface ChoiceProps {
+  label: string;
+  value: string;
+  options: Record<string, string>;
+  onChoose: (value: string) => void;
+}
+
+function Choice({ label, value, options, onChoose }: ChoiceProps) {
+  return (
+    <TextField
+      select
+      size="small"
+      label={label}
+      value={value}
+      onChange={(event) => onChoose(event.target.value)}
+      slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}
+      sx={{ width: 180 }}
+    >
+      {Object.entries(options).map(([key, text]) => (
+        <MenuItem key={key} value={key}>
+          {text}
+        </MenuItem>
+      ))}
+    </TextField>
+  );
+}
+
 interface ListProps {
   trains: Journey[];
   day: string;
@@ -124,9 +153,8 @@ interface ListProps {
   checking: boolean;
 }
 
-function JourneyList({ trains, day, live: reply, checking }: ListProps) {
+function JourneyList({ trains: all, day, live: reply, checking }: ListProps) {
   const live = reply?.trains ?? {};
-  const yesterday = reply?.yesterday ?? [];
   const now = istNow(useNow(60_000));
   const list = useRef<HTMLOListElement>(null);
   const navigate = useNavigate();
@@ -134,6 +162,10 @@ function JourneyList({ trains, day, live: reply, checking }: ListProps) {
   // Kept in the browser's history, so that going back from a train shows the same list.
   const showEarlier = state?.showEarlier === true;
   const sort: Sort = state?.sort ?? "departure";
+  const travelClass: string = state?.travelClass ?? "";
+  const hasClass = ({ classes }: Journey) => !travelClass || classes.includes(travelClass);
+  const trains = all.filter(hasClass);
+  const yesterday = (reply?.yesterday ?? []).filter(hasClass);
   const canStillLeave = ({ number, departs }: Journey) =>
     departs.slice(0, 16) >= now || ["at", "expected"].includes(live[number]?.state ?? "");
   const shown = showEarlier ? trains : trains.filter(canStillLeave);
@@ -147,7 +179,7 @@ function JourneyList({ trains, day, live: reply, checking }: ListProps) {
     sort,
   );
 
-  const remember = (change: { showEarlier: true } | { sort: string }) =>
+  const remember = (change: { showEarlier: true } | { sort: string } | { travelClass: string }) =>
     navigate(pathname + search, { replace: true, state: { ...state, ...change } });
 
   function showAll() {
@@ -162,23 +194,22 @@ function JourneyList({ trains, day, live: reply, checking }: ListProps) {
           Show {hidden} due to leave earlier today
         </Button>
       )}
-      {rows.length > 1 && (
-        <TextField
-          select
-          size="small"
-          label="Sort by"
-          value={sort}
-          onChange={(event) => remember({ sort: event.target.value })}
-          sx={{ display: "flex", width: 180, mt: 0.5, mb: 1.5 }}
-        >
-          {Object.entries(SORTS).map(([value, label]) => (
-            <MenuItem key={value} value={value}>
-              {label}
-            </MenuItem>
-          ))}
-        </TextField>
+      {(rows.length > 1 || travelClass) && (
+        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, mt: 0.5, mb: 1.5 }}>
+          <Choice label="Sort by" value={sort} options={SORTS} onChoose={(value) => remember({ sort: value })} />
+          <Choice
+            label="Class"
+            value={travelClass}
+            options={{ "": "Any class", ...CLASSES }}
+            onChoose={(value) => remember({ travelClass: value })}
+          />
+        </Box>
       )}
-      {!shown.length && !yesterday.length && !checking && <Typography>No more trains today. Try tomorrow.</Typography>}
+      <Typography role="status" variant="body2" color="textSecondary" sx={{ mb: travelClass ? 1.5 : 0 }}>
+        {travelClass &&
+          `${rows.length === 1 ? "1 train" : `${rows.length} trains`} listed with this class. Check it when you book.`}
+      </Typography>
+      {!rows.length && !travelClass && !checking && <Typography>No more trains today. Try tomorrow.</Typography>}
       <KeepPlace>
         <Box component="ol" ref={list} tabIndex={-1} aria-label="Trains" sx={{ outline: "none", listStyle: "none", m: 0, p: 0, display: "grid", gap: 1.25 }}>
           {rows.map((row) => (
