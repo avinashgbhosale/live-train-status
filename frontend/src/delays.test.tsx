@@ -58,3 +58,16 @@ test("offers another try after an error", async () => {
   const panel = await openDelays();
   expect(await panel.findByRole("button", { name: "Try again" })).toBeVisible();
 });
+
+test("keeps the station when another run is chosen", async () => {
+  const runs = [{ start_date: "2026-12-25", state: "arrived", delays: { B: 5, F: 109 } }];
+  mockApi({ ...STATUS, "/api/trains/12951/delays": { runs, unchecked: 0 } });
+  const panel = await openDelays();
+  const station = panel.getByRole("combobox", { name: "Station" });
+  expect(station).toHaveFocus();
+  await userEvent.click(station);
+  await userEvent.click(screen.getByRole("option", { name: "B Station" }));
+  await userEvent.click(screen.getByRole("button", { name: /25 Dec/ }));
+  expect(await screen.findByText("5 min late")).toBeVisible();
+  expect(screen.getByRole("combobox", { name: "Station" })).toHaveTextContent("B Station");
+});

@@ -1,7 +1,7 @@
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Route, Routes, useLocation, useParams, useSearchParams } from "react-router";
 
 import { AlertBar } from "./components/AlertBar";
@@ -16,7 +16,17 @@ function TrainRoute() {
   const { number = "" } = useParams();
   const [params] = useSearchParams();
   const date = params.get("date");
-  return <TrainPage key={`${number} ${date}`} number={number} date={date} />;
+  // Kept here because the page starts afresh when another run of the same train is chosen.
+  const [delays, setDelays] = useState<{ number: string; code: string } | null>(null);
+  return (
+    <TrainPage
+      key={`${number} ${date}`}
+      number={number}
+      date={date}
+      delaysAt={delays?.number === number ? delays.code : null}
+      onDelaysAt={(code) => setDelays({ number, code })}
+    />
+  );
 }
 
 function BetweenRoute() {

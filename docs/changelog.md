@@ -4,9 +4,14 @@ Newest first. Each entry is one merged pull request, with the bugs that testing 
 
 ## Recent delays
 
-27 December 2026
+27 December 2026, [PR #8](https://github.com/avinashgbhosale/live-train-status/pull/8)
 
 - A train's page can show how late it was at a chosen station on its runs from the last 4 days.
+
+Fixed during testing:
+
+- Choosing another start date switched the list to the last station without saying so.
+- Opening the list with the keyboard lost the place on the page.
 
 ## Install on a phone
 

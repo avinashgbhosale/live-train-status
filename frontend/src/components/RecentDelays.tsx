@@ -6,7 +6,8 @@ import Paper from "@mui/material/Paper";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef } from "react";
+import { flushSync } from "react-dom";
 
 import { getRecentDelays, type PastRun, type TrainStatus } from "../api";
 import { dateLabel, delayLabel } from "../format";
@@ -20,9 +21,16 @@ function result({ state, delays }: PastRun, code: string) {
   return { text, color: "text.secondary" };
 }
 
-export function RecentDelays({ status }: { status: TrainStatus }) {
-  const [open, setOpen] = useState(false);
-  const [chosen, setChosen] = useState("");
+interface Props {
+  status: TrainStatus;
+  /** The chosen station, or null until the panel is opened. */
+  station: string | null;
+  onChoose: (code: string) => void;
+}
+
+export function RecentDelays({ status, station, onChoose }: Props) {
+  const stationInput = useRef<HTMLInputElement>(null);
+  const open = station !== null;
   const { data, error, isFetching, refetch } = useQuery({
     queryKey: ["delays", status.number],
     queryFn: ({ signal }) => getRecentDelays(status.number, signal),
@@ -31,7 +39,12 @@ export function RecentDelays({ status }: { status: TrainStatus }) {
   });
   const { stops } = status;
   if (!stops.length) return null;
-  const stop = stops.find(({ code }) => code === chosen) ?? stops[stops.length - 1];
+  const stop = stops.find(({ code }) => code === station) ?? stops[stops.length - 1];
+
+  function show() {
+    flushSync(() => onChoose(stop.code));
+    stationInput.current?.focus();
+  }
 
   return (
     <Paper component="section" variant="outlined" aria-label="Recent delays" sx={{ p: 2, mb: 2.5 }}>
@@ -43,7 +56,7 @@ export function RecentDelays({ status }: { status: TrainStatus }) {
           <Typography color="textSecondary" sx={{ mb: 1.5 }}>
             See how late this train was at your stop on its runs from the last 4 days.
           </Typography>
-          <Button variant="outlined" onClick={() => setOpen(true)}>
+          <Button variant="outlined" onClick={show}>
             Show recent delays
           </Button>
         </>
@@ -53,8 +66,9 @@ export function RecentDelays({ status }: { status: TrainStatus }) {
           select
           fullWidth
           label="Station"
+          inputRef={stationInput}
           value={stop.code}
-          onChange={(event) => setChosen(event.target.value)}
+          onChange={(event) => onChoose(event.target.value)}
           sx={{ mt: 1, maxWidth: 420 }}
         >
           {stops.map(({ code, name }) => (
@@ -69,7 +83,7 @@ export function RecentDelays({ status }: { status: TrainStatus }) {
           Checking the last runs…
         </Typography>
       )}
-      {error && !data && !isFetching && (
+      {open && error && !data && !isFetching && (
         <Alert
           severity="error"
           variant="outlined"
@@ -83,7 +97,7 @@ export function RecentDelays({ status }: { status: TrainStatus }) {
           {error.message}
         </Alert>
       )}
-      {data && data.runs.length > 0 && (
+      {open && data && data.runs.length > 0 && (
         <Box component="ul" sx={{ listStyle: "none", m: 0, mt: 1.5, p: 0, maxWidth: 420 }}>
           {data.runs.map((run) => {
             const { text, color } = result(run, stop.code);
@@ -102,10 +116,10 @@ export function RecentDelays({ status }: { status: TrainStatus }) {
           })}
         </Box>
       )}
-      {data && !data.runs.length && !data.unchecked && (
+      {open && data && !data.runs.length && !data.unchecked && (
         <Typography sx={{ mt: 1.5 }}>This train did not run in the last 4 days.</Typography>
       )}
-      {data && data.unchecked > 0 && (
+      {open && data && data.unchecked > 0 && (
         <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
           {data.unchecked === 1 ? "1 run" : `${data.unchecked} runs`} could not be checked.
         </Typography>

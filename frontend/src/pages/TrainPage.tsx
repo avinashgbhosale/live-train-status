@@ -29,7 +29,15 @@ const columns = {
   gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.15fr) minmax(0, 1fr)" },
 };
 
-export function TrainPage({ number, date }: { number: string; date: string | null }) {
+interface Props {
+  number: string;
+  date: string | null;
+  /** The station whose recent delays are shown, if any. */
+  delaysAt: string | null;
+  onDelaysAt: (code: string) => void;
+}
+
+export function TrainPage({ number, date, delaysAt, onDelaysAt }: Props) {
   const { data, error, isFetching, refetch } = useQuery({
     queryKey: ["status", number, date],
     queryFn: ({ signal }) => getTrainStatus(number, date, signal),
@@ -68,7 +76,7 @@ export function TrainPage({ number, date }: { number: string; date: string | nul
       <StatusBoard status={data} refreshing={isFetching} onRefresh={() => refetch()} />
       <RunPicker status={data} />
       <AlertForm status={data} />
-      <RecentDelays key={data.number} status={data} />
+      <RecentDelays status={data} station={delaysAt} onChoose={onDelaysAt} />
       <Box sx={columns}>
         <Paper component="section" variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, order: { xs: 1, md: 0 } }}>
           <Typography variant="h2" gutterBottom>
