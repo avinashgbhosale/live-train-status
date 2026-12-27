@@ -58,6 +58,11 @@ test("an old report is shared without an expected time", async () => {
   expect(text).not.toContain("Next stop");
 });
 
+test("an old timetable is mentioned when shared", async () => {
+  const copy = await pressShare({ old_timetable: 2018 });
+  expect(copy.mock.calls[0]?.[0]).toContain("Old timetable from 2018. Times and delay can be wrong.");
+});
+
 test("shows the link when it cannot be copied", async () => {
   const user = userEvent.setup();
   vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("blocked"));

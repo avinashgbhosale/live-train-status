@@ -13,7 +13,7 @@ import { type BoardTrain, getLateTrains, getStationBoard, type StationBoard } fr
 import { ClearButton } from "../components/ClearButton";
 import { KeepPlace } from "../components/KeepPlace";
 import { StationForm } from "../components/StationForm";
-import { clock, delayLabel } from "../format";
+import { clock, delayLabel, oldTimetable } from "../format";
 import { useTitle } from "../hooks";
 import { rememberStation } from "../recentPlaces";
 import { HomePage } from "./HomePage";
@@ -106,6 +106,11 @@ function BoardCard({ train }: { train: BoardTrain }) {
           <Typography variant="body2" color="textSecondary">
             {train.source.name} to {train.destination.name}
           </Typography>
+          {train.old_timetable && (
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              {oldTimetable(train.old_timetable)}
+            </Typography>
+          )}
         </Box>
         <Time label="Arrives" planned={train.arrival} expected={train.expected_arrival} />
         <Time label="Departs" planned={train.departure} expected={train.expected_departure} />

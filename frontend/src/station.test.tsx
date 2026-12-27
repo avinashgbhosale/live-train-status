@@ -14,6 +14,7 @@ const makeTrain = (changes: Partial<BoardTrain>): BoardTrain => ({
   source: { code: "FZR", name: "Firozpur" },
   destination: { code: "CSMT", name: "Mumbai CSMT" },
   start_date: "2026-12-26",
+  old_timetable: null,
   arrival: "2026-12-27T04:55+05:30",
   departure: "2026-12-27T05:10+05:30",
   expected_arrival: "2026-12-27T05:16+05:30",

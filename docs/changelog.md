@@ -2,6 +2,13 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## A warning for old timetables
+
+27 December 2026, [PR #28](https://github.com/avinashgbhosale/live-train-status/pull/28)
+
+- For most local trains, RailYatri still has a timetable from 2014 to 2019, and the times are often wrong. These
+  trains now say so on their page, on station boards, between stations, among saved trains and in shared messages.
+
 ## Trains the search between stations leaves out
 
 27 December 2026, [PR #27](https://github.com/avinashgbhosale/live-train-status/pull/27)

@@ -81,6 +81,7 @@ export const makeStatus = (changes: Partial<TrainStatus> = {}): TrainStatus => (
   total_km: 500,
   updated_at: new Date().toISOString(),
   stale: false,
+  old_timetable: null,
   stops: [
     makeStop("A", 0, { arrival: null }),
     makeStop("B", 100),

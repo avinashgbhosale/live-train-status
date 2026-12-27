@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from app.board import board_row
 from app.status import IST, build_status, locate, nearest, tidy_name
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -181,3 +182,15 @@ def test_locate_interpolates():
 )
 def test_tidy_name(raw, expected):
     assert tidy_name(raw) == expected
+
+
+@pytest.mark.parametrize(
+    "started, year",
+    [("2018-11-28", 2018), ("2021-03-09", 2021), ("2023-01-01", None), (None, None)],
+)
+def test_old_timetable(started, year):
+    page = load("not_started")
+    page["timeTableData"] = [{**page["timeTableData"][0], "valid_from": started or ""}]
+    status = build_status(page, NOW)
+    assert status["old_timetable"] == year
+    assert board_row(status, status["stops"][0])["old_timetable"] == year

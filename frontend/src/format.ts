@@ -87,3 +87,5 @@ export function stopNote(stop: Stop) {
   if (stop.status === "unreported") return "No report";
   return stop.delay === null ? null : delayLabel(stop.delay);
 }
+
+export const oldTimetable = (year: number) => `Old timetable from ${year}. Times and delay can be wrong.`;

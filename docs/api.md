@@ -21,6 +21,10 @@ Times carry the Indian offset, for example `2026-12-28T07:15+05:30`.
 A train's status has `next_run`, when the timetable next has it leave its first station. It is `null` when that is
 more than a week away or not known.
 
+Trains have `old_timetable`, the year their timetable started if that is more than 5 years ago, otherwise `null`. Planned
+times and delays are then often wrong. It is always `null` in `/api/trains-between` and `one-change`, because the
+search does not say.
+
 | Status | Meaning |
 | --- | --- |
 | 404 | No such station, or a train without live status. `detail` says what is known |

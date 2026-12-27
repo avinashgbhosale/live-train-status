@@ -7,6 +7,8 @@ from typing import Any
 IST = timezone(timedelta(hours=5, minutes=30), "IST")
 WEEKDAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
 MAX_DAYS_AGO = 4
+# See docs/research.md.
+OLD_AFTER = timedelta(days=5 * 365)
 STALE_AFTER = timedelta(hours=3)
 POSITION_KINDS = {"A": "at", "D": "departed", "T": "passed"}
 ACRONYMS = {
@@ -74,6 +76,7 @@ def build_status(page: dict[str, Any], now: datetime) -> dict[str, Any]:
         "total_km": live.get("total_distance") or (stops[-1]["km"] if stops else None),
         "updated_at": updated_at.isoformat() if updated_at else None,
         "stale": bool(state == "running" and updated_at and now - updated_at > STALE_AFTER),
+        "old_timetable": old_timetable(timetable, start),
         "stops": stops,
         "track": track,
     }
@@ -120,6 +123,12 @@ def pick_timetable(timetables: list[dict[str, Any]], start: date) -> dict[str, A
         if is_valid(timetable, start):
             return timetable
     return timetables[0] if timetables else {}
+
+
+def old_timetable(timetable: dict[str, Any], day: date) -> int | None:
+    """The year a timetable started, if that is so long ago that its times are often wrong."""
+    started = timetable.get("valid_from") or ""
+    return int(started[:4]) if started and started < (day - OLD_AFTER).isoformat() else None
 
 
 def is_valid(timetable: dict[str, Any], day: date) -> bool:

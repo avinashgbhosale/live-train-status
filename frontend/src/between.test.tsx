@@ -22,6 +22,7 @@ const makeJourney = (changes: Partial<Journey>): Journey => ({
   classes: [],
   start_date: "2026-12-27",
   unconfirmed: false,
+  old_timetable: null,
   ...changes,
 });
 

@@ -2,6 +2,15 @@
 
 Newest first.
 
+## Warn about old timetables instead of hiding the trains
+
+27 December 2026, [PR #28](https://github.com/avinashgbhosale/live-train-status/pull/28)
+
+A timetable that started more than 5 years ago is marked as old. Hiding these trains would remove most local trains,
+although many of their times are still right. The date is a better sign than the train's number, because the few
+local trains with a recent timetable need no warning. The delay is measured from the same timetable, so the warning
+covers it too.
+
 ## Look for trains the search leaves out after showing the list
 
 27 December 2026, [PR #27](https://github.com/avinashgbhosale/live-train-status/pull/27)

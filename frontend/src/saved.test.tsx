@@ -20,6 +20,7 @@ test.each([
   ["running", {}, "Passed Kapren, 1 h 15 min late"],
   ["running without a recent report", { stale: true }, "Passed Kapren, no recent report"],
   ["cancelled", { state: "cancelled", position: null }, "Cancelled"],
+  ["running to an old timetable", { old_timetable: 2018 }, "Passed Kapren, 1 h 15 min late. Old timetable from 2018. Times and delay can be wrong."],
 ] as const)("a saved train shows its status when %s", async (_, changes, text) => {
   const api = mockApi({ "/api/trains/19019/status": makeStatus(changes) });
   renderApp();

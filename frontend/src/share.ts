@@ -1,5 +1,5 @@
 import type { TrainStatus } from "./api";
-import { clock, dateLabel, dayAndClock, summary } from "./format";
+import { clock, dateLabel, dayAndClock, oldTimetable, summary } from "./format";
 
 /** The message is read later than it is sent, so it says when the train last reported. */
 function shareText(status: TrainStatus, now: number) {
@@ -10,6 +10,7 @@ function shareText(status: TrainStatus, now: number) {
     const expected = next && (next.actual_arrival ?? next.arrival);
     if (expected && !stale) lines.push(`Next stop ${next.name}, expected ${clock(expected)}`);
   }
+  if (status.old_timetable) lines.push(oldTimetable(status.old_timetable));
   return lines.join("\n");
 }
 
