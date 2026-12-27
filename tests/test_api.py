@@ -164,3 +164,29 @@ def test_unknown_api_address_is_not_found(api):
 def test_browsers_check_for_a_new_page(built_page):
     for path in ("/", "/train/12951"):
         assert built_page.get(path).headers["cache-control"] == "no-cache"
+
+
+def test_recent_delays_leave_out_stations_not_reached(api, upstream):
+    def respond(request):
+        days_ago = request.url.params["start_day"]
+        if days_ago == "3":
+            return page({"ltsData": {"success": False}})
+        return httpx.Response(500) if days_ago == "4" else page(load_run(RUNS[days_ago]))
+
+    upstream["respond"] = respond
+    result = api.get("/api/trains/12951/delays").json()
+    running, arrived = result["runs"]
+    status = api.get("/api/trains/12951/status?date=2026-12-26").json()
+    ahead = {stop["code"] for stop in status["stops"] if stop["status"] == "upcoming"}
+    assert ahead and not ahead & set(running["delays"])
+    assert "NDLS" in arrived["delays"]
+    assert result["unchecked"] == 1
+
+
+@pytest.mark.parametrize(
+    ("reply", "status"),
+    [(httpx.Response(500), 502), (page({"ltsData": {"success": False}}), 404)],
+)
+def test_recent_delays_when_no_run_loads(api, upstream, reply, status):
+    upstream["respond"] = lambda request: reply
+    assert api.get("/api/trains/12951/delays").status_code == status

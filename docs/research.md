@@ -26,6 +26,15 @@ notice.
 - Reports can contradict each other. Train 18519 was once shown past Karjat at 03:15 with the next
   stop, Kalyan, expected at 03:10.
 
+**Earlier runs.** Checked for 8 trains on the 4 days before:
+
+- Finished runs have a delay for every station reached. Stations ahead also carry one, often 0, so the
+  app does not count them.
+- RailYatri has its own field for past delays, but it was empty for 12951.
+- Train 51402 had no reports on any of the 4 days.
+- Train 12002 was "not found" on two of the days, although it runs.
+- Travel classes are not shown in the app, because passenger train 51402 was listed with First AC.
+
 ## Train search
 
 `https://search.railyatri.in/v2/mobile/trainsearch.json?q=deccan` accepts names and numbers. Guessed

@@ -54,6 +54,18 @@ export interface TrainStatus extends TrainMatch {
   track: [lat: number, lng: number, km: number][];
 }
 
+export interface PastRun {
+  start_date: string;
+  state: RunState;
+  /** Minutes late by station code, only for stations the train has reached. */
+  delays: Record<string, number>;
+}
+
+export interface RecentDelays {
+  runs: PastRun[];
+  unchecked: number;
+}
+
 export interface Journey extends Train {
   from: Station;
   to: Station;
@@ -129,6 +141,9 @@ export const getStationBoard = (code: string, signal?: AbortSignal) =>
 
 export const getTrainsBetween = (from: string, to: string, date: string, signal?: AbortSignal) =>
   getJson<TrainsBetween>(`/api/trains-between?${new URLSearchParams({ from, to, date })}`, signal);
+
+export const getRecentDelays = (number: string, signal?: AbortSignal) =>
+  getJson<RecentDelays>(`/api/trains/${encodeURIComponent(number)}/delays`, signal);
 
 export const getTrainStatus = (number: string, date: string | null, signal?: AbortSignal) =>
   getJson<TrainStatus>(

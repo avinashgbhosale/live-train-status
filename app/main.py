@@ -16,7 +16,14 @@ from starlette.types import Scope
 from app.board import board_row, due_calls, find_stop, journey_day, order, parse_calls
 from app.journeys import MAX_DAYS_AHEAD, build_journeys, tidy_stations
 from app.railyatri import RailYatriClient, TrainNotFound, UpstreamError
-from app.status import IST, MAX_DAYS_AGO, WEEKDAYS, build_status, tidy_search_result
+from app.status import (
+    IST,
+    MAX_DAYS_AGO,
+    WEEKDAYS,
+    build_status,
+    delays_of,
+    tidy_search_result,
+)
 
 PAGE = Path(__file__).parent.parent / "frontend" / "dist"
 LATE_RUNNING_ALLOWANCE = timedelta(hours=12)
@@ -173,6 +180,30 @@ async def train_status(
     if not 0 <= days_ago <= MAX_DAYS_AGO:
         raise HTTPException(422, f"Choose a start date within the last {MAX_DAYS_AGO} days.")
     return build_status(await client.status(number, days_ago), now)
+
+
+@app.get("/api/trains/{number}/delays")
+async def recent_delays(
+    request: Request, number: Annotated[str, PathParam(pattern=r"^\d{5}$")]
+) -> dict[str, Any]:
+    """Minutes late at each station on earlier runs. `unchecked` counts runs that did not load."""
+    client: RailYatriClient = request.app.state.client
+    now = datetime.now(IST)
+    results = await asyncio.gather(
+        *(client.status(number, days_ago) for days_ago in range(1, MAX_DAYS_AGO + 1)),
+        return_exceptions=True,
+    )
+    failures = [result for result in results if isinstance(result, BaseException)]
+    for failure in failures:
+        # RailYatri also answers "not found" for single days on which a known train did not run.
+        known = isinstance(failure, (UpstreamError, TrainNotFound))
+        if not known or len(failures) == len(results):
+            raise failure
+    statuses = [build_status(result, now) for result in results if isinstance(result, dict)]
+    return {
+        "runs": [delays_of(status) for status in statuses if status["state"] != "not_running"],
+        "unchecked": sum(isinstance(failure, UpstreamError) for failure in failures),
+    }
 
 
 async def current_run(client: RailYatriClient, number: str, now: datetime) -> dict[str, Any]:

@@ -10,6 +10,7 @@ The page uses these requests. A running app also has interactive documentation a
 | `GET /api/trains-between?from=PUNE&to=CSMT&date=2026-12-28` | Direct trains that day. Today if there is no date, up to 120 days ahead |
 | `GET /api/trains/12951/status` | The run on its way now, otherwise today's run |
 | `GET /api/trains/12951/status?date=2026-12-26` | The run that started on that date, up to 4 days back |
+| `GET /api/trains/12951/delays` | Minutes late at each station on the runs of the last 4 days |
 
 Times carry the Indian offset, for example `2026-12-28T07:15+05:30`.
 
@@ -18,6 +19,18 @@ Times carry the Indian offset, for example `2026-12-28T07:15+05:30`.
 | 404 | No such train or station |
 | 422 | A value is missing or out of range |
 | 502 | RailYatri did not answer or its reply could not be read |
+
+## Recent delays
+
+```json
+{
+  "runs": [{"start_date": "2026-12-25", "state": "arrived", "delays": {"BVI": 15, "NDLS": 109}}],
+  "unchecked": 0
+}
+```
+
+- A station missing from `delays` has no report, or the train has not reached it.
+- `unchecked` is the number of runs that did not load.
 
 ## Station board
 
