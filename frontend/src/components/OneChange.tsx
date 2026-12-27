@@ -63,23 +63,31 @@ export function OneChange({ from, to, day }: { from: string; to: string; day: st
   const asked = state?.oneChange === true;
   const today = istNow(useNow(60_000)).slice(0, 10);
   const heading = useRef<HTMLHeadingElement>(null);
-  const { data, error, isFetching, refetch } = useQuery({
+  const { data: known, error, isPending, isPaused, refetch } = useQuery({
     queryKey: ["one change", from, to, day],
     queryFn: ({ signal }) => getOneChange(from, to, day, signal),
     enabled: asked,
     staleTime: 10 * 60_000,
   });
+  // An earlier search for the same route is still in the cache before the button is pressed.
+  const data = asked ? known : undefined;
 
   function ask() {
     navigate(pathname + search, { replace: true, state: { oneChange: true } });
     heading.current?.focus({ preventScroll: true });
   }
 
+  function tryAgain() {
+    refetch();
+    heading.current?.focus({ preventScroll: true });
+  }
+
   let message = "";
-  if (isFetching) message = "Looking for journeys with one change. This can take 10 seconds…";
+  if (asked && isPending && isPaused) message = "No connection. The search will start when you are back online.";
+  else if (asked && isPending) message = "Looking for journeys with one change. This can take 10 seconds…";
   else if (data?.journeys.length) message = "Timetable times. The two trains are not linked: if the first is late, the second will not wait. You may need a ticket for each.";
   else if (data) message = "No journey with one change was found through the large stations this app checks.";
-  const unchecked = !isFetching && data?.unchecked ? " Some timetables could not be loaded, so journeys may be missing." : "";
+  const unchecked = data?.unchecked ? " Some timetables could not be loaded, so journeys may be missing." : "";
 
   return (
     <Box component="section" sx={{ mt: 3 }}>
@@ -95,8 +103,8 @@ export function OneChange({ from, to, day }: { from: string; to: string; day: st
         {message}
         {unchecked}
       </Typography>
-      {error && !isFetching && (
-        <Alert severity="error" variant="outlined" action={<Button color="inherit" onClick={() => refetch()}>Try again</Button>}>
+      {asked && error && (
+        <Alert severity="error" variant="outlined" action={<Button color="inherit" onClick={tryAgain}>Try again</Button>}>
           {error.message}
         </Alert>
       )}

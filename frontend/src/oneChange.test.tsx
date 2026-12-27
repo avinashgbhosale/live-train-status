@@ -1,4 +1,5 @@
 import { cleanup, screen, within } from "@testing-library/react";
+import { onlineManager } from "@tanstack/react-query";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
@@ -50,6 +51,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  onlineManager.setOnline(true);
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -86,8 +88,32 @@ test("says when nothing was found and when timetables are missing", async () => 
   expect(await screen.findByText(/No journey with one change was found.*could not be loaded/)).toBeVisible();
 });
 
-test("offers another try after a failure", async () => {
-  show(null);
+test("offers another try after a failure, and keeps the focus", async () => {
+  const api = show(null);
   await userEvent.click(await button());
-  expect(await screen.findByRole("button", { name: "Try again" })).toBeVisible();
+  const again = await screen.findByRole("button", { name: "Try again" });
+  api.mockImplementation(async () => new Response(JSON.stringify({ ...ENDS, unchecked: 0, journeys: [JOURNEY] })));
+  await userEvent.click(again);
+  expect(await screen.findByRole("link", { name: /11401/ })).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  expect(screen.getByRole("heading", { name: "With one change" })).toHaveFocus();
+});
+
+test("starts closed when the same route is searched again", async () => {
+  show({ journeys: [JOURNEY] });
+  await userEvent.click(await button());
+  await screen.findByRole("link", { name: /11401/ });
+  await userEvent.click(screen.getByRole("button", { name: "Find trains" }));
+  expect(await button()).toBeVisible();
+  expect(screen.queryByRole("link", { name: /11401/ })).toBeNull();
+});
+
+test("says when there is no connection, and searches once it is back", async () => {
+  show({ journeys: [JOURNEY] });
+  const find = await button();
+  onlineManager.setOnline(false);
+  await userEvent.click(find);
+  expect(await screen.findByText(/No connection/)).toBeVisible();
+  onlineManager.setOnline(true);
+  expect(await screen.findByRole("link", { name: /11401/ })).toBeVisible();
 });

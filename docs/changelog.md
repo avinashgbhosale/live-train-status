@@ -9,6 +9,12 @@ Newest first. Each entry is one merged pull request, with the bugs that testing 
 - When two stations have no direct train that day, a button finds journeys with one change at a large
   station. Before, the page only said there were none.
 
+Fixed during testing:
+
+- Searching the same route again showed the earlier journeys before the button was pressed.
+- Pressing **Try again** lost your place on the page when using the keyboard.
+- Pressing the button without a connection showed nothing. It now says so and searches once you are online.
+
 ## Filter the station board
 
 27 December 2026, [PR #15](https://github.com/avinashgbhosale/live-train-status/pull/15)
