@@ -84,6 +84,11 @@ without were Shimla to New Delhi and Jaisalmer to Chennai.
 - On six of the routes, all 96 stops that could be checked were on the trains' own pages. Two special
   trains, 06221 and 06137, had no page.
 
+A live check would add little here. Of 17 journeys found for 27 December, 3 had a live report for the
+first train, and none of those was late. The first train's recent runs say more. Of 40 journeys on ten
+routes for 28 December, 23 had runs to compare. In 4 of them, the first train had arrived at least once
+after the second was due to leave, and in 2 of them every time: 22158 and 11058, both at Kalyan.
+
 ## Station board
 
 | Source | Result |

@@ -2,6 +2,13 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Risky changes
+
+27 December 2026, [PR #18](https://github.com/avinashgbhosale/live-train-status/pull/18)
+
+- Journeys with one change say whether the first train arrived in time on its runs from the last 4 days.
+  A journey is marked **Risky** if at least one run arrived after the second train was due to leave.
+
 ## Special trains that may not run
 
 27 December 2026, [PR #17](https://github.com/avinashgbhosale/live-train-status/pull/17)

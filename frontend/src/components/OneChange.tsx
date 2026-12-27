@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
-import { getOneChange, type Journey, type OneChangeJourney } from "../api";
+import { getOneChange, getRecentDelays, type Journey, type OneChangeJourney } from "../api";
 import { dateLabel, duration, istNow } from "../format";
 import { useNow } from "../hooks";
 import { JourneyEnd } from "./JourneyEnd";
@@ -39,6 +39,31 @@ function Leg({ train, day, today }: { train: Journey; day: string; today: string
   );
 }
 
+/** Whether the first train's runs from the last 4 days reached the change before the second was due to leave. */
+function PastRuns({ journey }: { journey: OneChangeJourney }) {
+  const [{ number, to }] = journey.trains;
+  const { data, isError } = useQuery({
+    queryKey: ["delays", number],
+    queryFn: ({ signal }) => getRecentDelays(number, signal),
+    staleTime: 10 * 60_000,
+  });
+  const delays = data?.runs.map((run) => run.delays[to.code]).filter((delay) => delay !== undefined) ?? [];
+  const missed = delays.filter((delay) => delay > journey.wait).length;
+  const worst = Math.max(0, ...delays);
+  const runs = delays.length === 1 ? "its last run" : `its last ${delays.length} runs`;
+  const missedRuns = missed < delays.length ? `${missed} of ${runs}` : missed === 1 ? runs : `all of ${runs}`;
+  let text = "Checking the first train's recent runs…";
+  if (isError) text = "The first train's recent runs could not be checked.";
+  else if (data && !delays.length) text = "No recent runs of the first train to compare.";
+  else if (missed) text = `Risky: on ${missedRuns}, the first train arrived after the second was due to leave. It was up to ${duration(worst)} late.`;
+  else if (data) text = `On ${runs}, the first train arrived in time for this change${worst ? `, up to ${duration(worst)} late` : ""}.`;
+  return (
+    <Typography variant="body2" sx={missed ? { color: "error.main", fontWeight: 600 } : { color: "text.secondary" }}>
+      {text}
+    </Typography>
+  );
+}
+
 function OneChangeCard({ journey, day, today }: { journey: OneChangeJourney; day: string; today: string }) {
   const [first, second] = journey.trains;
   return (
@@ -47,9 +72,10 @@ function OneChangeCard({ journey, day, today }: { journey: OneChangeJourney; day
         {duration(journey.minutes)}, change at {first.to.name}
       </Typography>
       <Leg train={first} day={day} today={today} />
-      <Typography variant="body2" sx={{ px: 2, py: 1, bgcolor: "action.hover" }}>
-        {duration(journey.wait)} between trains
-      </Typography>
+      <Box sx={{ px: 2, py: 1, bgcolor: "action.hover" }}>
+        <Typography variant="body2">{duration(journey.wait)} between trains</Typography>
+        <PastRuns journey={journey} />
+      </Box>
       <Leg train={second} day={day} today={today} />
     </Card>
   );
