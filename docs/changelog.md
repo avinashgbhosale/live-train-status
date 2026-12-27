@@ -2,6 +2,14 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Boards for stations RailYatri does not list
+
+27 December 2026, [PR #26](https://github.com/avinashgbhosale/live-train-status/pull/26)
+
+- The board said no trains were due at Jhansi, Rani Kamlapati, Ayodhya Cantt, SMVT Bengaluru and other stations for
+  which RailYatri has no train list. It now shows their trains to and from 40 large stations, and says that others
+  can be missing.
+
 ## Stations near you
 
 27 December 2026, [PR #25](https://github.com/avinashgbhosale/live-train-status/pull/25)

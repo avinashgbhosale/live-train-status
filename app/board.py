@@ -60,6 +60,28 @@ def due_calls(
     return due
 
 
+def timetable_calls(
+    rows: list[dict[str, Any]],
+    code: str,
+    leaves: date,
+    now: datetime,
+    window: tuple[timedelta, timedelta] = BOARD_WINDOW,
+) -> dict[str, datetime]:
+    """Planned times at a station, by train, from a timetable to or from it for one day."""
+    first, last = window
+    due = {}
+    for row in rows:
+        clock = parse_clock(row["from_std"])
+        if code not in (row["from"], row["to"]) or not clock or row["duration_min"] is None:
+            continue
+        moment = datetime.combine(leaves, clock, IST)
+        if row["to"] == code:
+            moment += timedelta(minutes=row["duration_min"])
+        if now + first <= moment <= now + last:
+            due[row["train_number"]] = moment
+    return due
+
+
 def find_stop(status: dict[str, Any], code: str) -> dict[str, Any] | None:
     return next((stop for stop in status["stops"] if stop["code"] == code), None)
 

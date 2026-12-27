@@ -142,6 +142,8 @@ export interface StationBoard {
   trains: BoardTrain[];
   /** Trains left out because their live status did not load. */
   unchecked: number;
+  /** False if the source has no list of trains for this station, so some can be missing. */
+  complete: boolean;
 }
 
 export class ApiError extends Error {

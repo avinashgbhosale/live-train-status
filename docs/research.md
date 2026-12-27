@@ -133,6 +133,12 @@ data. The app adds that from each train's live status.
 - Days are single letters, so T is Tuesday or Thursday, and they are often missing. They matched the
   timetable for 33 of 34 trains; train 20953 showed the day it left its first station instead. They are
   used only to skip trains that cannot be due.
+- **Some stations have no page.** RailYatri redirects to its page for trains between stations. This was so for 7 of
+  195 stops sampled from 26 trains on 27 December. Some are busy stations that are new or renamed: Jhansi (VGLJ),
+  Rani Kamlapati (RKMP), Ayodhya Cantt (AYC), SMVT Bengaluru (SMVB). The old code's page is no use: at Jhansi, none of its 15 trains were among the
+  38 that erail.in listed.
+- **Timetables to and from large stations fill most of the gap.** For nine such stations, they gave 30 of the 38
+  trains that erail.in had due in the next two hours. Most of those missed were local trains.
 - A three-hour window held 12 to 52 trains at Daund, Pune and New Delhi.
 - That window misses very late trains. Around 06:20 on 27 December, 18 trains planned more than an hour
   before were still to come at Pune, New Delhi, Kanpur and Howrah, up to 7 h 42 min late.

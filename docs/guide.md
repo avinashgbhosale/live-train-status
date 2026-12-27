@@ -55,8 +55,10 @@ or none.
   does not mean they are on time.
 - To shorten the list, type in the box above it: a train's number or name, or the station where it starts
   or ends. A station it only passes through is not found this way. Use **Trains between stations** for that.
+- For some stations, such as Jhansi and Ayodhya Cantt, the board says that trains can be missing. RailYatri has no
+  train list for them, so the board shows only trains to or from 40 large stations.
 - Your last four stations are under **Recent stations** on the home page.
-- The first look at a busy station can take 10 seconds, because each train is checked. The board
+- The first look at a busy station can take 15 seconds, because each train is checked. The board
   refreshes every two minutes.
 
 ## Read the status

@@ -24,8 +24,8 @@ const makeTrain = (changes: Partial<BoardTrain>): BoardTrain => ({
   ...changes,
 });
 
-const board = (trains: BoardTrain[], unchecked = 0) => ({
-  "/api/stations/": { station: PUNE, updated_at: "2026-12-27T05:00:00+05:30", trains, unchecked },
+const board = (trains: BoardTrain[], unchecked = 0, complete = true) => ({
+  "/api/stations/": { station: PUNE, updated_at: "2026-12-27T05:00:00+05:30", trains, unchecked, complete },
 });
 
 beforeEach(() => vi.stubGlobal("scrollTo", vi.fn(async () => {})));
@@ -46,6 +46,14 @@ test("opens the board for a chosen station", async () => {
   await userEvent.click(form.getByRole("button", { name: "Show trains" }));
   expect(screen.getByTestId("address")).toHaveTextContent("/station/PUNE");
   expect(await screen.findByText(/No trains are due here/)).toBeVisible();
+});
+
+test("says when trains can be missing", async () => {
+  mockApi(board([], 0, false));
+  renderApp("/station/PUNE");
+  expect(await screen.findByText(/Some trains can be missing/)).toBeVisible();
+  expect(await screen.findByText("No trains found for the next 2 hours.")).toBeVisible();
+  expect(screen.queryByText(/No trains are due here/)).toBeNull();
 });
 
 test("shows expected and planned times and opens the right run", async () => {
