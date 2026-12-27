@@ -1,8 +1,9 @@
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import type { BoardTrain } from "./api";
+import { KeepPlace } from "./components/KeepPlace";
 import { mockApi, renderApp } from "./testing";
 
 const PUNE = { code: "PUNE", name: "Pune Jn" };
@@ -107,4 +108,31 @@ test("shows the board while late trains are checked and if that fails", async ()
   fail();
   expect(await screen.findByText(/more than 1 hour late could not be checked/)).toBeVisible();
   expect(screen.getByText(/No trains are due here/)).toBeVisible();
+});
+
+test("a train being read stays in place when others are added above it", () => {
+  const scrollBy = vi.fn();
+  vi.stubGlobal("scrollBy", scrollBy);
+  // jsdom has no layout, so each row is 100 px high.
+  const spy = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    return { top: [...(this.parentElement?.children ?? [])].indexOf(this) * 100 } as DOMRect;
+  });
+  const list = (names: string[]) => (
+    <KeepPlace>
+      <ol>
+        {names.map((name) => (
+          <li key={name}>
+            <a href="/">{name}</a>
+          </li>
+        ))}
+      </ol>
+    </KeepPlace>
+  );
+  const { rerender } = render(list(["A", "B"]));
+  rerender(list(["new", "A", "B"]));
+  expect(scrollBy).not.toHaveBeenCalled();
+  screen.getByText("B").focus();
+  rerender(list(["newer", "new", "A", "B"]));
+  expect(scrollBy).toHaveBeenCalledExactlyOnceWith(0, 100);
+  spy.mockRestore();
 });

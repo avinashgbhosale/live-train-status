@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 
 import { type BoardTrain, getLateTrains, getStationBoard, type StationBoard } from "../api";
+import { KeepPlace } from "../components/KeepPlace";
 import { StationForm } from "../components/StationForm";
 import { clock, delayLabel } from "../format";
 import { useTitle } from "../hooks";
@@ -29,9 +30,10 @@ function mergeTrains(board: BoardTrain[], late: BoardTrain[]) {
   );
 }
 
-function lateSummary(pending: boolean, late?: StationBoard) {
+function lateSummary(pending: boolean, failed: boolean, late?: StationBoard) {
   if (pending) return "Checking for trains running more than 1 hour late…";
   if (!late) return "Trains more than 1 hour late could not be checked. If yours is missing, search for its number.";
+  if (failed) return "Could not refresh trains more than 1 hour late. Showing the last ones found.";
   const missing = late.unchecked ? ` ${late.unchecked} of them could not be checked.` : "";
   return `Late trains planned up to 8 hours ago are included if they are still to come.${missing}`;
 }
@@ -149,7 +151,7 @@ export function StationPage({ code }: { code: string }) {
         Planned from 1 hour ago to 2 hours ahead, as of {clock(data.updated_at)}. Trains that have left are not shown.
       </Typography>
       <Typography role="status" color="textSecondary" sx={{ mb: 2 }}>
-        {lateSummary(late.isPending, late.data)}
+        {lateSummary(late.isPending, late.isError, late.data)}
       </Typography>
       {error && (
         <Alert severity="warning" variant="outlined" sx={{ mb: 2 }}>
@@ -162,11 +164,13 @@ export function StationPage({ code }: { code: string }) {
         </Alert>
       )}
       {trains.length > 0 && (
-        <Box component="ol" aria-label="Trains" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 1.25 }}>
-          {trains.map((train) => (
-            <BoardCard key={runKey(train)} train={train} />
-          ))}
-        </Box>
+        <KeepPlace>
+          <Box component="ol" aria-label="Trains" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 1.25 }}>
+            {trains.map((train) => (
+              <BoardCard key={runKey(train)} train={train} />
+            ))}
+          </Box>
+        </KeepPlace>
       )}
       {!trains.length && !late.isPending && (
         <Alert severity="info" variant="outlined">

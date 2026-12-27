@@ -11,6 +11,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 
 import { getLiveBetween, getTrainsBetween, type Journey, type LiveBetween, type LiveTimes, type Station } from "../api";
 import { JourneyForm } from "../components/JourneyForm";
+import { KeepPlace } from "../components/KeepPlace";
 import { clock, dateLabel, delayLabel, duration, istNow, runDays } from "../format";
 import { useNow, useTitle } from "../hooks";
 import { HomePage } from "./HomePage";
@@ -151,11 +152,13 @@ function JourneyList({ trains, live = {}, checking }: ListProps) {
         </Button>
       )}
       {!shown.length && !checking && <Typography>No more trains today. Try tomorrow.</Typography>}
-      <Box component="ol" ref={list} tabIndex={-1} aria-label="Trains" sx={{ outline: "none", listStyle: "none", m: 0, p: 0, display: "grid", gap: 1.25 }}>
-        {shown.map((train) => (
-          <JourneyCard key={train.number} journey={train} live={live[train.number]} now={now} />
-        ))}
-      </Box>
+      <KeepPlace>
+        <Box component="ol" ref={list} tabIndex={-1} aria-label="Trains" sx={{ outline: "none", listStyle: "none", m: 0, p: 0, display: "grid", gap: 1.25 }}>
+          {shown.map((train) => (
+            <JourneyCard key={train.number} journey={train} live={live[train.number]} now={now} />
+          ))}
+        </Box>
+      </KeepPlace>
     </>
   );
 }
