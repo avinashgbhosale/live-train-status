@@ -26,6 +26,9 @@ off and a date up to 120 days ahead, then choose **Find trains**.
   have gone.
 - Until 08:00, trains planned late yesterday come first if they are still to come. They are marked
   **Yesterday's train**.
+- Trains that RailYatri's search leaves out are added a few seconds later. The page says when it could not check for
+  them, such as for Ayodhya Cantt, which has no train list. **Class** leaves them out, because their classes are not
+  known.
 - Some trains use a nearby station, such as Panvel for Mumbai. Each result shows the station the
   train really uses.
 - **Special train that may not run** marks a train that is listed but has no sign that it runs. Check

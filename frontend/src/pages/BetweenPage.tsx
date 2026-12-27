@@ -11,7 +11,15 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
-import { getLiveBetween, getTrainsBetween, type Journey, type LiveBetween, type LiveTimes } from "../api";
+import {
+  getLiveBetween,
+  getTrainsBetween,
+  getUnlistedTrains,
+  type Journey,
+  type LiveBetween,
+  type LiveTimes,
+  type UnlistedTrains,
+} from "../api";
 import { JourneyEnd } from "../components/JourneyEnd";
 import { JourneyForm } from "../components/JourneyForm";
 import { KeepPlace } from "../components/KeepPlace";
@@ -149,12 +157,12 @@ function Choice({ label, value, options, onChoose }: ChoiceProps) {
 interface ListProps {
   trains: Journey[];
   day: string;
-  live?: LiveBetween;
+  live: Record<string, LiveTimes>;
+  yesterday: LiveBetween["yesterday"];
   checking: boolean;
 }
 
-function JourneyList({ trains: all, day, live: reply, checking }: ListProps) {
-  const live = reply?.trains ?? {};
+function JourneyList({ trains: all, day, live, yesterday: before, checking }: ListProps) {
   const now = istNow(useNow(60_000));
   const list = useRef<HTMLOListElement>(null);
   const navigate = useNavigate();
@@ -163,13 +171,15 @@ function JourneyList({ trains: all, day, live: reply, checking }: ListProps) {
   const showEarlier = state?.showEarlier === true;
   const sort: Sort = state?.sort ?? "departure";
   const travelClass: string = state?.travelClass ?? "";
-  const hasClass = ({ classes }: Journey) => !travelClass || classes.includes(travelClass);
+  const hasClass = ({ classes }: Journey) => !travelClass || !!classes?.includes(travelClass);
   const trains = all.filter(hasClass);
-  const yesterday = (reply?.yesterday ?? []).filter(hasClass);
+  const yesterday = (before ?? []).filter(hasClass);
   const canStillLeave = ({ number, departs }: Journey) =>
     departs.slice(0, 16) >= now || ["at", "expected"].includes(live[number]?.state ?? "");
   const shown = showEarlier ? trains : trains.filter(canStillLeave);
   const hidden = trains.length - shown.length;
+
+  const unknownClass = all.filter((train) => !train.classes && (showEarlier || canStillLeave(train))).length;
 
   const rows = sortRows(
     [
@@ -207,7 +217,9 @@ function JourneyList({ trains: all, day, live: reply, checking }: ListProps) {
       )}
       <Typography role="status" variant="body2" color="textSecondary" sx={{ mb: travelClass ? 1.5 : 0 }}>
         {travelClass &&
-          `${rows.length === 1 ? "1 train" : `${rows.length} trains`} listed with this class. Check it when you book.`}
+          `${rows.length === 1 ? "1 train" : `${rows.length} trains`} listed with this class. Check it when you book.${
+            unknownClass ? ` ${unknownClass} more not shown, because their classes are not known.` : ""
+          }`}
       </Typography>
       {!rows.length && !travelClass && !checking && <Typography>No more trains today. Try tomorrow.</Typography>}
       <KeepPlace>
@@ -219,6 +231,22 @@ function JourneyList({ trains: all, day, live: reply, checking }: ListProps) {
       </KeepPlace>
     </>
   );
+}
+
+const inOrder = (a: Journey, b: Journey) => a.departs.localeCompare(b.departs) || a.arrives.localeCompare(b.arrives);
+
+function unlistedSummary(pending: boolean, failed: boolean, unlisted?: UnlistedTrains) {
+  if (pending) return "Checking for trains missing from this list…";
+  if (!unlisted) return "Some trains can be missing, because the check for them failed.";
+  if (failed) return "Could not refresh the check for missing trains.";
+  if (!unlisted.complete) return "Some trains can be missing, because RailYatri has no train list for one of these stations.";
+  const { unchecked, without_live: withoutLive } = unlisted;
+  return [
+    unchecked && `Some trains can be missing, because ${unchecked} could not be checked.`,
+    withoutLive && `Live times could not be loaded for ${withoutLive} of these trains.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 const YESTERDAY_UNCHECKED = "Late trains from yesterday could not be checked.";
@@ -249,6 +277,14 @@ export function BetweenPage({ from, to, date }: { from: string; to: string; date
     staleTime: LIVE_REFRESH_MS,
     refetchInterval: LIVE_REFRESH_MS,
   });
+  // Waits for the list, so that checking many more trains does not slow it down.
+  const unlisted = useQuery({
+    queryKey: ["unlisted", from, to, day],
+    queryFn: ({ signal }) => getUnlistedTrains(from, to, day, signal),
+    enabled: !!data,
+    staleTime: isToday ? LIVE_REFRESH_MS : 60 * 60_000,
+    refetchInterval: isToday && LIVE_REFRESH_MS,
+  });
   const current = live.data?.date === data?.date ? live.data : undefined;
   useTitle(data && `${data.from.name} to ${data.to.name}`);
 
@@ -267,12 +303,18 @@ export function BetweenPage({ from, to, date }: { from: string; to: string; date
     );
   }
 
-  const hasTrains = data.trains.length > 0 || !!current?.yesterday?.length;
-  const checking = isToday && live.isPending;
+  const extra = unlisted.data?.trains ?? [];
+  const listed = new Set(data.trains.map(({ number }) => number));
+  const trains = [...data.trains, ...extra.filter(({ number }) => !listed.has(number))].sort(inOrder);
+  const extraTimes = Object.fromEntries(extra.flatMap((train) => (train.live ? [[train.number, train.live]] : [])));
+  const hasTrains = trains.length > 0 || !!current?.yesterday?.length;
+  const checkingLive = isToday && live.isPending;
+  const checking = checkingLive || unlisted.isPending;
   let summary = "";
-  if (checking) summary = "Checking live times…";
+  if (checkingLive) summary = "Checking live times…";
   else if (isToday && hasTrains) summary = liveSummary(live.isError, current);
   else if (isToday && (live.isError || !current?.yesterday)) summary = YESTERDAY_UNCHECKED;
+  const gaps = unlistedSummary(unlisted.isPending, unlisted.isError, unlisted.data);
   const nearby = data.trains.some((train) => train.from.code !== data.from.code || train.to.code !== data.to.code);
   return (
     <>
@@ -289,14 +331,23 @@ export function BetweenPage({ from, to, date }: { from: string; to: string; date
           {summary}
         </Typography>
       )}
+      <Typography role="status" color="textSecondary" sx={{ mb: gaps ? 2 : 0 }}>
+        {gaps}
+      </Typography>
       {hasTrains ? (
-        <JourneyList trains={data.trains} day={data.date} live={isToday ? current : undefined} checking={checking} />
+        <JourneyList
+          trains={trains}
+          day={data.date}
+          live={isToday ? { ...extraTimes, ...current?.trains } : {}}
+          yesterday={isToday ? (current?.yesterday ?? null) : null}
+          checking={checking}
+        />
       ) : checking ? null : (
         <Alert severity="info" variant="outlined">
           No direct trains on this day. Try another date or a larger station nearby.
         </Alert>
       )}
-      {!checking && !current?.yesterday?.length && data.trains.every((train) => train.unconfirmed) && (
+      {!checking && !current?.yesterday?.length && trains.every((train) => train.unconfirmed) && (
         <OneChange from={data.from.code} to={data.to.code} day={data.date} />
       )}
     </>

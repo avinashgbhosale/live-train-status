@@ -29,7 +29,8 @@ MAX_CACHE_ENTRIES = 500
 # megabyte.
 JOURNEY_DAY = "journey day"
 JOURNEYS = "journeys"
-MAX_SMALL_ENTRIES = {JOURNEY_DAY: 20_000, JOURNEYS: 2_000}
+TRIP = "trip"
+MAX_SMALL_ENTRIES = {JOURNEY_DAY: 20_000, JOURNEYS: 2_000, TRIP: 20_000}
 # For all visitors together. Pages that look up many trains leave some connections free, so that
 # opening a single train does not wait for them.
 MAX_CONNECTIONS = 24

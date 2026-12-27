@@ -231,7 +231,7 @@ test("another day has no live times", async () => {
   const api = mockApi({ "/api/trains-between": { from: PUNE, to: CSMT, date: "2026-12-30", trains } });
   renderApp("/between/PUNE/CSMT?date=2026-12-30");
   expect(await screen.findByText(/Timetable times/)).toBeVisible();
-  expect(api).toHaveBeenCalledTimes(1);
+  expect(api.mock.calls.filter(([url]) => url.includes("/live"))).toEqual([]);
 });
 
 test("says when there are no direct trains", async () => {
@@ -250,7 +250,7 @@ test("marks a train that may not run and still offers a change", async () => {
   };
   show([special]);
   expect(await screen.findByRole("link", { name: /06221.*may not run/ })).toBeVisible();
-  expect(screen.getByRole("button", { name: "Find journeys with one change" })).toBeVisible();
+  expect(await screen.findByRole("button", { name: "Find journeys with one change" })).toBeVisible();
   show([special, makeJourney(later)]);
   expect(await screen.findByRole("link", { name: /12124/ })).not.toHaveTextContent("may not run");
   expect(screen.queryByRole("button", { name: "Find journeys with one change" })).toBeNull();
