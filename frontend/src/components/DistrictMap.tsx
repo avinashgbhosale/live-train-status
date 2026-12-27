@@ -1,6 +1,7 @@
 import Box from "@mui/material/Box";
-import { divIcon, latLngBounds } from "leaflet";
-import { useState } from "react";
+import MuiLink from "@mui/material/Link";
+import { divIcon, latLngBounds, type Marker as LeafletMarker } from "leaflet";
+import { useEffect, useRef, useState } from "react";
 import { Marker, Polygon, Popup, useMap, useMapEvents } from "react-leaflet";
 import { Link } from "react-router";
 
@@ -10,19 +11,38 @@ import { delayLabel, positionLabel } from "../format";
 import { INK, YELLOW } from "../theme";
 import { BaseMap } from "./BaseMap";
 
-const CREDIT =
-  'districts <a href="https://www.geoboundaries.org">geoBoundaries</a> (<a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>)';
+const CREDIT = (
+  <>
+    , districts <MuiLink href="https://www.geoboundaries.org">geoBoundaries</MuiLink> (
+    <MuiLink href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</MuiLink>)
+  </>
+);
 
 function TrainMarkers({ trains }: { trains: DistrictTrain[] }) {
   const map = useMap();
   const [zoom, setZoom] = useState(() => map.getZoom());
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) });
+  const opened = useRef<LeafletMarker | null>(null);
+
+  // Leaflet does this only while the map itself has the focus, not a marker or a link in the popup.
+  useEffect(() => {
+    const container = map.getContainer();
+    function closeOnEscape({ key }: KeyboardEvent) {
+      if (key !== "Escape" || !opened.current?.isPopupOpen()) return;
+      opened.current.closePopup();
+      opened.current.getElement()?.focus();
+    }
+    container.addEventListener("keydown", closeOnEscape);
+    return () => container.removeEventListener("keydown", closeOnEscape);
+  }, [map]);
+
   return groupTrains(trains, (point) => map.project(point, zoom)).map(({ trains: here, point }) => {
     const names = here.map(({ number, name }) => `${number} ${name}`).join(", ");
     return (
       <Marker
         key={here.map(({ number, start_date }) => `${number} ${start_date}`).join()}
         position={point}
+        eventHandlers={{ popupopen: ({ target }) => (opened.current = target) }}
         title={here.length > 1 ? `${here.length} trains: ${names}` : names}
         icon={divIcon({
           className: "train-marker",

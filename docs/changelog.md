@@ -9,6 +9,8 @@ Newest first. Each entry is one merged pull request, with the bugs that testing 
 - Choose a state and a district to see its trains on a map and in a list, with where each one was last reported and
   how late it is. Trains that only pass through are included.
 - Trains planned to be there without a report from the last hour are listed apart.
+- Testing found that the map credits covered trains on a narrow phone, so they are now below the map, also on a
+  train's page. Escape did not close a list opened from a marker with the keyboard.
 
 ## A warning for old timetables
 
