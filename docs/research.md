@@ -59,6 +59,9 @@ code when it checks a station.
 - **It has no live times.** At 06:08 on 27 December, two of the 15 Pune to Mumbai trains planned in the
   6 hours before had not reached Pune yet: 22158, 6 h 48 min late, and 07087, 5 h 10 min late. The app
   adds live times from each train's status.
+- **It holds one day, so late trains drop out at midnight.** On the night of 26 December, 22 trains
+  planned before midnight on 11 routes left after it, up to 8 h 13 min late. The timetable of the day
+  before still loads, so the app adds them from there.
 
 ## Station board
 

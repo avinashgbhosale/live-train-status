@@ -83,10 +83,14 @@ Each train has planned and expected times, `delay` in minutes, `platform`, and o
       "platform": 2
     }
   },
+  "yesterday": [],
   "unchecked": 0
 }
 ```
 
 - `trains` is keyed by train number. `state` is one of the station board's states, or `left`.
 - `diverted` also covers a train that misses the station where you get off.
+- `yesterday` lists trains planned yesterday, within the last 8 hours, that are still to come. Each is a
+  train as in `/api/trains-between`, with these times under `live`. It is `null` if they could not be
+  checked.
 - `unchecked` is the number of trains whose live status did not load.
