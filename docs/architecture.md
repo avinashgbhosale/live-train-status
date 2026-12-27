@@ -28,6 +28,10 @@ The page would stay as it is.
 timetables for one hour, and station pages for six hours. Identical
 requests that arrive together share one fetch. Errors are not cached.
 
+**Limits.** All visitors together make at most 24 requests to RailYatri at a time. Pages that look up many
+trains, such as station boards, use at most 16 of them, so opening one train does not wait for them. There
+is no limit on how often one visitor may ask.
+
 **Failures.** A failed request is tried once more. If that fails too, or the reply cannot be read, the
 API answers 502 and the page says so. A page that already shows a status keeps it and adds a warning.
 

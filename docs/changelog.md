@@ -2,6 +2,15 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## One limit on requests to RailYatri
+
+27 December 2026, [PR #22](https://github.com/avinashgbhosale/live-train-status/pull/22)
+
+- All visitors together now make at most 24 requests to RailYatri at a time. Before, the number grew with
+  every open page.
+- Station boards no longer forget which day a train reaches the station when many pages are open.
+  Looking it up again cost an extra request for some trains.
+
 ## Trains with Sleeper, Third AC or Second AC
 
 27 December 2026, [PR #21](https://github.com/avinashgbhosale/live-train-status/pull/21)

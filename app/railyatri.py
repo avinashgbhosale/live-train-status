@@ -25,6 +25,13 @@ STATUS_TTL = 30
 SEARCH_TTL = 3600
 STATION_PAGE_TTL = 6 * 3600
 MAX_CACHE_ENTRIES = 500
+# Kept apart, as these are tiny and last a day, while a status page takes over half a megabyte.
+JOURNEY_DAY = "journey day"
+MAX_JOURNEY_DAYS = 20_000
+# For all visitors together. Pages that look up many trains leave some connections free, so that
+# opening a single train does not wait for them.
+MAX_CONNECTIONS = 24
+MAX_BULK_LOOKUPS = 16
 
 # Rows also carry seat availability, which is over 90% of the reply and not worth caching.
 JOURNEY_FIELDS = [
@@ -52,10 +59,13 @@ class RailYatriClient:
         self._http = httpx.AsyncClient(
             headers={"User-Agent": USER_AGENT},
             timeout=20,
+            limits=httpx.Limits(max_connections=MAX_CONNECTIONS),
             follow_redirects=True,
             transport=transport,
         )
+        self.bulk_lookups = asyncio.Semaphore(MAX_BULK_LOOKUPS)
         self._cache: dict[tuple, tuple[float, asyncio.Future]] = {}
+        self._journey_days: dict[tuple, tuple[float, asyncio.Future]] = {}
 
     async def close(self) -> None:
         await self._http.aclose()
@@ -142,17 +152,18 @@ class RailYatriClient:
     async def cached(self, key: tuple, ttl: float, load: Callable[[], Awaitable[Any]]) -> Any:
         """Cache results, and let simultaneous requests for one key share a single fetch."""
         now = time.monotonic()
-        entry = self._cache.get(key)
+        is_day = key[0] == JOURNEY_DAY
+        cache = self._journey_days if is_day else self._cache
+        entry = cache.get(key)
         if entry is None or entry[0] < now:
-            if len(self._cache) >= MAX_CACHE_ENTRIES:
-                self._cache = {k: v for k, v in self._cache.items() if v[0] >= now}
-            if len(self._cache) >= MAX_CACHE_ENTRIES:
-                self._cache.pop(next(iter(self._cache)))
+            if len(cache) >= (MAX_JOURNEY_DAYS if is_day else MAX_CACHE_ENTRIES):
+                for old in [k for k, v in cache.items() if v[0] < now] or [next(iter(cache))]:
+                    del cache[old]
             entry = (now + ttl, asyncio.ensure_future(load()))
-            self._cache[key] = entry
+            cache[key] = entry
         try:
             return await asyncio.shield(entry[1])
         except Exception:
-            if self._cache.get(key) is entry:
-                del self._cache[key]
+            if cache.get(key) is entry:
+                del cache[key]
             raise

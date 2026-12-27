@@ -23,7 +23,10 @@ Any host that runs a Docker container works. It needs:
 - port 8000 reachable from outside, normally behind the host's HTTPS address. Without HTTPS the
   app cannot be installed on a phone and shows no notifications
 - outgoing access to `railyatri.in` and its subdomains
-- one instance if possible, since each instance has its own cache and makes its own requests
+- one instance if possible, since each instance has its own cache and its own limit of 24 requests at a
+  time to RailYatri
+- about 512 MB of memory. A full cache of live status pages takes about 330 MB
+- a limit on requests per visitor, set at the host or its proxy, because the app has none
 
 !!! warning "Permission"
     The app reads RailYatri's public pages, which suits personal use. Get RailYatri's permission or
