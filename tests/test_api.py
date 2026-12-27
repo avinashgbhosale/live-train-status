@@ -159,3 +159,8 @@ def test_missing_api_and_assets_are_not_the_page(built_page, path):
 
 def test_unknown_api_address_is_not_found(api):
     assert api.get("/api/nothing").status_code == 404
+
+
+def test_browsers_check_for_a_new_page(built_page):
+    for path in ("/", "/train/12951"):
+        assert built_page.get(path).headers["cache-control"] == "no-cache"

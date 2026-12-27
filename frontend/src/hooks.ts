@@ -1,11 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 export function useTitle(title?: string) {
   useEffect(() => {
     document.title = title ? `${title} | Live Train Status` : "Live Train Status";
   }, [title]);
 }
+
+function subscribeToConnection(listener: () => void) {
+  const events = ["online", "offline"];
+  events.forEach((event) => window.addEventListener(event, listener));
+  return () => events.forEach((event) => window.removeEventListener(event, listener));
+}
+
+export const useOnline = () => useSyncExternalStore(subscribeToConnection, () => navigator.onLine);
 
 export function useDebounced<T>(value: T, delay: number) {
   const [settled, setSettled] = useState(value);

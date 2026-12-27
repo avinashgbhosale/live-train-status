@@ -4,7 +4,7 @@ Newest first.
 
 ## Install as a web app, not a store app
 
-27 December 2026
+27 December 2026, [PR #7](https://github.com/avinashgbhosale/live-train-status/pull/7)
 
 A web app installs from the browser on Android, iPhone and computers with the code that already exists. A
 store app would need a separate build, developer accounts and reviews. The cost is that a web app cannot

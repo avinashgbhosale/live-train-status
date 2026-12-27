@@ -127,7 +127,7 @@ test("asks for a tap when the browser blocks sound, then sounds even if another 
 
 test("stays quiet when another tab is already signalling", async () => {
   const request = vi.fn(async (_name: string, _options: unknown, run: (lock: null) => unknown) => run(null));
-  vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { locks: { request } }));
+  vi.stubGlobal("navigator", { onLine: true, locks: { request } });
   mockApi({ "/api/trains/12951/status": statusWith({ actual_arrival: "2026-12-27T08:15+05:30" }) });
   saveAlert(alert);
   renderApp();
