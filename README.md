@@ -6,6 +6,7 @@ Web app that shows where an Indian train is right now.
 - Journeys with one change when there is no direct train, with a warning if the first train often runs too late
 - Live board of the trains due at a station, including those running hours late
 - Alert before the train reaches your stop, while the site is open
+- Your own two stations first when you open a train from a route
 - Current position, delay and expected time at the next stop
 - Route map with the train on it
 - Planned and actual times, platform and delay for every station

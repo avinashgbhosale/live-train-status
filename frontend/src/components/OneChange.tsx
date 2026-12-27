@@ -11,17 +11,16 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { getOneChange, getRecentDelays, type Journey, type OneChangeJourney } from "../api";
 import { dateLabel, duration, istNow } from "../format";
 import { useNow } from "../hooks";
+import { journeyLink } from "../trip";
 import { JourneyEnd } from "./JourneyEnd";
 
 function Leg({ train, day, today }: { train: Journey; day: string; today: string }) {
-  const { number, name, from, to, departs, arrives, start_date: start } = train;
-  // A run that has not started yet has no live status, so those open the train's current run.
-  const run = start && start <= today ? `?date=${start}` : "";
+  const { number, name, from, to, departs, arrives } = train;
   const otherDay = (time: string) => (time.slice(0, 10) === day ? undefined : dateLabel(time));
   return (
     <CardActionArea
       component={Link}
-      to={`/train/${number}${run}`}
+      to={journeyLink(train, today)}
       sx={{
         p: 2,
         display: "grid",

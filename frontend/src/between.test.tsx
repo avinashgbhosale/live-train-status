@@ -109,7 +109,7 @@ test("lists later trains first and opens the run that will reach the station", a
   expect(screen.getByText(/Deccan Queen/)).toBeVisible();
   expect(screen.getByRole("list", { name: "Trains" })).toHaveFocus();
   await userEvent.click(screen.getByRole("link", { name: /18519/ }));
-  expect(address()).toBe("/train/18519?date=2026-12-25");
+  expect(address()).toBe("/train/18519?date=2026-12-25&from=PUNE&to=CSMT");
   await userEvent.click(screen.getByRole("button", { name: "Browser back" }));
   expect(await screen.findByText(/Deccan Queen/)).toBeVisible();
 });
@@ -188,7 +188,7 @@ test("yesterday's late train comes first and opens its own run", async () => {
   expect(screen.getAllByRole("listitem")[0]).toContainElement(train);
   expect(train).toHaveTextContent("08:5523:05");
   expect(train).not.toHaveTextContent("27 Dec");
-  expect(train).toHaveAttribute("href", `/train/${YESTERDAY.number}?date=2026-12-25`);
+  expect(train).toHaveAttribute("href", `/train/${YESTERDAY.number}?date=2026-12-25&from=PUNE&to=CSMT`);
 });
 
 test("yesterday's late train is listed when none run today", async () => {

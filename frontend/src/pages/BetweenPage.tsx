@@ -17,6 +17,7 @@ import { OneChange } from "../components/OneChange";
 import { dateLabel, delayLabel, duration, istNow, runDays } from "../format";
 import { useNow, useTitle } from "../hooks";
 import { rememberRoute } from "../recentPlaces";
+import { journeyLink } from "../trip";
 import { HomePage } from "./HomePage";
 
 const LIVE_REFRESH_MS = 2 * 60_000;
@@ -57,15 +58,13 @@ interface CardProps {
 }
 
 function JourneyCard({ journey, live, day, now }: CardProps) {
-  const { number, name, from, to, departs, arrives, start_date: start } = journey;
-  // A run that has not started yet has no live status, so those open the train's current run.
-  const run = start && start <= now.slice(0, 10) ? `?date=${start}` : "";
+  const { number, name, from, to, departs, arrives } = journey;
   const otherDay = (time: string) => (time.slice(0, 10) === day ? undefined : dateLabel(time));
   return (
     <Card component="li" variant="outlined">
       <CardActionArea
         component={Link}
-        to={`/train/${number}${run}`}
+        to={journeyLink(journey, now.slice(0, 10))}
         sx={{
           p: 2,
           display: "grid",

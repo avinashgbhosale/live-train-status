@@ -10,10 +10,12 @@ import { RecentDelays } from "../components/RecentDelays";
 import { RunPicker } from "../components/RunPicker";
 import { StationTimeline } from "../components/StationTimeline";
 import { StatusBoard } from "../components/StatusBoard";
+import { YourTrip } from "../components/YourTrip";
 import { headline } from "../format";
 import { useTitle } from "../hooks";
 import { rememberTrain } from "../trainLists";
 import { useTrainStatus } from "../trainStatus";
+import { findTrip } from "../trip";
 import { HomePage } from "./HomePage";
 
 const RouteMap = lazy(() => import("../components/RouteMap"));
@@ -28,12 +30,15 @@ const columns = {
 interface Props {
   number: string;
   date: string | null;
+  /** The codes of the stations where the user gets on and off, if the train was opened from a route. */
+  from: string | null;
+  to: string | null;
   /** The station whose recent delays are shown, if any. */
   delaysAt: string | null;
   onDelaysAt: (code: string) => void;
 }
 
-export function TrainPage({ number, date, delaysAt, onDelaysAt }: Props) {
+export function TrainPage({ number, date, from, to, delaysAt, onDelaysAt }: Props) {
   const { data, error, isFetching, refetch } = useTrainStatus(number, date);
   useTitle(data && `${data.number} ${headline(data)}`);
 
@@ -56,6 +61,9 @@ export function TrainPage({ number, date, delaysAt, onDelaysAt }: Props) {
     );
   }
 
+  const runs = data.state !== "cancelled" && data.state !== "not_running";
+  const trip = runs ? findTrip(data.stops, from, to) : null;
+
   return (
     <>
       {error && (
@@ -64,15 +72,16 @@ export function TrainPage({ number, date, delaysAt, onDelaysAt }: Props) {
         </Alert>
       )}
       <StatusBoard status={data} refreshing={isFetching} onRefresh={() => refetch()} />
+      {trip && <YourTrip trip={trip} />}
       <RunPicker status={data} />
-      <AlertForm status={data} />
-      <RecentDelays status={data} station={delaysAt} onChoose={onDelaysAt} />
+      <AlertForm status={data} usual={trip?.off.code} />
+      <RecentDelays status={data} usual={to} station={delaysAt} onChoose={onDelaysAt} />
       <Box sx={columns}>
         <Paper component="section" variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, order: { xs: 1, md: 0 } }}>
           <Typography variant="h2" gutterBottom>
             Stations
           </Typography>
-          <StationTimeline status={data} />
+          <StationTimeline status={data} trip={trip} />
         </Paper>
         {data.track.length > 1 && (
           <Paper

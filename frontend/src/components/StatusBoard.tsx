@@ -50,11 +50,21 @@ function Progress({ status }: { status: TrainStatus }) {
           />
         )}
       </Box>
-      <Stack direction="row" sx={{ justifyContent: "space-between", gap: 2, mt: 1.25 }}>
+      <Box
+        sx={{
+          display: "grid",
+          columnGap: 2,
+          mt: 1.25,
+          gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "minmax(0, 1fr) auto minmax(0, 1fr)" },
+          overflowWrap: "anywhere",
+        }}
+      >
         <Typography sx={{ fontWeight: 500 }}>{source.name}</Typography>
-        <Typography sx={{ textAlign: "center" }}>{distance}</Typography>
+        <Typography sx={{ textAlign: "center", gridRow: { xs: 2, sm: 1 }, gridColumn: { xs: "1 / -1", sm: 2 } }}>
+          {distance}
+        </Typography>
         <Typography sx={{ fontWeight: 500, textAlign: "right" }}>{destination.name}</Typography>
-      </Stack>
+      </Box>
     </Box>
   );
 }
