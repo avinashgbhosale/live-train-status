@@ -2,6 +2,14 @@
 
 Newest first.
 
+## Install as a web app, not a store app
+
+27 December 2026, [PR #7](https://github.com/avinashgbhosale/live-train-status/pull/7)
+
+A web app installs from the browser on Android, iPhone and computers with the code that already exists. A
+store app would need a separate build, developer accounts and reviews. The cost is that a web app cannot
+wake a locked phone on its own, which an alert would need.
+
 ## Run arrival alerts in the browser
 
 27 December 2026, [PR #6](https://github.com/avinashgbhosale/live-train-status/pull/6)

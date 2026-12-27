@@ -81,6 +81,17 @@ dismiss it. It also goes off if the train is cancelled or diverted away from you
 - After reloading the page, browsers block sound until you tap or click on it. The alert says **Sound is
   off** until you do.
 
+## Install it on your phone
+
+The site must have an `https` address.
+
+- **Android, or Chrome and Edge on a computer:** choose **Install app** on the home page. If it is not
+  there, use **Install app** or **Add to Home screen** in the browser menu.
+- **iPhone and iPad:** in Safari, choose **Share**, then **Add to Home Screen**.
+
+The app opens without a connection and shows your saved trains, but live status needs the internet. An
+arrival alert still works only while the app is open.
+
 ## Save trains
 
 **Save** keeps a train on the home page. Saved trains and the last six you opened are stored in your

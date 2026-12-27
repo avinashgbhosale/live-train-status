@@ -20,7 +20,8 @@ browser, and the server also caches replies so that many viewers do not become m
 
 Any host that runs a Docker container works. It needs:
 
-- port 8000 reachable from outside, normally behind the host's HTTPS address
+- port 8000 reachable from outside, normally behind the host's HTTPS address. Without HTTPS the
+  app cannot be installed on a phone and shows no notifications
 - outgoing access to `railyatri.in` and its subdomains
 - one instance if possible, since each instance has its own cache and makes its own requests
 

@@ -200,6 +200,13 @@ class WebPage(StaticFiles):
     """Serves the built page, which does its own routing for addresses such as /train/12951."""
 
     async def get_response(self, path: str, scope: Scope) -> Response:
+        response = await self.find_file(path, scope)
+        if not path.startswith("assets/"):
+            # Without this a browser may show the previous version after an update.
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
+    async def find_file(self, path: str, scope: Scope) -> Response:
         try:
             return await super().get_response(path, scope)
         except StarletteHTTPException as error:

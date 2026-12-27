@@ -44,6 +44,15 @@ background tab, and compares the expected arrival with the clock every ten secon
 `checkAlert` in `frontend/src/stopAlert.ts`. With several tabs open, a browser lock lets only one of them
 sound. Locks need https or localhost; elsewhere each tab sounds.
 
+## Installed app
+
+`frontend/public/manifest.json` and `sw.js`, the service worker, make the site installable. The service
+worker saves the page and its files so that it opens offline. It never saves `/api` replies, because an
+old position would look like a live one. It also shows notifications, since Android does not let a page
+do that itself.
+
+An open page is always loaded from the server first, so a new version shows at the next visit.
+
 ## Building a station board
 
 1. The station's page lists every train that calls there. Those planned from one hour ago to two hours

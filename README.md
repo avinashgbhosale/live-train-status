@@ -11,6 +11,7 @@ Web app that shows where an Indian train is right now.
 - Runs that started in the last 4 days, plus cancelled and diverted trains
 - Saved and recent trains, kept in your browser
 - Refreshes every minute while the train is running
+- Installs on a phone or computer like an app
 
 The [documentation](docs/index.md) has a user guide, how the app works, research, decisions and the
 change log.

@@ -11,7 +11,10 @@ import { BrowserRouter } from "react-router";
 
 import { ApiError } from "./api";
 import { App } from "./App";
+import { registerServiceWorker } from "./install";
 import { theme } from "./theme";
+
+if (import.meta.env.PROD) registerServiceWorker();
 
 const queryClient = new QueryClient({
   defaultOptions: {
