@@ -24,7 +24,7 @@ import { JourneyEnd } from "../components/JourneyEnd";
 import { JourneyForm } from "../components/JourneyForm";
 import { KeepPlace } from "../components/KeepPlace";
 import { OneChange } from "../components/OneChange";
-import { dateLabel, delayLabel, duration, istNow, runDays } from "../format";
+import { dateLabel, delayLabel, duration, istNow, oldTimetable, runDays } from "../format";
 import { useNow, useTitle } from "../hooks";
 import { rememberRoute } from "../recentPlaces";
 import { type Sort, sortRows, SORTS } from "../sortTrains";
@@ -96,6 +96,11 @@ function JourneyCard({ journey, live, day, now }: CardProps) {
           {journey.unconfirmed && (
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
               Special train that may not run. Check with the station or call 139.
+            </Typography>
+          )}
+          {journey.old_timetable && (
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              {oldTimetable(journey.old_timetable)}
             </Typography>
           )}
           {departs.slice(0, 10) < day && (

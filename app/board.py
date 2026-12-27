@@ -111,6 +111,7 @@ def board_row(status: dict[str, Any], stop: dict[str, Any]) -> dict[str, Any] | 
         "source": status["source"],
         "destination": status["destination"],
         "start_date": status["start_date"],
+        "old_timetable": status["old_timetable"],
         "arrival": stop["arrival"],
         "departure": stop["departure"],
         "expected_arrival": stop["actual_arrival"],

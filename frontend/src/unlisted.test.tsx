@@ -21,6 +21,7 @@ const makeTrain = (number: string, clock: string): Journey => ({
   classes: [],
   start_date: "2026-12-27",
   unconfirmed: false,
+  old_timetable: null,
 });
 const LATE: LiveTimes = {
   state: "expected",

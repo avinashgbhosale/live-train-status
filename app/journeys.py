@@ -5,7 +5,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from app.board import board_row, find_stop
-from app.status import IST, MAX_DAYS_AGO, WEEKDAYS, is_valid, station, tidy_name
+from app.status import IST, MAX_DAYS_AGO, WEEKDAYS, is_valid, old_timetable, station, tidy_name
 
 MAX_DAYS_AHEAD = 120
 LOOK_BACK = timedelta(hours=8)
@@ -53,6 +53,8 @@ def build_journeys(
                 "start_date": start.isoformat() if start else None,
                 # Rows like this are special trains, nearly all without a timetable or live status.
                 "unconfirmed": row.get("train_from") == "tmp" and start is None,
+                # The search does not say. It lists few local trains, which are the ones affected.
+                "old_timetable": None,
             }
         )
     return sorted(journeys, key=lambda journey: (journey["departs"], journey["arrives"]))
@@ -129,7 +131,8 @@ def trip_on(
     start = day - timedelta(days=trip["after_start"].days)
     if WEEKDAYS[start.weekday()] not in trip["run_days"]:
         return None
-    if trip["valid"] and not any(is_valid(timetable, start) for timetable in trip["valid"]):
+    timetable = next((one for one in trip["valid"] if is_valid(one, start)), None)
+    if trip["valid"] and not timetable:
         return None
     departs = datetime.combine(start, time(), IST) + trip["after_start"]
     arrives = departs + timedelta(minutes=trip["minutes"])
@@ -147,4 +150,5 @@ def trip_on(
         "classes": None,
         "start_date": start.isoformat(),
         "unconfirmed": False,
+        "old_timetable": old_timetable(timetable or {}, start),
     }

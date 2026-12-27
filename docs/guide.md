@@ -89,6 +89,10 @@ not known.
 - **No report** means the train went past but no time was received.
 - **Not served, train diverted** means the train took another route around that station.
 
+**Old timetable from 2018** or another year means that RailYatri has not updated the train's planned times since. This
+is so for most local trains. Of 103 checked, 40 were more than 30 minutes off, and the delay can be wrong too. Check
+these trains with the station or call 139.
+
 ## Choose the right run
 
 A long-distance train takes more than a day, so several runs of the same train can be on the way at

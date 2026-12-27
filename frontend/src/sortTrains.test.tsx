@@ -21,6 +21,7 @@ const make = (number: string, departs: string, arrives: string, minutes: number)
   classes: [],
   start_date: "2026-12-27",
   unconfirmed: false,
+  old_timetable: null,
 });
 
 const TRAINS: Journey[] = [

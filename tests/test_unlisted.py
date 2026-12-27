@@ -93,6 +93,9 @@ def test_trip_follows_running_days_and_the_timetable():
     assert trip_on(trip, monday, MUMBAI, DELHI)
     assert trip_on({**trip, "run_days": ["TUE"]}, monday, MUMBAI, DELHI) is None
     assert trip_on({**trip, "valid": [{"valid_to": "2026-12-27"}]}, monday, MUMBAI, DELHI) is None
+    old = {**trip, "valid": [{"valid_from": "2018-11-28"}]}
+    assert trip_on(old, monday, MUMBAI, DELHI)["old_timetable"] == 2018
+    assert trip_on(trip, monday, MUMBAI, DELHI)["old_timetable"] is None
     next_day = {**trip, "run_days": ["SUN"], "after_start": timedelta(days=1, hours=2)}
     row = trip_on(next_day, monday, MUMBAI, DELHI)
     assert (row["departs"], row["start_date"]) == ("2026-12-28T02:00+05:30", "2026-12-27")

@@ -157,6 +157,23 @@ RailYatri also has a live address without the web page around it,
 `https://livestatus.railyatri.in/api/v3/train_eta_data/12951/0.json?start_day=0`. It is not used, because
 it has no full timetable.
 
+## Age of the timetables
+
+Checked on 27 December 2026 against erail.in, at 14 stations. The table counts how far apart the planned times are.
+
+| Trains | Compared | Up to 10 min | 11 to 30 min | More than 30 min |
+| --- | --- | --- | --- | --- |
+| Express | 81 | 80 | 1 | 0 |
+| Local, timetable from before 2020 | 103 | 44 | 19 | 40 |
+
+- RailYatri gives the day each timetable started as `valid_from`. 72 of the 81 express trains had one from 2026. Of
+  104 local trains, only one had a timetable from after 2019.
+- It is not certain that erail.in is right for each local train, but its times for express trains matched.
+- The station list and the train's own page use the same old timetable, so comparing them does not show the error.
+- The search between stations does not give the date. It lists few local trains.
+- **Station lists are otherwise complete.** At 21 stations, erail.in had 1,571 trains due. 111 were not in RailYatri's
+  list, but none of those has a RailYatri page that shows it calling there.
+
 ## Station locations
 
 Checked on 27 December 2026 against the coordinates in the timetables of 26 trains.

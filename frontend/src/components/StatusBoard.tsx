@@ -9,7 +9,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import type { Position, Stop, TrainStatus } from "../api";
-import { clock, delayLabel, detail, duration, headline, minutesSince, nextRun, runDays } from "../format";
+import { clock, delayLabel, detail, duration, headline, minutesSince, nextRun, oldTimetable, runDays } from "../format";
 import { useNow } from "../hooks";
 import { INK, YELLOW } from "../theme";
 import { toggleSaved, useTrainList } from "../trainLists";
@@ -173,6 +173,11 @@ export function StatusBoard({ status, refreshing, onRefresh }: Props) {
       </Typography>
       {next && <NextStop stop={next} position={position} />}
       {status.alert && <Typography sx={{ fontWeight: 600 }}>{status.alert}</Typography>}
+      {status.old_timetable && (
+        <Typography sx={{ fontWeight: 600, mt: 1 }}>
+          {oldTimetable(status.old_timetable)} Check with the station or call 139.
+        </Typography>
+      )}
       <RunningDays status={status} />
       <Progress status={status} />
       <ReportAge status={status} />

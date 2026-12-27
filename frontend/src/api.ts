@@ -8,6 +8,9 @@ export interface Train {
   name: string;
 }
 
+/** The year a timetable started, if it is so old that its times are often wrong. */
+export type OldTimetable = number | null;
+
 export interface TrainMatch extends Train {
   source: Station;
   destination: Station;
@@ -52,6 +55,7 @@ export interface TrainStatus extends TrainMatch {
   total_km: number | null;
   updated_at: string | null;
   stale: boolean;
+  old_timetable: OldTimetable;
   stops: Stop[];
   track: [lat: number, lng: number, km: number][];
 }
@@ -81,6 +85,7 @@ export interface Journey extends Train {
   start_date: string | null;
   /** A special train with no sign that it runs. */
   unconfirmed: boolean;
+  old_timetable: OldTimetable;
 }
 
 export interface TrainsBetween {
@@ -139,6 +144,7 @@ export interface BoardTrain extends Train {
   source: Station;
   destination: Station;
   start_date: string;
+  old_timetable: OldTimetable;
   arrival: string | null;
   departure: string | null;
   expected_arrival: string | null;
