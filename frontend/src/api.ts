@@ -154,6 +154,10 @@ export const searchStations = (query: string, signal?: AbortSignal) =>
 export const getStationBoard = (code: string, signal?: AbortSignal) =>
   getJson<StationBoard>(`/api/stations/${encodeURIComponent(code)}/board`, signal);
 
+/** Trains too late for the board that are still to come. */
+export const getLateTrains = (code: string, signal?: AbortSignal) =>
+  getJson<StationBoard>(`/api/stations/${encodeURIComponent(code)}/late`, signal);
+
 export const getTrainsBetween = (from: string, to: string, date: string, signal?: AbortSignal) =>
   getJson<TrainsBetween>(`/api/trains-between?${new URLSearchParams({ from, to, date })}`, signal);
 

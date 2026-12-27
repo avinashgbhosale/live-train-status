@@ -13,7 +13,17 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 from starlette.types import Scope
 
-from app.board import board_row, due_calls, find_stop, journey_day, order, parse_calls
+from app.board import (
+    BOARD_WINDOW,
+    LATE_WINDOW,
+    board_row,
+    due_calls,
+    find_stop,
+    journey_day,
+    order,
+    parse_calls,
+    still_to_come,
+)
 from app.journeys import MAX_DAYS_AHEAD, build_journeys, due_journeys, live_times, tidy_stations
 from app.railyatri import RailYatriClient, TrainNotFound, UpstreamError
 from app.status import (
@@ -83,11 +93,30 @@ async def station_board(
     return await client.cached(("board", place["code"]), BOARD_TTL, load)
 
 
-async def build_board(
-    client: RailYatriClient, place: dict[str, str], now: datetime
+@app.get("/api/stations/{code}/late")
+async def late_trains(
+    request: Request, code: Annotated[str, PathParam(pattern=STATION_CODE)]
 ) -> dict[str, Any]:
-    """Trains due soon. `unchecked` counts those left out because their status did not load."""
-    due = due_calls(parse_calls(await client.station_page(place["code"])), now)
+    """Trains too late for the board that are still to come. Slower, so the board does not wait."""
+    client: RailYatriClient = request.app.state.client
+    place = await find_station(client, code.upper())
+
+    async def load() -> dict[str, Any]:
+        now = datetime.now(IST)
+        late = await build_board(client, place, now, LATE_WINDOW)
+        return {**late, "trains": [row for row in late["trains"] if still_to_come(row, now)]}
+
+    return await client.cached(("late", place["code"]), BOARD_TTL, load)
+
+
+async def build_board(
+    client: RailYatriClient,
+    place: dict[str, str],
+    now: datetime,
+    window: tuple[timedelta, timedelta] = BOARD_WINDOW,
+) -> dict[str, Any]:
+    """Trains planned in a window. `unchecked` counts those whose status did not load."""
+    due = due_calls(parse_calls(await client.station_page(place["code"])), now, window)
     rows, unchecked = await look_up_all(
         call_at(client, call["number"], place["code"], moment, now) for call, moment in due
     )

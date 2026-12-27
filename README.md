@@ -3,7 +3,7 @@
 Web app that shows where an Indian train is right now.
 
 - Search by train number or name, or find the direct trains between two stations with live times
-- Live board of the trains due at a station
+- Live board of the trains due at a station, including those running hours late
 - Alert before the train reaches your stop, while the site is open
 - Current position, delay and expected time at the next stop
 - Route map with the train on it
@@ -53,6 +53,7 @@ Open http://localhost:8000. No API key is needed.
 | `GET /api/search?q=deccan` | Trains matching a name or number (3 characters or more) |
 | `GET /api/stations?q=pune` | Stations matching a name or code (2 characters or more) |
 | `GET /api/stations/PUNE/board` | Trains due at a station, planned from 1 hour ago to 2 hours ahead |
+| `GET /api/stations/PUNE/late` | Trains planned up to 8 hours ago that are still to come |
 | `GET /api/trains-between?from=PUNE&to=CSMT&date=2026-12-28` | Direct trains that day, today if there is no date |
 | `GET /api/trains/12951/status` | The run that is on its way now, otherwise today's run |
 | `GET /api/trains/12951/status?date=2026-12-26` | The run that started on that date |

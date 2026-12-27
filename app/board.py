@@ -9,6 +9,9 @@ from app.status import IST, WEEKDAYS, parse_clock, tidy_name
 
 LOOK_BACK = timedelta(hours=1)
 LOOK_AHEAD = timedelta(hours=2)
+BOARD_WINDOW = (-LOOK_BACK, LOOK_AHEAD)
+# Ends after the board's window starts, so no train falls between two replies loaded minutes apart.
+LATE_WINDOW = (timedelta(hours=-8), timedelta(minutes=-50))
 
 ROW = re.compile(r'<tr class="(?:show|hide)_list">(.*?)</tr>', re.S)
 CELL = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
@@ -35,19 +38,24 @@ def parse_calls(page: str) -> list[dict[str, Any]]:
     return list(calls.values())
 
 
-def due_calls(calls: list[dict[str, Any]], now: datetime) -> list[tuple[dict[str, Any], datetime]]:
-    """The calls that may be due around now, each with its planned time.
+def due_calls(
+    calls: list[dict[str, Any]],
+    now: datetime,
+    window: tuple[timedelta, timedelta] = BOARD_WINDOW,
+) -> list[tuple[dict[str, Any], datetime]]:
+    """The calls planned in a window around now, each with its planned time.
 
     Most rows give the days the train is at this station, a few the days it left its first one, so
     either is accepted here. The live status then tells whether the train really runs.
     """
+    first, last = window
     due = []
     for call in calls:
         for days in (-1, 0, 1):
             moment = datetime.combine(now.date() + timedelta(days=days), call["clock"], IST)
             letters = {WEEKDAYS[moment.weekday() - n][0] for n in (0, 1)}
             may_run = not call["days"] or letters & call["days"]
-            if may_run and now - LOOK_BACK <= moment <= now + LOOK_AHEAD:
+            if may_run and now + first <= moment <= now + last:
                 due.append((call, moment))
     return due
 
@@ -89,6 +97,21 @@ def board_row(status: dict[str, Any], stop: dict[str, Any]) -> dict[str, Any] | 
         "platform": stop["platform"],
         "state": state,
     }
+
+
+def still_to_come(row: dict[str, Any], now: datetime) -> bool:
+    """Whether a train planned long ago is reported to be here or on its way.
+
+    A forecast that passed long ago is more likely a missing report than a train yet to come.
+    """
+    if row["state"] == "at":
+        return True
+    expected = row["expected_departure"] or row["expected_arrival"]
+    return (
+        row["state"] == "expected"
+        and expected is not None
+        and datetime.fromisoformat(expected) >= now - LOOK_BACK
+    )
 
 
 def order(row: dict[str, Any]) -> str:

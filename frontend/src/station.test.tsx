@@ -68,3 +68,43 @@ test.each([
   renderApp("/station/PUNE");
   expect(await screen.findByText(text)).toBeVisible();
 });
+
+const LATE = makeTrain({
+  number: "22158",
+  arrival: "2026-12-27T01:45+05:30",
+  departure: "2026-12-27T01:50+05:30",
+  expected_arrival: "2026-12-27T05:20+05:30",
+  expected_departure: "2026-12-27T05:25+05:30",
+  delay: 215,
+});
+const NEXT = makeTrain({ number: "12126", expected_arrival: "2026-12-27T05:40+05:30" });
+
+test("adds very late trains by expected time, keeping the board's row for one in both", async () => {
+  mockApi({
+    "/api/stations/PUNE/late": { ...board([LATE, makeTrain({ delay: 99 })], 3)["/api/stations/"] },
+    ...board([makeTrain({}), NEXT]),
+  });
+  renderApp("/station/PUNE");
+  expect(await screen.findByRole("link", { name: /22158/ })).toHaveTextContent("3 h 35 min late");
+  const links = within(screen.getByRole("list", { name: "Trains" })).getAllByRole("link");
+  expect(links.map((link) => link.textContent?.slice(0, 5))).toEqual(["12138", "22158", "12126"]);
+  expect(links[0]).toHaveTextContent("21 min late");
+  expect(screen.getByText(/3 of them could not be checked/)).toBeVisible();
+});
+
+test("shows the board while late trains are checked and if that fails", async () => {
+  let fail = () => {};
+  vi.stubGlobal("fetch", vi.fn((url: string) =>
+    url.endsWith("/late")
+      ? new Promise<Response>((resolve) => {
+          fail = () => resolve(new Response(JSON.stringify({ detail: "No answer" }), { status: 502 }));
+        })
+      : Promise.resolve(new Response(JSON.stringify(board([])["/api/stations/"]))),
+  ));
+  renderApp("/station/PUNE");
+  expect(await screen.findByText(/Checking for trains running more than 1 hour late/)).toBeVisible();
+  expect(screen.queryByText(/No trains are due here/)).toBeNull();
+  fail();
+  expect(await screen.findByText(/more than 1 hour late could not be checked/)).toBeVisible();
+  expect(screen.getByText(/No trains are due here/)).toBeVisible();
+});

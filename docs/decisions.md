@@ -2,6 +2,15 @@
 
 Newest first.
 
+## Load very late trains after the board
+
+27 December 2026, [PR #12](https://github.com/avinashgbhosale/live-train-status/pull/12)
+
+Checking trains planned up to eight hours ago takes much longer than the board itself. One request for
+both would have raised the wait from 5 to 9 seconds to 12 to 22 seconds. The board loads first instead,
+and late trains are added when they are ready. They are checked again every five minutes, not two, to
+keep the number of requests down.
+
 ## Install as a web app, not a store app
 
 27 December 2026, [PR #7](https://github.com/avinashgbhosale/live-train-status/pull/7)
@@ -24,7 +33,8 @@ alert runs in the open page instead. The cost is that a locked phone can stop it
 
 No working source for a whole board was found, so each train is checked on its own. To keep the number
 of requests down, the board covers three hours, is shared between viewers for two minutes and checks
-eight trains at a time. The cost is that very late trains are missing, which the page says.
+eight trains at a time. The cost was that very late trains were missing, until they got
+[their own request](#load-very-late-trains-after-the-board).
 
 ## Keep trains that use a nearby station
 

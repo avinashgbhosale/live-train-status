@@ -61,6 +61,10 @@ An open page is always loaded from the server first, so a new version shows at t
    day of its journey the train reaches this station, which decides the run to use.
 3. Trains that do not run that day or have left are dropped.
 
+The page then asks for `/late`, which does the same for trains planned up to eight hours ago and keeps
+only those reported to be at the station or still on their way. A train whose expected time passed over
+an hour ago is left out, because it has more likely left without a report.
+
 A train whose status fails to load is counted in `unchecked`, and the page says how many are missing. If
 none load, the API answers 502.
 

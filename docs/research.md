@@ -75,6 +75,8 @@ data. The app adds that from each train's live status.
   timetable for 33 of 34 trains; train 20953 showed the day it left its first station instead. They are
   used only to skip trains that cannot be due.
 - A three-hour window held 12 to 52 trains at Daund, Pune and New Delhi.
+- That window misses very late trains. Around 06:20 on 27 December, 18 trains planned more than an hour
+  before were still to come at Pune, New Delhi, Kanpur and Howrah, up to 7 h 42 min late.
 
 RailYatri also has a live address without the web page around it,
 `https://livestatus.railyatri.in/api/v3/train_eta_data/12951/0.json?start_day=0`. It is not used, because

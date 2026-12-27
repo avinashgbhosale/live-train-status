@@ -7,6 +7,7 @@ The page uses these requests. A running app also has interactive documentation a
 | `GET /api/search?q=deccan` | Up to 20 trains matching a name or number (3 to 60 characters) |
 | `GET /api/stations?q=pune` | Up to 20 stations matching a name or code (2 to 60 characters) |
 | `GET /api/stations/PUNE/board` | Trains due at a station, planned from 1 hour ago to 2 hours ahead |
+| `GET /api/stations/PUNE/late` | Trains planned up to 8 hours ago that are still to come |
 | `GET /api/trains-between?from=PUNE&to=CSMT&date=2026-12-28` | Direct trains that day. Today if there is no date, up to 120 days ahead |
 | `GET /api/trains-between/live?from=PUNE&to=CSMT` | Live times for today's trains planned from 8 hours ago to 3 hours ahead |
 | `GET /api/trains/12951/status` | The run on its way now, otherwise today's run |

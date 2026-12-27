@@ -7,13 +7,34 @@ import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 
-import { type BoardTrain, getStationBoard } from "../api";
+import { type BoardTrain, getLateTrains, getStationBoard, type StationBoard } from "../api";
 import { StationForm } from "../components/StationForm";
 import { clock, delayLabel } from "../format";
 import { useTitle } from "../hooks";
 import { HomePage } from "./HomePage";
 
 const REFRESH_MS = 2 * 60_000;
+const LATE_REFRESH_MS = 5 * 60_000;
+
+const runKey = ({ number, start_date }: BoardTrain) => `${number} ${start_date}`;
+
+const dueTime = (train: BoardTrain) =>
+  train.expected_arrival ?? train.expected_departure ?? train.arrival ?? train.departure ?? "";
+
+/** The two lists overlap a little. The board is refreshed more often, so its row is the one to keep. */
+function mergeTrains(board: BoardTrain[], late: BoardTrain[]) {
+  const onBoard = new Set(board.map(runKey));
+  return [...board, ...late.filter((train) => !onBoard.has(runKey(train)))].sort((a, b) =>
+    dueTime(a).localeCompare(dueTime(b)),
+  );
+}
+
+function lateSummary(pending: boolean, late?: StationBoard) {
+  if (pending) return "Checking for trains running more than 1 hour late…";
+  if (!late) return "Trains more than 1 hour late could not be checked. If yours is missing, search for its number.";
+  const missing = late.unchecked ? ` ${late.unchecked} of them could not be checked.` : "";
+  return `Late trains planned up to 8 hours ago are included if they are still to come.${missing}`;
+}
 
 function Time({ label, planned, expected }: { label: string; planned: string | null; expected: string | null }) {
   const changed = expected && planned && clock(expected) !== clock(planned);
@@ -94,6 +115,14 @@ export function StationPage({ code }: { code: string }) {
     staleTime: REFRESH_MS,
     refetchInterval: REFRESH_MS,
   });
+  // Waits for the board, so that checking many more trains does not slow it down.
+  const late = useQuery({
+    queryKey: ["late", code],
+    queryFn: ({ signal }) => getLateTrains(code, signal),
+    enabled: !!data,
+    staleTime: LATE_REFRESH_MS,
+    refetchInterval: LATE_REFRESH_MS,
+  });
   useTitle(data && `Trains at ${data.station.name}`);
 
   if (!data) {
@@ -108,15 +137,19 @@ export function StationPage({ code }: { code: string }) {
     );
   }
 
+  const trains = mergeTrains(data.trains, late.data?.trains ?? []);
+
   return (
     <>
       <StationForm station={data.station} />
       <Typography variant="h1" sx={{ mt: 3, mb: 0.5 }}>
         Trains at {data.station.name}
       </Typography>
-      <Typography color="textSecondary" sx={{ mb: 2 }}>
+      <Typography color="textSecondary" sx={{ mb: 1 }}>
         Planned from 1 hour ago to 2 hours ahead, as of {clock(data.updated_at)}. Trains that have left are not shown.
-        If yours is later than that, search for its number.
+      </Typography>
+      <Typography role="status" color="textSecondary" sx={{ mb: 2 }}>
+        {lateSummary(late.isPending, late.data)}
       </Typography>
       {error && (
         <Alert severity="warning" variant="outlined" sx={{ mb: 2 }}>
@@ -128,13 +161,14 @@ export function StationPage({ code }: { code: string }) {
           {data.unchecked === 1 ? "1 train is" : `${data.unchecked} trains are`} missing because live status did not load.
         </Alert>
       )}
-      {data.trains.length ? (
+      {trains.length > 0 && (
         <Box component="ol" aria-label="Trains" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 1.25 }}>
-          {data.trains.map((train) => (
-            <BoardCard key={`${train.number} ${train.start_date}`} train={train} />
+          {trains.map((train) => (
+            <BoardCard key={runKey(train)} train={train} />
           ))}
         </Box>
-      ) : (
+      )}
+      {!trains.length && !late.isPending && (
         <Alert severity="info" variant="outlined">
           No trains are due here in the next 2 hours.
         </Alert>
