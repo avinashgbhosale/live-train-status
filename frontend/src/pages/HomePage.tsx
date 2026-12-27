@@ -10,9 +10,11 @@ import { Link } from "react-router";
 import type { Train } from "../api";
 import { SavedTrainStatus } from "../components/SavedTrainStatus";
 import { JourneyForm } from "../components/JourneyForm";
+import { RecentLinks } from "../components/RecentLinks";
 import { StationForm } from "../components/StationForm";
 import { useTitle } from "../hooks";
 import { install, useCanInstall } from "../install";
+import { useRecentRoutes, useRecentStations } from "../recentPlaces";
 import { useTrainList } from "../trainLists";
 
 const POPULAR: Train[] = [
@@ -71,6 +73,8 @@ export function HomePage({ notice, failed }: Props) {
   const canInstall = useCanInstall();
   const saved = useTrainList("saved");
   const recent = useTrainList("recent").filter(({ number }) => !saved.some((train) => train.number === number));
+  const routes = useRecentRoutes();
+  const stations = useRecentStations();
   return (
     <>
       {notice && (
@@ -94,12 +98,20 @@ export function HomePage({ notice, failed }: Props) {
           Trains between stations
         </Typography>
         <JourneyForm />
+        <RecentLinks
+          title="Recent routes"
+          links={routes.map(({ from, to }) => ({ to: `/between/${from.code}/${to.code}`, label: `${from.name} to ${to.name}` }))}
+        />
       </Box>
       <Box component="section" sx={{ mt: 4 }}>
         <Typography variant="h2" gutterBottom>
           Station board
         </Typography>
         <StationForm />
+        <RecentLinks
+          title="Recent stations"
+          links={stations.map(({ code, name }) => ({ to: `/station/${code}`, label: name }))}
+        />
       </Box>
       <TrainGroup title="Saved trains" trains={saved} showsStatus={(number) => number !== failed} />
       <TrainGroup title="Recent trains" trains={recent} />

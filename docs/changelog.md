@@ -2,6 +2,19 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Recent routes and stations
+
+27 December 2026, [PR #14](https://github.com/avinashgbhosale/live-train-status/pull/14)
+
+- The home page keeps your last four routes and last four stations. Before, you had to choose the stations
+  again on every visit.
+- With two tabs open, one tab no longer overwrites the saved or recent trains added in the other.
+
+Fixed during testing:
+
+- Damaged data for a saved or recent train could leave the home page blank.
+- Buttons and links had no clear outline when reached with the keyboard.
+
 ## Yesterday's late trains between stations
 
 27 December 2026, [PR #13](https://github.com/avinashgbhosale/live-train-status/pull/13)

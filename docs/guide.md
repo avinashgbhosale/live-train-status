@@ -25,6 +25,7 @@ off and a date up to 120 days ahead, then choose **Find trains**.
 - Some trains use a nearby station, such as Panvel for Mumbai. Each result shows the station the
   train really uses.
 - Only direct trains are listed.
+- Your last four routes are under **Recent routes** on the home page. They always open today's trains.
 
 ## See what is due at a station
 
@@ -38,6 +39,7 @@ Under **Station board**, pick a station and choose **Show trains**.
   hours ago and are still to come. For a train even later, search for its number.
 - **No live report** means only the planned time is known. Local trains often have no reports, so this
   does not mean they are on time.
+- Your last four stations are under **Recent stations** on the home page.
 - The first look at a busy station can take 10 seconds, because each train is checked. The board
   refreshes every two minutes.
 
@@ -121,5 +123,5 @@ arrival alert still works only while the app is open.
 **Save** keeps a train on the home page, with where it is now and how late it is. This refreshes every
 minute while the train is running.
 
-Saved trains and the last six you opened are stored in your browser only, so they do not follow you to
-another device.
+Saved trains, the last six you opened, and your recent routes and stations are stored in your browser
+only, so they do not follow you to another device.

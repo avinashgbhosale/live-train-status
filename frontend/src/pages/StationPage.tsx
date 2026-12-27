@@ -5,6 +5,7 @@ import CardActionArea from "@mui/material/CardActionArea";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { Link } from "react-router";
 
 import { type BoardTrain, getLateTrains, getStationBoard, type StationBoard } from "../api";
@@ -12,6 +13,7 @@ import { KeepPlace } from "../components/KeepPlace";
 import { StationForm } from "../components/StationForm";
 import { clock, delayLabel } from "../format";
 import { useTitle } from "../hooks";
+import { rememberStation } from "../recentPlaces";
 import { HomePage } from "./HomePage";
 
 const REFRESH_MS = 2 * 60_000;
@@ -126,6 +128,11 @@ export function StationPage({ code }: { code: string }) {
     refetchInterval: LATE_REFRESH_MS,
   });
   useTitle(data && `Trains at ${data.station.name}`);
+
+  const station = data?.station;
+  useEffect(() => {
+    if (station) rememberStation(station);
+  }, [station]);
 
   if (!data) {
     if (error) return <HomePage notice={error.message} />;

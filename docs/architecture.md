@@ -81,7 +81,7 @@ React Query loads data and handles the one-minute refresh.
 
 | Address | Shows |
 | --- | --- |
-| `/` | Search, saved, recent and popular trains |
+| `/` | Search, recent routes and stations, saved, recent and popular trains |
 | `/train/12951?date=2026-12-26` | One run of a train |
 | `/station/NDLS` | Trains due at a station |
 | `/between/PUNE/CSMT?date=2026-12-28` | Trains between two stations |

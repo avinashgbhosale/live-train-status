@@ -39,6 +39,10 @@ export const theme = createTheme({
   components: {
     MuiCssBaseline: { styleOverrides: { body: { fontVariantNumeric: "tabular-nums" } } },
     MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
+    // Inside the control, in its text colour, so that it shows on any background.
+    MuiButtonBase: {
+      styleOverrides: { root: { "&.Mui-focusVisible": { outline: "2px solid currentColor", outlineOffset: -4 } } },
+    },
     MuiButton: { defaultProps: { disableElevation: true } },
   },
 });
