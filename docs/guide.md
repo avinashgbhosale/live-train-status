@@ -71,6 +71,14 @@ was there on each run that started in the last 4 days.
 - **No report** means that RailYatri has no time for that station. **No report yet** means that the run
   was not finished at the last report.
 
+## Share a train
+
+**Share** on a train's page sends where the train is, how late it is and a link to that run. Where the
+browser has no share menu, the message is copied for you to paste.
+
+The message does not update after you send it. The link shows the live status, and works until 4 days
+after the train started.
+
 ## Get an alert before your stop
 
 On the page of a train that is running or about to start:
@@ -106,5 +114,5 @@ arrival alert still works only while the app is open.
 **Save** keeps a train on the home page, with where it is now and how late it is. This refreshes every
 minute while the train is running.
 
-Saved trains and the last six you opened are stored in your
-browser only, so they do not follow you to another device.
+Saved trains and the last six you opened are stored in your browser only, so they do not follow you to
+another device.

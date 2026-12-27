@@ -13,6 +13,7 @@ import { clock, delayLabel, detail, duration, headline, minutesSince } from "../
 import { useNow } from "../hooks";
 import { INK, YELLOW } from "../theme";
 import { toggleSaved, useTrainList } from "../trainLists";
+import { ShareButton } from "./ShareButton";
 
 function NextStop({ stop, position }: { stop: Stop; position: Position | null }) {
   const distance = position ? `${Math.max(0, Math.round(stop.km - position.km))} km away, ` : "";
@@ -105,6 +106,7 @@ export function StatusBoard({ status, refreshing, onRefresh }: Props) {
           >
             {saved ? "Saved" : "Save"}
           </Button>
+          <ShareButton status={status} sx={action} />
           <Button
             variant="outlined"
             size="small"
