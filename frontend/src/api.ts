@@ -96,6 +96,8 @@ export interface LiveBetween {
   date: string;
   /** By train number, only for trains due around now. */
   trains: Record<string, LiveTimes>;
+  /** Trains planned yesterday that are still to come. Null if they could not be checked. */
+  yesterday: (Journey & { live: LiveTimes })[] | null;
   unchecked: number;
 }
 

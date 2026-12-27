@@ -2,7 +2,7 @@ import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import type { Journey, LiveTimes } from "./api";
+import type { Journey, LiveBetween, LiveTimes } from "./api";
 import { addDays, istNow, runDays } from "./format";
 import { makeStatus, mockApi, renderApp } from "./testing";
 
@@ -129,10 +129,15 @@ const makeLive = (changes: Partial<LiveTimes> = {}): LiveTimes => ({
   ...changes,
 });
 
-function showLive(live: Record<string, LiveTimes>, unchecked = 0) {
+const YESTERDAY = {
+  ...makeJourney({ departs: "2026-12-26T23:05+05:30", arrives: "2026-12-27T02:15+05:30", start_date: "2026-12-25" }),
+  live: makeLive({ delay: 590, expected_departure: "2026-12-27T08:55+05:30", expected_arrival: "2026-12-27T12:05+05:30" }),
+};
+
+function showLive(live: Record<string, LiveTimes>, unchecked = 0, yesterday: LiveBetween["yesterday"] = [], trains = TRAINS) {
   const api = mockApi({
-    "/api/trains-between/live": { date: "2026-12-27", trains: live, unchecked },
-    "/api/trains-between": { from: PUNE, to: CSMT, date: "2026-12-27", trains: TRAINS },
+    "/api/trains-between/live": { date: "2026-12-27", trains: live, yesterday, unchecked },
+    "/api/trains-between": { from: PUNE, to: CSMT, date: "2026-12-27", trains },
   });
   renderApp("/between/PUNE/CSMT");
   return api;
@@ -174,6 +179,31 @@ test("shows the timetable when live times do not load", async () => {
   renderApp("/between/PUNE/CSMT");
   expect(await screen.findByText(/Live times could not be loaded/)).toBeVisible();
   expect(screen.getByRole("link", { name: /18519/ })).toBeVisible();
+});
+
+test("yesterday's late train comes first and opens its own run", async () => {
+  showLive({}, 0, [YESTERDAY]);
+  const train = await screen.findByRole("link", { name: /Yesterday's train, planned for Sat, 26 Dec/ });
+  expect(screen.getAllByRole("listitem")[0]).toContainElement(train);
+  expect(train).toHaveTextContent("08:5523:05");
+  expect(train).not.toHaveTextContent("27 Dec");
+  expect(train).toHaveAttribute("href", `/train/${YESTERDAY.number}?date=2026-12-25`);
+});
+
+test("yesterday's late train is listed when none run today", async () => {
+  showLive({}, 0, [YESTERDAY], []);
+  expect(await screen.findByText(/Yesterday's train/)).toBeVisible();
+  expect(screen.queryByText(/No direct trains/)).toBeNull();
+});
+
+test("says when yesterday's trains could not be checked", async () => {
+  showLive({}, 0, null);
+  expect(await screen.findByText(/Late trains from yesterday could not be checked/)).toBeVisible();
+});
+
+test("a departure expected after midnight shows its date", async () => {
+  showLive({ "12124": makeLive({ expected_departure: "2026-12-28T00:20+05:30" }) });
+  expect(await screen.findByRole("link", { name: /12124/ })).toHaveTextContent("Mon, 28 Dec");
 });
 
 test("another day has no live times", async () => {

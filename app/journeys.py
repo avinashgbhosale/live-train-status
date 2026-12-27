@@ -78,7 +78,6 @@ def live_times(status: dict[str, Any], journey: dict[str, Any]) -> dict[str, Any
         state = "diverted"
     on_its_way = state in ("at", "expected")
     return {
-        "number": journey["number"],
         "state": state,
         "delay": row["delay"] if on_its_way else None,
         "expected_departure": row["expected_departure"] if on_its_way else None,

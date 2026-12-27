@@ -24,7 +24,14 @@ from app.board import (
     parse_calls,
     still_to_come,
 )
-from app.journeys import MAX_DAYS_AHEAD, build_journeys, due_journeys, live_times, tidy_stations
+from app.journeys import (
+    LOOK_BACK,
+    MAX_DAYS_AHEAD,
+    build_journeys,
+    due_journeys,
+    live_times,
+    tidy_stations,
+)
 from app.railyatri import RailYatriClient, TrainNotFound, UpstreamError
 from app.status import (
     IST,
@@ -191,23 +198,43 @@ async def live_trains_between(
     origin: Annotated[str, Query(alias="from", pattern=STATION_CODE)],
     destination: Annotated[str, Query(alias="to", pattern=STATION_CODE)],
 ) -> dict[str, Any]:
-    """Live times by train number for today's trains that are due around now."""
+    """Live times by train number for today's trains that are due around now.
+
+    `yesterday` lists whole trains, since they are not in today's timetable. A daily train can be in
+    both. It is null if that timetable did not load.
+    """
     client: RailYatriClient = request.app.state.client
     now = datetime.now(IST)
 
     async def load() -> dict[str, Any]:
         found = await find_journeys(client, origin.upper(), destination.upper(), now.date())
+        before: list[dict[str, Any]] | None = []
+        yesterday = (now - LOOK_BACK).date()
+        if yesterday < now.date():
+            try:
+                rows = await client.journeys(found["from"]["code"], found["to"]["code"], yesterday)
+                before = build_journeys(rows, yesterday, found["from"], found["to"])
+            except UpstreamError:
+                before = None
 
         async def look_up(journey: dict[str, Any]) -> dict[str, Any] | None:
             days_ago = (now.date() - date.fromisoformat(journey["start_date"])).days
-            return live_times(
-                build_status(await client.status(journey["number"], days_ago), now), journey
-            )
+            status = build_status(await client.status(journey["number"], days_ago), now)
+            live = live_times(status, journey)
+            return live and {**journey, "live": live}
 
-        rows, unchecked = await look_up_all(map(look_up, due_journeys(found["trains"], now)))
+        due = due_journeys((before or []) + found["trains"], now)
+        rows, unchecked = await look_up_all(map(look_up, due))
+        today, late = {}, []
+        for row in filter(None, rows):
+            if row["departs"][:10] == found["date"]:
+                today[row["number"]] = row["live"]
+            elif still_to_come(row["live"], now):
+                late.append(row)
         return {
             "date": found["date"],
-            "trains": {row.pop("number"): row for row in rows if row},
+            "trains": today,
+            "yesterday": None if before is None else late,
             "unchecked": unchecked,
         }
 

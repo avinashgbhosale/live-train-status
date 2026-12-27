@@ -2,6 +2,13 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Yesterday's late trains between stations
+
+27 December 2026, [PR #13](https://github.com/avinashgbhosale/live-train-status/pull/13)
+
+- In the first hours of the day, trains planned late yesterday that are still to come are listed first.
+- A departure expected after midnight now shows its date.
+
 ## Very late trains on the station board
 
 27 December 2026, [PR #12](https://github.com/avinashgbhosale/live-train-status/pull/12)

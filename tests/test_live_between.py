@@ -2,7 +2,9 @@ from datetime import datetime
 
 import pytest
 
+from app import main
 from app.journeys import due_journeys, live_times
+from app.railyatri import RailYatriClient, UpstreamError
 from app.status import IST, build_status
 from tests.test_api import api, load_run, upstream  # noqa: F401
 
@@ -68,13 +70,13 @@ def test_live_times_need_a_run_that_calls_here(run):
 
 def test_live_trains_between(api, upstream):  # noqa: F811
     reply = api.get("/api/trains-between/live?from=PUNE&to=CSMT")
-    assert reply.json() == {"date": "2026-12-27", "trains": {}, "unchecked": 0}
+    assert reply.json() == {"date": "2026-12-27", "trains": {}, "yesterday": [], "unchecked": 0}
     checked = {
         url.path[-5:]
         for url in (call.url for call in upstream["calls"])
         if "live-train" in url.path
     }
-    assert checked == {"22193", "18519"}
+    assert checked == {"22193", "18519", "12298"}
     calls = len(upstream["calls"])
     api.get("/api/trains-between/live?from=pune&to=csmt")
     assert len(upstream["calls"]) == calls
@@ -83,3 +85,36 @@ def test_live_trains_between(api, upstream):  # noqa: F811
 def test_live_trains_between_checks_the_stations(api):  # noqa: F811
     assert api.get("/api/trains-between/live?from=PUNE&to=pune").status_code == 422
     assert api.get("/api/trains-between/live?from=PUNE&to=NOPE").status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("changes", "listed"),
+    [
+        ({}, ["2026-12-26T21:00+05:30"]),
+        ({"expected_departure": "2026-12-27T03:29+05:30"}, []),
+        ({"state": "left"}, []),
+        ({"state": "planned"}, []),
+    ],
+)
+def test_yesterdays_trains_are_listed_if_still_to_come(api, monkeypatch, changes, listed):  # noqa: F811
+    live = {"state": "expected", "expected_departure": "2026-12-27T05:00+05:30"}
+    live |= {"expected_arrival": None, **changes}
+    monkeypatch.setattr(main, "live_times", lambda *_: live)
+    reply = api.get("/api/trains-between/live?from=PUNE&to=CSMT").json()
+    assert [train["departs"] for train in reply["yesterday"]] == listed
+    assert reply["trains"].keys() == {"22193", "18519"}
+
+
+def test_live_times_without_yesterdays_timetable(api, monkeypatch):  # noqa: F811
+    get = RailYatriClient.journeys
+
+    async def journeys(self, origin, destination, day):
+        if day.day == 26:
+            raise UpstreamError("No answer")
+        return await get(self, origin, destination, day)
+
+    monkeypatch.setattr(RailYatriClient, "journeys", journeys)
+    monkeypatch.setattr(main, "live_times", lambda *_: {"state": "left"})
+    reply = api.get("/api/trains-between/live?from=PUNE&to=CSMT").json()
+    assert reply["yesterday"] is None
+    assert reply["trains"].keys() == {"22193", "18519"}
