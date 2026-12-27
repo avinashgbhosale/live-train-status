@@ -34,3 +34,12 @@ test("a saved train still opens when its status does not load", async () => {
   expect(await screen.findByText("Live status is not available")).toBeVisible();
   expect(await card()).toHaveAttribute("href", "/train/19019");
 });
+
+test("a saved train that fails to open is asked for once", async () => {
+  const api = mockApi({});
+  renderApp("/train/19019");
+  expect(await screen.findByRole("alert")).toHaveTextContent("not found");
+  await new Promise((resolve) => setTimeout(resolve, 200));
+  expect(api).toHaveBeenCalledTimes(1);
+  expect(await card()).toBeVisible();
+});

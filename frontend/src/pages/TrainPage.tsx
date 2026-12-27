@@ -43,7 +43,7 @@ export function TrainPage({ number, date, delaysAt, onDelaysAt }: Props) {
   }, [number, name]);
 
   if (!data) {
-    if (error) return <HomePage notice={error.message} />;
+    if (error) return <HomePage notice={error.message} failed={number} />;
     return (
       <Box role="status" aria-label="Getting live status">
         <Skeleton variant="rounded" height={260} />
