@@ -60,6 +60,7 @@ def build_status(page: dict[str, Any], now: datetime) -> dict[str, Any]:
         "source": station(live.get("source"), live.get("source_stn_name")),
         "destination": station(live.get("destination"), live.get("dest_stn_name")),
         "run_days": run_days,
+        "next_run": next_run(live, run_days, page.get("timeTableData") or [], now),
         "start_date": start.isoformat(),
         "dates": recent_dates(run_days, now),
         "state": state,
@@ -115,11 +116,44 @@ def delays_of(status: dict[str, Any]) -> dict[str, Any]:
 
 
 def pick_timetable(timetables: list[dict[str, Any]], start: date) -> dict[str, Any]:
-    day = start.isoformat()
     for timetable in timetables:
-        if timetable.get("valid_from", "") <= day <= timetable.get("valid_to", "9999"):
+        if is_valid(timetable, start):
             return timetable
     return timetables[0] if timetables else {}
+
+
+def is_valid(timetable: dict[str, Any], day: date) -> bool:
+    return timetable.get("valid_from", "") <= day.isoformat() <= timetable.get("valid_to", "9999")
+
+
+def next_run(
+    live: dict[str, Any], run_days: list[str], timetables: list[dict[str, Any]], now: datetime
+) -> str | None:
+    """When the train is next planned to leave its first station, if that is within a week."""
+    today = now.astimezone(IST).date()
+    for day in (today + timedelta(days=n) for n in range(8)):
+        if WEEKDAYS[day.weekday()] not in run_days:
+            continue
+        leaves = planned_start(live, timetables, day)
+        if leaves and leaves > now:
+            return iso(leaves)
+    return None
+
+
+def planned_start(
+    live: dict[str, Any], timetables: list[dict[str, Any]], day: date
+) -> datetime | None:
+    """From the timetable, because the live status sometimes gives another time."""
+    midnight = datetime.combine(day, time(), IST)
+    if timetables:
+        route = next((t.get("route") for t in timetables if is_valid(t, day)), None)
+        minutes = route[0].get("std_min") if route else None
+        return None if minutes is None else midnight + timedelta(minutes=minutes)
+    try:
+        leaves = datetime.strptime(live.get("std") or "", "%Y-%m-%d %H:%M")
+    except ValueError:
+        return None
+    return midnight.replace(hour=leaves.hour, minute=leaves.minute)
 
 
 def recent_dates(run_days: list[str], now: datetime) -> list[dict[str, Any]]:

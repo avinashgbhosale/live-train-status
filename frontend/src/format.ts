@@ -61,7 +61,14 @@ export function summary(status: TrainStatus) {
   const { state, stale, delay, position } = status;
   if (state === "running" && stale) return `${headline(status)}, no recent report`;
   if ((state === "running" || state === "arrived") && position) return `${headline(status)}, ${delayLabel(delay).toLowerCase()}`;
-  return headline(status);
+  const next = state === "not_running" && nextRun(status, Date.now());
+  return next ? `${headline(status)}, next due to leave at ${next}` : headline(status);
+}
+
+/** Left out for daily trains, for the run already shown, and once a page left open has outlived it. */
+export function nextRun({ run_days: days, next_run: next, start_date: shown }: TrainStatus, now: number) {
+  if (!next || days.length === 7 || next.startsWith(shown) || Date.parse(next) <= now) return null;
+  return dayAndClock(next, now);
 }
 
 export function detail(status: TrainStatus) {
@@ -72,9 +79,6 @@ export function detail(status: TrainStatus) {
   }
   if (state === "arrived" && position) return `at ${position.time}`;
   if (state === "cancelled") return status.message;
-  if (state === "not_running") {
-    return `Runs on ${runDays(status.run_days)}`;
-  }
   return `from ${status.source.name}, ${dateLabel(status.start_date)}`;
 }
 

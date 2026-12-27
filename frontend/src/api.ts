@@ -39,6 +39,8 @@ export interface Position {
 
 export interface TrainStatus extends TrainMatch {
   run_days: string[];
+  /** When the train is next planned to leave its first station, if known. */
+  next_run: string | null;
   start_date: string;
   dates: { date: string; runs: boolean }[];
   state: RunState;

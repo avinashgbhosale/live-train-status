@@ -74,6 +74,43 @@ def test_not_started_and_not_running():
     assert build_status(page, NOW)["state"] == "not_running"
 
 
+@pytest.mark.parametrize(
+    ("days", "expected"),
+    [
+        ("SUN,MON", "2026-12-27T17:00+05:30"),
+        ("MON,THU", "2026-12-28T17:00+05:30"),
+        ("SAT", "2027-01-02T17:00+05:30"),
+        ("", None),
+    ],
+)
+def test_next_run(days, expected):
+    page = load("not_started")
+    page["ltsData"]["run_days"] = days
+    assert build_status(page, NOW)["next_run"] == expected
+
+
+def test_next_run_after_this_weeks_has_left():
+    page = load("not_started")
+    page["ltsData"]["run_days"] = "SUN"
+    assert build_status(page, NOW.replace(hour=18))["next_run"] == "2027-01-03T17:00+05:30"
+
+
+def test_next_run_uses_the_timetable_when_the_live_status_disagrees():
+    page = load("not_started")
+    page["ltsData"]["std"] = "2026-12-27 17:10"
+    status = build_status(page, NOW)
+    assert status["next_run"] == status["stops"][0]["departure"] == "2026-12-27T17:00+05:30"
+    page["timeTableData"] = []
+    assert build_status(page, NOW)["next_run"] == "2026-12-27T17:10+05:30"
+
+
+def test_no_next_run_after_the_timetable_ends():
+    page = load("not_started")
+    page["ltsData"]["run_days"] = "THU"
+    page["timeTableData"][0]["valid_to"] = "2026-12-30"
+    assert build_status(page, NOW)["next_run"] is None
+
+
 def test_report_from_before_the_run_left_is_ignored():
     page = load("running")
     page["ltsData"]["update_time"] = "2026-12-26 12:18:00 +0530"
