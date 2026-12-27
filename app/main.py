@@ -23,6 +23,7 @@ from app.board import (
     order,
     parse_calls,
     still_to_come,
+    timetable_calls,
 )
 from app.connections import JUNCTIONS, change_days, join
 from app.journeys import (
@@ -137,17 +138,44 @@ async def build_board(
     window: tuple[timedelta, timedelta] = BOARD_WINDOW,
 ) -> dict[str, Any]:
     """Trains planned in a window. `unchecked` counts those whose status did not load."""
-    due = due_calls(parse_calls(await client.station_page(place["code"])), now, window)
+    page = await client.station_page(place["code"])
+    if page:
+        due = [
+            (call["number"], moment) for call, moment in due_calls(parse_calls(page), now, window)
+        ]
+    else:
+        due = await calls_from_timetables(client, place["code"], now, window)
     rows, unchecked = await look_up_all(
-        client,
-        (call_at(client, call["number"], place["code"], moment, now) for call, moment in due),
+        client, (call_at(client, number, place["code"], moment, now) for number, moment in due)
     )
     return {
         "station": place,
         "updated_at": now.isoformat(timespec="seconds"),
         "trains": sorted((row for row in rows if row), key=order),
         "unchecked": unchecked,
+        "complete": bool(page),
     }
+
+
+async def calls_from_timetables(
+    client: RailYatriClient, code: str, now: datetime, window: tuple[timedelta, timedelta]
+) -> list[tuple[str, datetime]]:
+    """For a station without a page: trains between it and the large stations. Misses some."""
+    days = {(now + edge).date() for edge in window}
+    # Trains from far away left the day before.
+    earlier = days | {day - timedelta(days=1) for day in days}
+    others = [junction for junction in JUNCTIONS if junction != code]
+
+    async def load(origin: str, destination: str, day: date) -> dict[str, datetime]:
+        rows = await client.journeys(origin, destination, day)
+        return timetable_calls(rows, code, day, now, window)
+
+    found, _ = await look_up_all(
+        client,
+        [load(code, other, day) for other in others for day in sorted(days)]
+        + [load(other, code, day) for other in others for day in sorted(earlier)],
+    )
+    return list({number: moment for calls in found for number, moment in calls.items()}.items())
 
 
 async def look_up_all(

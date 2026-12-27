@@ -25,7 +25,7 @@ A different data provider would replace `railyatri.py` and change the three file
 The page would stay as it is.
 
 **Caching.** Live status is kept for 30 seconds, station boards for two minutes, searches and
-timetables for one hour, and station pages for six hours. Identical
+timetables for one hour, and station pages for six hours. A station without a page needs about 120 timetables, so timetables have their own space in the cache. Identical
 requests that arrive together share one fetch. Errors are not cached.
 
 **Limits.** All visitors together make at most 24 requests to RailYatri at a time. Pages that look up many

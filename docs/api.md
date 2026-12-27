@@ -52,6 +52,9 @@ Each train has planned and expected times, `delay` in minutes, `platform`, and o
 
 `unchecked` is the number of trains left out because their live status did not load.
 
+`complete` is `false` if RailYatri has no page for the station. The trains then come from timetables to and from 40
+large stations, and some can be missing.
+
 ## Trains between stations
 
 ```json

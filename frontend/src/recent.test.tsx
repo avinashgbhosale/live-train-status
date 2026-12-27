@@ -40,7 +40,7 @@ test("a route that was opened is on the home page, without its date", async () =
 });
 
 test("a station that was opened is on the home page", async () => {
-  mockApi({ "/api/stations/": { station: PUNE, updated_at: "2026-12-27T05:00:00+05:30", trains: [], unchecked: 0 } });
+  mockApi({ "/api/stations/": { station: PUNE, updated_at: "2026-12-27T05:00:00+05:30", trains: [], unchecked: 0, complete: true } });
   renderApp("/station/PUNE");
   await screen.findByRole("heading", { name: "Trains at PUNE Jn" });
   await userEvent.click(screen.getByRole("link", { name: "Live Train Status" }));

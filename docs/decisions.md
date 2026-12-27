@@ -2,6 +2,16 @@
 
 Newest first.
 
+## Build a board from timetables where there is no train list
+
+27 December 2026, [PR #26](https://github.com/avinashgbhosale/live-train-status/pull/26)
+
+RailYatri has no page for some busy stations, such as Jhansi, and the board said no trains were due there. It now
+looks up trains between that station and the 40 large stations also used for journeys with one change. It misses
+some trains, half of them local, so the board says so. The first look takes about 10 seconds and 120 requests, within the shared limit.
+
+erail.in lists every train at these stations, but using it would add a second source that can fail or disagree.
+
 ## Find nearby stations in the browser
 
 27 December 2026, [PR #25](https://github.com/avinashgbhosale/live-train-status/pull/25)

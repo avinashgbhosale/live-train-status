@@ -25,9 +25,11 @@ STATUS_TTL = 30
 SEARCH_TTL = 3600
 STATION_PAGE_TTL = 6 * 3600
 MAX_CACHE_ENTRIES = 500
-# Kept apart, as these are tiny and last a day, while a status page takes over half a megabyte.
+# Kept apart, as these are small and one page can need many, while a status page takes over half a
+# megabyte.
 JOURNEY_DAY = "journey day"
-MAX_JOURNEY_DAYS = 20_000
+JOURNEYS = "journeys"
+MAX_SMALL_ENTRIES = {JOURNEY_DAY: 20_000, JOURNEYS: 2_000}
 # For all visitors together. Pages that look up many trains leave some connections free, so that
 # opening a single train does not wait for them.
 MAX_CONNECTIONS = 24
@@ -65,7 +67,9 @@ class RailYatriClient:
         )
         self.bulk_lookups = asyncio.Semaphore(MAX_BULK_LOOKUPS)
         self._cache: dict[tuple, tuple[float, asyncio.Future]] = {}
-        self._journey_days: dict[tuple, tuple[float, asyncio.Future]] = {}
+        self._small: dict[str, dict[tuple, tuple[float, asyncio.Future]]] = {
+            kind: {} for kind in MAX_SMALL_ENTRIES
+        }
 
     async def close(self) -> None:
         await self._http.aclose()
@@ -91,11 +95,15 @@ class RailYatriClient:
         return await self.cached(("stations", query.lower()), SEARCH_TTL, load)
 
     async def station_page(self, code: str) -> str:
-        """The page listing every train that calls at a station, or nothing if there is none."""
+        """The page listing every train that calls at a station, or nothing if there is none.
+
+        For some stations, such as Jhansi, RailYatri redirects to a page about something else.
+        """
 
         async def load() -> str:
             try:
-                return (await self._get(STATION_URL.format(code=code.lower()), {})).text
+                response = await self._get(STATION_URL.format(code=code.lower()), {})
+                return response.text if "/stations/" in response.url.path else ""
             except UpstreamError as error:
                 cause = error.__cause__
                 if isinstance(cause, httpx.HTTPStatusError) and cause.response.status_code == 404:
@@ -116,7 +124,7 @@ class RailYatriClient:
             except (ValueError, KeyError, TypeError, AttributeError) as error:
                 raise UpstreamError("Timetable returned an unreadable response") from error
 
-        return await self.cached(("journeys", origin, destination, day), SEARCH_TTL, load)
+        return await self.cached((JOURNEYS, origin, destination, day), SEARCH_TTL, load)
 
     async def status(self, number: str, days_ago: int) -> dict[str, Any]:
         """Raw page data (`ltsData` and `timeTableData`) for the run that started `days_ago`."""
@@ -152,11 +160,10 @@ class RailYatriClient:
     async def cached(self, key: tuple, ttl: float, load: Callable[[], Awaitable[Any]]) -> Any:
         """Cache results, and let simultaneous requests for one key share a single fetch."""
         now = time.monotonic()
-        is_day = key[0] == JOURNEY_DAY
-        cache = self._journey_days if is_day else self._cache
+        cache = self._small.get(key[0], self._cache)
         entry = cache.get(key)
         if entry is None or entry[0] < now:
-            if len(cache) >= (MAX_JOURNEY_DAYS if is_day else MAX_CACHE_ENTRIES):
+            if len(cache) >= MAX_SMALL_ENTRIES.get(key[0], MAX_CACHE_ENTRIES):
                 for old in [k for k, v in cache.items() if v[0] < now] or [next(iter(cache))]:
                     del cache[old]
             entry = (now + ttl, asyncio.ensure_future(load()))

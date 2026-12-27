@@ -4,7 +4,14 @@ import httpx
 import pytest
 
 from app import main
-from app.board import LATE_WINDOW, board_row, due_calls, parse_calls, still_to_come
+from app.board import (
+    LATE_WINDOW,
+    board_row,
+    due_calls,
+    parse_calls,
+    still_to_come,
+    timetable_calls,
+)
 from app.status import IST, build_status
 from tests.test_api import api, load_run, page, upstream  # noqa: F401
 
@@ -12,6 +19,11 @@ from tests.test_api import api, load_run, page, upstream  # noqa: F401
 def row(name, arrives, departs, days):
     cells = [f'<a href="#">{name}</a>', arrives, departs, "-", days, "Book"]
     return f'<tr class="hide_list">{"".join(f"<td> {cell} </td>" for cell in cells)}</tr>'
+
+
+def timetable_row(**changes):
+    row = {"train_number": "12951", "from": "MMCT", "to": "NDLS", "from_std": "17:00"}
+    return {**row, "duration_min": 932, **changes}
 
 
 def at(hour, minute=0, day=27):
@@ -37,7 +49,16 @@ def station(api, upstream, monkeypatch):  # noqa: F811
             return httpx.Response(200, json={"items": items})
         if "/stations/" in request.url.path:
             rows = upstream["rows"]
+            if rows is None:
+                return httpx.Response(302, headers={"location": "https://www.railyatri.in/trains"})
             return httpx.Response(200, text="".join(rows)) if rows else httpx.Response(404)
+        if request.url.path == "/trains":
+            return httpx.Response(200, text="Trains between stations")
+        if request.url.host == "trainticketapi.railyatri.in":
+            asked = request.url.params
+            leaves = (asked["from"], asked["to"], asked["dateOfJourney"])
+            found = [timetable_row()] if leaves == ("MMCT", "NDLS", "26-12-2026") else []
+            return httpx.Response(200, json={"train_between_stations": found})
         if not request.url.path.endswith("/12951"):
             return httpx.Response(500)
         return page(load_run(runs[request.url.params["start_day"]]))
@@ -124,9 +145,28 @@ def test_late_window(clock, moment):
     assert [due for _, due in due_calls(calls, at(7), LATE_WINDOW)] == ([moment] if moment else [])
 
 
-def test_station_without_a_timetable_page(station, upstream):  # noqa: F811
-    upstream["rows"] = []
-    assert station().json()["trains"] == []
+@pytest.mark.parametrize("rows", [[], None], ids=["not found", "redirected"])
+def test_station_without_a_page_uses_timetables(station, upstream, rows):  # noqa: F811
+    assert station().json()["complete"] is True
+    main.app.state.client._cache.clear()
+    upstream["rows"] = rows
+    board = station().json()
+    assert board["complete"] is False
+    assert [(t["number"], t["start_date"]) for t in board["trains"]] == [("12951", "2026-12-26")]
+
+
+def test_timetable_calls_are_those_at_the_station_in_the_window():
+    def times(leaves, **changes):
+        return timetable_calls([timetable_row(**changes)], "NDLS", leaves.date(), at(7))
+
+    assert times(at(0, day=26)) == {"12951": at(8, 32)}
+    assert times(at(0)) == {}
+    assert times(at(0), **{"from": "NDLS", "to": "CNB", "from_std": "08:10"}) == {
+        "12951": at(8, 10)
+    }
+    assert times(at(0, day=26), to="NZM") == {}
+    assert times(at(0, day=26), duration_min=None) == {}
+    assert times(at(0, day=26), from_std=None) == {}
 
 
 def test_calls_are_read_from_the_station_page():

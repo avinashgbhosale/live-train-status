@@ -198,7 +198,7 @@ export function StationPage({ code }: { code: string }) {
     if (error) return <HomePage notice={error.message} />;
     return (
       <Box role="status" aria-label="Checking trains">
-        <Typography sx={{ mb: 2 }}>Checking each train's live status. This can take 10 seconds.</Typography>
+        <Typography sx={{ mb: 2 }}>Checking each train's live status. This can take 15 seconds.</Typography>
         {[90, 48, 100, 100, 100].map((height, index) => (
           <Skeleton key={index} variant="rounded" height={height} sx={{ mb: 1.5 }} />
         ))}
@@ -225,6 +225,12 @@ export function StationPage({ code }: { code: string }) {
           Could not refresh. {error.message}
         </Alert>
       )}
+      {!data.complete && (
+        <Alert severity="warning" variant="outlined" sx={{ mb: 2 }}>
+          Some trains can be missing, including express trains. RailYatri has no train list for this station, so only
+          trains found to or from 40 large stations are shown.
+        </Alert>
+      )}
       {data.unchecked > 0 && (
         <Alert severity="warning" variant="outlined" sx={{ mb: 2 }}>
           {data.unchecked === 1 ? "1 train is" : `${data.unchecked} trains are`} missing because live status did not load.
@@ -233,7 +239,7 @@ export function StationPage({ code }: { code: string }) {
       {trains.length > 0 && <TrainList trains={trains} />}
       {!trains.length && !late.isPending && (
         <Alert severity="info" variant="outlined">
-          No trains are due here in the next 2 hours.
+          {data.complete ? "No trains are due here in the next 2 hours." : "No trains found for the next 2 hours."}
         </Alert>
       )}
     </>
