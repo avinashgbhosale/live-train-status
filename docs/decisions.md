@@ -2,6 +2,18 @@
 
 Newest first.
 
+## Share one limit between all visitors
+
+27 December 2026, [PR #22](https://github.com/avinashgbhosale/live-train-status/pull/22)
+
+Each page looked up eight trains at a time, so ten people opening ten boards made 80 requests to RailYatri
+at once, and more people made more. One limit for everybody stops that growth. The cost is that boards
+slow down when many different ones open together: in a test with a stand-in for RailYatri answering in 0.3
+seconds, ten boards and their late trains took 35 seconds to load for the first time.
+
+A first version made a single train wait up to 28 seconds behind those boards. Eight connections are
+now kept free of them, and the wait is the same as when nobody else is there.
+
 ## Load very late trains after the board
 
 27 December 2026, [PR #12](https://github.com/avinashgbhosale/live-train-status/pull/12)

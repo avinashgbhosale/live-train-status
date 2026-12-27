@@ -33,7 +33,7 @@ from app.journeys import (
     live_times,
     tidy_stations,
 )
-from app.railyatri import RailYatriClient, TrainNotFound, UpstreamError
+from app.railyatri import JOURNEY_DAY, RailYatriClient, TrainNotFound, UpstreamError
 from app.status import (
     IST,
     MAX_DAYS_AGO,
@@ -139,7 +139,8 @@ async def build_board(
     """Trains planned in a window. `unchecked` counts those whose status did not load."""
     due = due_calls(parse_calls(await client.station_page(place["code"])), now, window)
     rows, unchecked = await look_up_all(
-        call_at(client, call["number"], place["code"], moment, now) for call, moment in due
+        client,
+        (call_at(client, call["number"], place["code"], moment, now) for call, moment in due),
     )
     return {
         "station": place,
@@ -150,13 +151,17 @@ async def build_board(
 
 
 async def look_up_all(
+    client: RailYatriClient,
     lookups: Iterable[Awaitable[dict[str, Any] | None]],
 ) -> tuple[list[dict[str, Any] | None], int]:
-    """Runs a few at a time. Returns the replies and how many failed, unless every one failed."""
+    """Runs a few at a time, also across visitors.
+
+    Returns the replies and how many failed, unless every one failed.
+    """
     limit = asyncio.Semaphore(MAX_LOOKUPS)
 
     async def look_up(lookup: Awaitable[dict[str, Any] | None]) -> dict[str, Any] | None:
-        async with limit:
+        async with limit, client.bulk_lookups:
             try:
                 return await lookup
             except TrainNotFound:
@@ -180,7 +185,7 @@ async def call_at(
         stop = find_stop(status, code)
         return journey_day(status, stop) if stop else None
 
-    day = await client.cached(("journey day", number, code), JOURNEY_DAY_TTL, find_journey_day)
+    day = await client.cached((JOURNEY_DAY, number, code), JOURNEY_DAY_TTL, find_journey_day)
     if day is None:
         return None
     days_ago = (now.date() - moment.date()).days + day
@@ -223,11 +228,14 @@ async def one_change(
 
     async def load() -> dict[str, Any]:
         junctions = [code for code in JUNCTIONS if code not in (start["code"], end["code"])]
-        first, failed = await look_up_all(map(to_junction, junctions))
+        first, failed = await look_up_all(client, map(to_junction, junctions))
         second, failed_onward = await look_up_all(
-            leg(code, end["code"], leaves)
-            for code, trains in first
-            for leaves in sorted(change_days(trains))
+            client,
+            (
+                leg(code, end["code"], leaves)
+                for code, trains in first
+                for leaves in sorted(change_days(trains))
+            ),
         )
         return {
             "from": start,
@@ -285,7 +293,7 @@ async def live_trains_between(
             return live and {**journey, "live": live}
 
         due = due_journeys((before or []) + found["trains"], now)
-        rows, unchecked = await look_up_all(map(look_up, due))
+        rows, unchecked = await look_up_all(client, map(look_up, due))
         today, late = {}, []
         for row in filter(None, rows):
             if row["departs"][:10] == found["date"]:
