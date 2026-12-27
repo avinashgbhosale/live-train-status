@@ -81,6 +81,11 @@ function JourneyCard({ journey, live, day, now }: CardProps) {
           <Typography variant="body2" color="textSecondary">
             {runDays(journey.run_days)}
           </Typography>
+          {journey.unconfirmed && (
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              Special train that may not run. Check with the station or call 139.
+            </Typography>
+          )}
           {departs.slice(0, 10) < day && (
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
               Yesterday's train, planned for {dateLabel(departs)}
@@ -229,12 +234,12 @@ export function BetweenPage({ from, to, date }: { from: string; to: string; date
       {hasTrains ? (
         <JourneyList trains={data.trains} day={data.date} live={isToday ? current : undefined} checking={checking} />
       ) : checking ? null : (
-        <>
-          <Alert severity="info" variant="outlined">
-            No direct trains on this day. Try another date or a larger station nearby.
-          </Alert>
-          <OneChange from={data.from.code} to={data.to.code} day={data.date} />
-        </>
+        <Alert severity="info" variant="outlined">
+          No direct trains on this day. Try another date or a larger station nearby.
+        </Alert>
+      )}
+      {!checking && !current?.yesterday?.length && data.trains.every((train) => train.unconfirmed) && (
+        <OneChange from={data.from.code} to={data.to.code} day={data.date} />
       )}
     </>
   );

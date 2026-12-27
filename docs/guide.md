@@ -24,6 +24,8 @@ off and a date up to 120 days ahead, then choose **Find trains**.
   **Yesterday's train**.
 - Some trains use a nearby station, such as Panvel for Mumbai. Each result shows the station the
   train really uses.
+- **Special train that may not run** marks a train that is listed but has no sign that it runs. Check
+  with the station or call 139. It is not used for journeys with one change.
 - If there is no direct train, **Find journeys with one change** looks for two trains that meet at one of
   40 large stations, with 1 to 8 hours between them. It shows up to 10 journeys and takes up to about
   10 seconds. These are timetable times: if the first train is late, the second will not wait.

@@ -26,13 +26,16 @@ def join(
 
     Two trains can meet at several stations. The one with the longest wait is kept, as the whole
     journey takes the same time and a late first train is then less likely to miss the second.
+    Trains that may not run are left out.
     """
     by_station: dict[str, list[dict[str, Any]]] = {}
     for train in second:
+        if train["unconfirmed"]:
+            continue
         by_station.setdefault(train["from"]["code"], []).append(train)
     pairs: dict[tuple[str, ...], dict[str, Any]] = {}
     for one in first:
-        if datetime.fromisoformat(one["departs"]) < now:
+        if one["unconfirmed"] or datetime.fromisoformat(one["departs"]) < now:
             continue
         for two in by_station.get(one["to"]["code"], []):
             wait = datetime.fromisoformat(two["departs"]) - datetime.fromisoformat(one["arrives"])

@@ -2,6 +2,16 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Special trains that may not run
+
+27 December 2026, [PR #17](https://github.com/avinashgbhosale/live-train-status/pull/17)
+
+- Trains between stations marks special trains that are listed but may not run. They are no longer used
+  for journeys with one change.
+- A train without live status now shows what is known: that its timetable starts later, that it has no
+  timetable, or only that there is no live status. Before, the page said it "was not found or no longer
+  runs" in every case.
+
 ## Journeys with one change
 
 27 December 2026, [PR #16](https://github.com/avinashgbhosale/live-train-status/pull/16)

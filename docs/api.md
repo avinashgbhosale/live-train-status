@@ -19,7 +19,7 @@ Times carry the Indian offset, for example `2026-12-28T07:15+05:30`.
 
 | Status | Meaning |
 | --- | --- |
-| 404 | No such train or station |
+| 404 | No such station, or a train without live status. `detail` says what is known |
 | 422 | A value is missing or out of range |
 | 502 | RailYatri did not answer or its reply could not be read |
 
@@ -62,10 +62,12 @@ Each train has planned and expected times, `delay` in minutes, `platform`, and o
   "minutes": 140,
   "km": 120,
   "run_days": ["MON"],
-  "start_date": "2026-12-27"
+  "start_date": "2026-12-27",
+  "unconfirmed": false
 }
 ```
 
+- `unconfirmed` marks a special train that is listed but may not run.
 - `from` and `to` are the stations the train really uses, which can be near the ones asked for.
 - `start_date` is the day the run left its first station. Use it as `date` in the status request. It
   is `null` when RailYatri does not say which day of the journey this is.

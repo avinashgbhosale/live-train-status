@@ -40,6 +40,7 @@ from app.status import (
     WEEKDAYS,
     build_status,
     delays_of,
+    tidy_name,
     tidy_search_result,
 )
 
@@ -68,9 +69,21 @@ async def upstream_error(_: Request, error: UpstreamError) -> JSONResponse:
 
 @app.exception_handler(TrainNotFound)
 async def train_not_found(_: Request, error: TrainNotFound) -> JSONResponse:
-    return JSONResponse(
-        {"detail": f"Train {error} was not found or no longer runs."}, status_code=404
-    )
+    return JSONResponse({"detail": not_found_text(error)}, status_code=404)
+
+
+def not_found_text(error: TrainNotFound) -> str:
+    if not error.starts:
+        # The name is not used here, as RailYatri makes one up for numbers that do not exist.
+        return (
+            f"Train {error} has no live status and no timetable. Check the number. "
+            "If it is a special train, it may not run."
+        )
+    train = f"{error} {tidy_name(error.name)}"
+    starts = date.fromisoformat(error.starts)
+    if starts > datetime.now(IST).date():
+        return f"{train} has no live status yet. Its timetable starts on {starts:%-d %B %Y}."
+    return f"{train} has no live status. Check with the station or call 139."
 
 
 @app.get("/api/search")
