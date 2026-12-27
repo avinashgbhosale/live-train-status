@@ -2,6 +2,15 @@
 
 Newest first.
 
+## Find nearby stations in the browser
+
+27 December 2026, [PR #25](https://github.com/avinashgbhosale/live-train-status/pull/25)
+
+RailYatri's station search has no locations. The app carries its own list of about 9,500 stations from
+Wikidata, which is free to use (CC0), and searches it in the browser, so nobody's location is sent to the server.
+The cost is a download of about 150 KB, made only when the button is pressed. `scripts/stations.py` makes the list
+again. It leaves out signal cabins and yards, and corrects four codes that have changed.
+
 ## Share one limit between all visitors
 
 27 December 2026, [PR #22](https://github.com/avinashgbhosale/live-train-status/pull/22)

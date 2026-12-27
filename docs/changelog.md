@@ -2,6 +2,14 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Stations near you
+
+27 December 2026, [PR #25](https://github.com/avinashgbhosale/live-train-status/pull/25)
+
+- **Stations near me** on the home page lists the six nearest stations, each opening its station board.
+- Testing found that pressing it lost a keyboard user's place on the page, because the button was switched off
+  while it worked. **Refresh** on a train's page did the same, also when the page refreshed by itself.
+
 ## When a train next runs
 
 27 December 2026, [PR #24](https://github.com/avinashgbhosale/live-train-status/pull/24)
