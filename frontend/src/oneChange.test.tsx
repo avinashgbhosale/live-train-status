@@ -34,9 +34,15 @@ const JOURNEY = {
 
 const button = () => screen.findByRole("button", { name: "Find journeys with one change" });
 
-function show(reply: object | null) {
+const past = (...delays: number[]) => ({
+  runs: delays.map((delay) => ({ start_date: "2026-12-25", state: "arrived", delays: { DDU: delay } })),
+  unchecked: 0,
+});
+
+function show(reply: object | null, delays?: object) {
   const api = mockApi({
     ...(reply && { "/api/trains-between/one-change": { ...ENDS, unchecked: 0, ...reply } }),
+    ...(delays && { "/api/trains/11401/delays": delays }),
     "/api/trains-between/live": { date: ENDS.date, trains: {}, yesterday: [], unchecked: 0 },
     "/api/trains-between?": { ...ENDS, trains: [] },
   });
@@ -74,6 +80,24 @@ test("looks only when asked, and shows both trains and the wait", async () => {
   expect(screen.getByText(/the second will not wait/)).toBeVisible();
 });
 
+test.each([
+  [past(47, 0, 9), "On 3 recent runs, the first train arrived in time for this change, up to 47 min late."],
+  [past(0, -4), "On 2 recent runs, the first train arrived in time for this change."],
+  [past(142), "On 1 recent run, the first train arrived in time for this change, up to 2 h 22 min late."],
+  [past(143), "Risky: on 1 recent run, the first train arrived after the second was due to leave. It was up to 2 h 23 min late."],
+  [past(20, 150, 160), "Risky: on 2 of 3 recent runs, the first train arrived after the second was due to leave. It was up to 2 h 40 min late."],
+  [past(150, 160), "Risky: on both recent runs, the first train arrived after the second was due to leave. It was up to 2 h 40 min late."],
+  [past(150, 160, 170), "Risky: on all 3 recent runs, the first train arrived after the second was due to leave. It was up to 2 h 50 min late."],
+  [{ ...past(38), unchecked: 3 }, "On 1 recent run, the first train arrived in time for this change, up to 38 min late. 3 runs could not be checked."],
+  [{ runs: [], unchecked: 1 }, "No recent runs of the first train to compare. 1 run could not be checked."],
+  [{ runs: [{ start_date: "2026-12-25", state: "cancelled", delays: {} }], unchecked: 0 }, "No recent runs of the first train to compare."],
+  [undefined, "The first train's recent runs could not be checked."],
+])("compares the wait with recent runs %#", async (delays, text) => {
+  show({ journeys: [JOURNEY] }, delays);
+  await userEvent.click(await button());
+  expect(await screen.findByText(text)).toBeVisible();
+});
+
 test("shows the journeys again after going back from a train", async () => {
   show({ journeys: [JOURNEY] });
   await userEvent.click(await button());
@@ -92,7 +116,10 @@ test("offers another try after a failure, and keeps the focus", async () => {
   const api = show(null);
   await userEvent.click(await button());
   const again = await screen.findByRole("button", { name: "Try again" });
-  api.mockImplementation(async () => new Response(JSON.stringify({ ...ENDS, unchecked: 0, journeys: [JOURNEY] })));
+  api.mockImplementation(async (url: string) => {
+    const reply = url.includes("one-change") ? { ...ENDS, unchecked: 0, journeys: [JOURNEY] } : past(0);
+    return new Response(JSON.stringify(reply));
+  });
   await userEvent.click(again);
   expect(await screen.findByRole("link", { name: /11401/ })).toBeVisible();
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();

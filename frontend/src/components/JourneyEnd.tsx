@@ -22,9 +22,9 @@ export function JourneyEnd({ planned, expected, station, day }: JourneyEndProps)
             {clock(planned)}
           </Typography>
         )}
+        {day && " "}
         {day && (
           <Typography component="span" variant="body2" color="textSecondary" sx={{ whiteSpace: "nowrap" }}>
-            {" "}
             {day}
           </Typography>
         )}

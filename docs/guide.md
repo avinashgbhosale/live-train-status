@@ -29,6 +29,8 @@ off and a date up to 120 days ahead, then choose **Find trains**.
 - If there is no direct train, **Find journeys with one change** looks for two trains that meet at one of
   40 large stations, with 1 to 8 hours between them. It shows up to 10 journeys and takes up to about
   10 seconds. These are timetable times: if the first train is late, the second will not wait.
+- Each of these journeys says how late the first train was at the change on its runs from the last 4 days.
+  **Risky** means that at least one of them arrived after the second train was due to leave.
 - Your last four routes are under **Recent routes** on the home page. They always open today's trains.
 
 ## See what is due at a station
