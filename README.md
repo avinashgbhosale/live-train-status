@@ -11,6 +11,7 @@ Web app that shows where an Indian train is right now.
 - How late the train was at your stop on its recent runs
 - Runs that started in the last 4 days, plus cancelled and diverted trains
 - Saved trains with their live status on the home page, kept in your browser
+- A filter for long station boards, by train or by where it starts or ends
 - Recent routes and stations on the home page, one tap away
 - Share a train's status with a link to that run
 - Refreshes every minute while the train is running

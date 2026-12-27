@@ -3,12 +3,14 @@ import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
 import CardActionArea from "@mui/material/CardActionArea";
 import Skeleton from "@mui/material/Skeleton";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
-import { Link } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import { type BoardTrain, getLateTrains, getStationBoard, type StationBoard } from "../api";
+import { ClearButton } from "../components/ClearButton";
 import { KeepPlace } from "../components/KeepPlace";
 import { StationForm } from "../components/StationForm";
 import { clock, delayLabel } from "../format";
@@ -30,6 +32,14 @@ function mergeTrains(board: BoardTrain[], late: BoardTrain[]) {
   return [...board, ...late.filter((train) => !onBoard.has(runKey(train)))].sort((a, b) =>
     dueTime(a).localeCompare(dueTime(b)),
   );
+}
+
+const wordsOf = (text: string) => text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+/** Whether each word typed begins a word of the train's number, name, or first or last station. */
+function matches({ number, name, source, destination }: BoardTrain, typed: string) {
+  const words = wordsOf([number, name, source.name, source.code, destination.name, destination.code].join(" "));
+  return wordsOf(typed).every((start) => words.some((word) => word.startsWith(start)));
 }
 
 function lateSummary(pending: boolean, failed: boolean, late?: StationBoard) {
@@ -112,6 +122,56 @@ function BoardCard({ train }: { train: BoardTrain }) {
   );
 }
 
+function TrainList({ trains }: { trains: BoardTrain[] }) {
+  const { pathname, state } = useLocation();
+  const navigate = useNavigate();
+  const [filter, setFilter] = useState<string>(state?.filter ?? "");
+  const input = useRef<HTMLInputElement>(null);
+  const shown = trains.filter((train) => matches(train, filter));
+
+  // Kept in the browser's history, so that going back from a train shows the same list.
+  function saveFilter() {
+    if (filter !== (state?.filter ?? "")) navigate(pathname, { replace: true, state: { filter } });
+  }
+
+  function clear() {
+    setFilter("");
+    input.current?.focus();
+  }
+
+  return (
+    <>
+      <TextField
+        fullWidth
+        label="Filter by train, first or last station"
+        value={filter}
+        inputRef={input}
+        autoComplete="off"
+        onChange={(event) => setFilter(event.target.value)}
+        onBlur={saveFilter}
+        slotProps={{ input: { endAdornment: filter && <ClearButton label="Clear filter" onClick={clear} /> } }}
+        sx={{ mb: 1 }}
+      />
+      <Typography role="status" variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>
+        {shown.length < trains.length && `${shown.length} of `}
+        {trains.length === 1 ? "1 train" : `${trains.length} trains`}
+      </Typography>
+      {!shown.length && (
+        <Alert severity="info" variant="outlined">
+          No train here matches. For trains that stop somewhere on the way, use Trains between stations.
+        </Alert>
+      )}
+      <KeepPlace>
+        <Box component="ol" aria-label="Trains" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 1.25 }}>
+          {shown.map((train) => (
+            <BoardCard key={runKey(train)} train={train} />
+          ))}
+        </Box>
+      </KeepPlace>
+    </>
+  );
+}
+
 export function StationPage({ code }: { code: string }) {
   const { data, error } = useQuery({
     queryKey: ["board", code],
@@ -170,15 +230,7 @@ export function StationPage({ code }: { code: string }) {
           {data.unchecked === 1 ? "1 train is" : `${data.unchecked} trains are`} missing because live status did not load.
         </Alert>
       )}
-      {trains.length > 0 && (
-        <KeepPlace>
-          <Box component="ol" aria-label="Trains" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 1.25 }}>
-            {trains.map((train) => (
-              <BoardCard key={runKey(train)} train={train} />
-            ))}
-          </Box>
-        </KeepPlace>
-      )}
+      {trains.length > 0 && <TrainList trains={trains} />}
       {!trains.length && !late.isPending && (
         <Alert severity="info" variant="outlined">
           No trains are due here in the next 2 hours.
