@@ -1,5 +1,5 @@
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Awaitable, Iterable
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -14,7 +14,7 @@ from starlette.responses import Response
 from starlette.types import Scope
 
 from app.board import board_row, due_calls, find_stop, journey_day, order, parse_calls
-from app.journeys import MAX_DAYS_AHEAD, build_journeys, tidy_stations
+from app.journeys import MAX_DAYS_AHEAD, build_journeys, due_journeys, live_times, tidy_stations
 from app.railyatri import RailYatriClient, TrainNotFound, UpstreamError
 from app.status import (
     IST,
@@ -88,28 +88,36 @@ async def build_board(
 ) -> dict[str, Any]:
     """Trains due soon. `unchecked` counts those left out because their status did not load."""
     due = due_calls(parse_calls(await client.station_page(place["code"])), now)
+    rows, unchecked = await look_up_all(
+        call_at(client, call["number"], place["code"], moment, now) for call, moment in due
+    )
+    return {
+        "station": place,
+        "updated_at": now.isoformat(timespec="seconds"),
+        "trains": sorted((row for row in rows if row), key=order),
+        "unchecked": unchecked,
+    }
+
+
+async def look_up_all(
+    lookups: Iterable[Awaitable[dict[str, Any] | None]],
+) -> tuple[list[dict[str, Any] | None], int]:
+    """Runs a few at a time. Returns the replies and how many failed, unless every one failed."""
     limit = asyncio.Semaphore(MAX_LOOKUPS)
 
-    async def look_up(number: str, moment: datetime) -> dict[str, Any] | None:
+    async def look_up(lookup: Awaitable[dict[str, Any] | None]) -> dict[str, Any] | None:
         async with limit:
             try:
-                return await call_at(client, number, place["code"], moment, now)
+                return await lookup
             except TrainNotFound:
                 return None
 
-    results = await asyncio.gather(
-        *(look_up(call["number"], moment) for call, moment in due), return_exceptions=True
-    )
+    results = await asyncio.gather(*map(look_up, lookups), return_exceptions=True)
     failures = [result for result in results if isinstance(result, BaseException)]
     for failure in failures:
         if not isinstance(failure, UpstreamError) or len(failures) == len(results):
             raise failure
-    return {
-        "station": place,
-        "updated_at": now.isoformat(timespec="seconds"),
-        "trains": sorted((row for row in results if isinstance(row, dict)), key=order),
-        "unchecked": len(failures),
-    }
+    return [result for result in results if not isinstance(result, BaseException)], len(failures)
 
 
 async def call_at(
@@ -145,10 +153,46 @@ async def trains_between(
     day = day or today
     if not 0 <= (day - today).days <= MAX_DAYS_AHEAD:
         raise HTTPException(422, f"Choose a date from today to {MAX_DAYS_AHEAD} days ahead.")
-    if origin.upper() == destination.upper():
+    return await find_journeys(client, origin.upper(), destination.upper(), day)
+
+
+@app.get("/api/trains-between/live")
+async def live_trains_between(
+    request: Request,
+    origin: Annotated[str, Query(alias="from", pattern=STATION_CODE)],
+    destination: Annotated[str, Query(alias="to", pattern=STATION_CODE)],
+) -> dict[str, Any]:
+    """Live times by train number for today's trains that are due around now."""
+    client: RailYatriClient = request.app.state.client
+    now = datetime.now(IST)
+
+    async def load() -> dict[str, Any]:
+        found = await find_journeys(client, origin.upper(), destination.upper(), now.date())
+
+        async def look_up(journey: dict[str, Any]) -> dict[str, Any] | None:
+            days_ago = (now.date() - date.fromisoformat(journey["start_date"])).days
+            return live_times(
+                build_status(await client.status(journey["number"], days_ago), now), journey
+            )
+
+        rows, unchecked = await look_up_all(map(look_up, due_journeys(found["trains"], now)))
+        return {
+            "date": found["date"],
+            "trains": {row.pop("number"): row for row in rows if row},
+            "unchecked": unchecked,
+        }
+
+    key = ("live between", origin.upper(), destination.upper(), now.date())
+    return await client.cached(key, BOARD_TTL, load)
+
+
+async def find_journeys(
+    client: RailYatriClient, origin: str, destination: str, day: date
+) -> dict[str, Any]:
+    if origin == destination:
         raise HTTPException(422, "Choose two different stations.")
     start, end = await asyncio.gather(
-        find_station(client, origin.upper()), find_station(client, destination.upper())
+        find_station(client, origin), find_station(client, destination)
     )
     rows = await client.journeys(start["code"], end["code"], day)
     return {

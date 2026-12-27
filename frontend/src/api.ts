@@ -84,6 +84,21 @@ export interface TrainsBetween {
   trains: Journey[];
 }
 
+export interface LiveTimes {
+  state: "at" | "expected" | "planned" | "left" | "cancelled" | "diverted";
+  delay: number | null;
+  expected_departure: string | null;
+  expected_arrival: string | null;
+  platform: number | string | null;
+}
+
+export interface LiveBetween {
+  date: string;
+  /** By train number, only for trains due around now. */
+  trains: Record<string, LiveTimes>;
+  unchecked: number;
+}
+
 export interface BoardTrain extends Train {
   source: Station;
   destination: Station;
@@ -141,6 +156,9 @@ export const getStationBoard = (code: string, signal?: AbortSignal) =>
 
 export const getTrainsBetween = (from: string, to: string, date: string, signal?: AbortSignal) =>
   getJson<TrainsBetween>(`/api/trains-between?${new URLSearchParams({ from, to, date })}`, signal);
+
+export const getLiveBetween = (from: string, to: string, signal?: AbortSignal) =>
+  getJson<LiveBetween>(`/api/trains-between/live?${new URLSearchParams({ from, to })}`, signal);
 
 export const getRecentDelays = (number: string, signal?: AbortSignal) =>
   getJson<RecentDelays>(`/api/trains/${encodeURIComponent(number)}/delays`, signal);

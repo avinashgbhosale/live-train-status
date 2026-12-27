@@ -2,6 +2,13 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Live times between stations
+
+27 December 2026
+
+- Today's trains between two stations show live times, delay and platform.
+- A late train that can still be caught is no longer hidden with the ones that have left.
+
 ## Share a train
 
 27 December 2026, [PR #10](https://github.com/avinashgbhosale/live-train-status/pull/10)

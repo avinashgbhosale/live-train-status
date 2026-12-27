@@ -56,6 +56,9 @@ code when it checks a station.
 - **The day of the journey can be missing.** `from_day` and `to_day` were absent in 5 of 166 rows
   sampled. In the others, the duration matched the two times.
 - **No trains** is a normal reply with an empty list.
+- **It has no live times.** At 06:08 on 27 December, two of the 15 Pune to Mumbai trains planned in the
+  6 hours before had not reached Pune yet: 22158, 6 h 48 min late, and 07087, 5 h 10 min late. The app
+  adds live times from each train's status.
 
 ## Station board
 

@@ -8,6 +8,7 @@ The page uses these requests. A running app also has interactive documentation a
 | `GET /api/stations?q=pune` | Up to 20 stations matching a name or code (2 to 60 characters) |
 | `GET /api/stations/PUNE/board` | Trains due at a station, planned from 1 hour ago to 2 hours ahead |
 | `GET /api/trains-between?from=PUNE&to=CSMT&date=2026-12-28` | Direct trains that day. Today if there is no date, up to 120 days ahead |
+| `GET /api/trains-between/live?from=PUNE&to=CSMT` | Live times for today's trains planned from 8 hours ago to 3 hours ahead |
 | `GET /api/trains/12951/status` | The run on its way now, otherwise today's run |
 | `GET /api/trains/12951/status?date=2026-12-26` | The run that started on that date, up to 4 days back |
 | `GET /api/trains/12951/delays` | Minutes late at each station on the runs of the last 4 days |
@@ -66,3 +67,25 @@ Each train has planned and expected times, `delay` in minutes, `platform`, and o
 - `from` and `to` are the stations the train really uses, which can be near the ones asked for.
 - `start_date` is the day the run left its first station. Use it as `date` in the status request. It
   is `null` when RailYatri does not say which day of the journey this is.
+
+### Live times
+
+```json
+{
+  "date": "2026-12-27",
+  "trains": {
+    "22158": {
+      "state": "expected",
+      "delay": 408,
+      "expected_departure": "2026-12-27T08:38+05:30",
+      "expected_arrival": "2026-12-27T11:49+05:30",
+      "platform": 2
+    }
+  },
+  "unchecked": 0
+}
+```
+
+- `trains` is keyed by train number. `state` is one of the station board's states, or `left`.
+- `diverted` also covers a train that misses the station where you get off.
+- `unchecked` is the number of trains whose live status did not load.
