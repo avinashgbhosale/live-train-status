@@ -1,5 +1,6 @@
 const CACHE = "page-v1";
 const MAX_FILES = 80;
+const LATIN_FONTS = /\/assets\/[\w-]+-latin-\d+-normal[\w-]+\.woff2/g;
 
 async function saveShell(response) {
   const cache = await caches.open(CACHE);
@@ -36,7 +37,10 @@ async function install() {
   const response = await fetch("/", { cache: "reload" });
   const html = await response.clone().text();
   const cache = await caches.open(CACHE);
-  await cache.addAll([...new Set(html.match(/\/assets\/[^"]+/g))]);
+  const files = [...new Set(html.match(/\/assets\/[^"]+/g))];
+  await cache.addAll(files);
+  const styles = await cache.match(files.find((file) => file.endsWith(".css")));
+  await cache.addAll((await styles.text()).match(LATIN_FONTS));
   await saveShell(response);
   await self.skipWaiting();
 }

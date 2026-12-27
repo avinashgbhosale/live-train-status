@@ -32,16 +32,8 @@ export function install() {
   setOffer(null);
 }
 
-/** On the first visit fonts load before the service worker runs. Asking again lets it save them. */
-function saveLoadedFiles() {
-  for (const { name } of performance.getEntriesByType("resource")) {
-    if (name.startsWith(`${location.origin}/assets/`)) fetch(name).catch(() => {});
-  }
-}
-
 export function registerServiceWorker() {
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.addEventListener("controllerchange", saveLoadedFiles, { once: true });
     navigator.serviceWorker.register("/sw.js").catch(() => {
       // Without it the site still works, but cannot be installed or opened offline.
     });
