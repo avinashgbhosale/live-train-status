@@ -65,6 +65,7 @@ export const makeStatus = (changes: Partial<TrainStatus> = {}): TrainStatus => (
   source: { code: "A", name: "A Station" },
   destination: { code: "F", name: "F Station" },
   run_days: ["MON", "SAT"],
+  next_run: null,
   start_date: "2026-12-26",
   dates: [
     { date: "2026-12-27", runs: false },

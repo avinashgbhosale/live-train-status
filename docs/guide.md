@@ -65,6 +65,10 @@ Under **Station board**, pick a station and choose **Show trains**.
 | Cancelled | This run is cancelled |
 | Does not run on this day | The train has no run on the chosen date |
 
+**Runs on** lists the days the train leaves its *first* station. For a train that does not run daily, the page also
+says when it is next due to leave there. That comes from the timetable, so it does not know about a run that will be
+cancelled.
+
 The page refreshes every minute until the run is over. **Reported 5 min ago** is the age of the last
 report from the train. After three hours without one, the page warns that the train may have moved.
 

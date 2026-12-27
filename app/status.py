@@ -60,6 +60,7 @@ def build_status(page: dict[str, Any], now: datetime) -> dict[str, Any]:
         "source": station(live.get("source"), live.get("source_stn_name")),
         "destination": station(live.get("destination"), live.get("dest_stn_name")),
         "run_days": run_days,
+        "next_run": next_run(live, run_days, page.get("timeTableData") or [], now),
         "start_date": start.isoformat(),
         "dates": recent_dates(run_days, now),
         "state": state,
@@ -115,11 +116,31 @@ def delays_of(status: dict[str, Any]) -> dict[str, Any]:
 
 
 def pick_timetable(timetables: list[dict[str, Any]], start: date) -> dict[str, Any]:
-    day = start.isoformat()
     for timetable in timetables:
-        if timetable.get("valid_from", "") <= day <= timetable.get("valid_to", "9999"):
+        if is_valid(timetable, start):
             return timetable
     return timetables[0] if timetables else {}
+
+
+def is_valid(timetable: dict[str, Any], day: date) -> bool:
+    return timetable.get("valid_from", "") <= day.isoformat() <= timetable.get("valid_to", "9999")
+
+
+def next_run(
+    live: dict[str, Any], run_days: list[str], timetables: list[dict[str, Any]], now: datetime
+) -> str | None:
+    """When the train is next planned to leave its first station, if that is within a week."""
+    try:
+        leaves = datetime.strptime(live.get("std") or "", "%Y-%m-%d %H:%M").time()
+    except ValueError:
+        return None
+    today = now.astimezone(IST).date()
+    for day in (today + timedelta(days=n) for n in range(8)):
+        moment = datetime.combine(day, leaves, IST)
+        if moment > now and WEEKDAYS[day.weekday()] in run_days:
+            valid = not timetables or any(is_valid(timetable, day) for timetable in timetables)
+            return iso(moment) if valid else None
+    return None
 
 
 def recent_dates(run_days: list[str], now: datetime) -> list[dict[str, Any]]:

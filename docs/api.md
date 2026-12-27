@@ -17,6 +17,9 @@ The page uses these requests. A running app also has interactive documentation a
 
 Times carry the Indian offset, for example `2026-12-28T07:15+05:30`.
 
+A train's status has `next_run`, when the timetable next has it leave its first station. It is `null` when that is
+more than a week away or not known.
+
 | Status | Meaning |
 | --- | --- |
 | 404 | No such station, or a train without live status. `detail` says what is known |

@@ -9,7 +9,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 
 import type { Position, Stop, TrainStatus } from "../api";
-import { clock, delayLabel, detail, duration, headline, minutesSince } from "../format";
+import { clock, delayLabel, detail, duration, headline, minutesSince, nextRun, runDays } from "../format";
 import { useNow } from "../hooks";
 import { INK, YELLOW } from "../theme";
 import { toggleSaved, useTrainList } from "../trainLists";
@@ -78,6 +78,23 @@ function ReportAge({ status }: { status: TrainStatus }) {
       {status.stale
         ? `No new report for ${duration(minutes)}. The train may have moved since.`
         : `Reported ${minutes ? `${duration(minutes)} ago` : "just now"}. Refreshes every minute.`}
+    </Typography>
+  );
+}
+
+function RunningDays({ status }: { status: TrainStatus }) {
+  const now = useNow(15_000);
+  const { run_days: days, source } = status;
+  if (!days.length) return null;
+  const next = nextRun(status, now);
+  return (
+    <Typography sx={{ mt: 1 }}>
+      {days.length === 7 ? "Runs daily" : `Runs on ${runDays(days)}`}
+      {next && (
+        <>
+          . Next due to leave {source.name} at <b>{next}</b>
+        </>
+      )}
     </Typography>
   );
 }
@@ -156,6 +173,7 @@ export function StatusBoard({ status, refreshing, onRefresh }: Props) {
       </Typography>
       {next && <NextStop stop={next} position={position} />}
       {status.alert && <Typography sx={{ fontWeight: 600 }}>{status.alert}</Typography>}
+      <RunningDays status={status} />
       <Progress status={status} />
       <ReportAge status={status} />
     </Paper>

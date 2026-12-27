@@ -2,6 +2,14 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## When a train next runs
+
+27 December 2026, [PR #24](https://github.com/avinashgbhosale/live-train-status/pull/24)
+
+- A train's page always lists the days it runs, not only on a day it does not. If it does not run daily, the page
+  says when it is next due to leave its first station.
+- A saved train that does not run today says when it next leaves.
+
 ## No more "Platform -1"
 
 27 December 2026, [PR #23](https://github.com/avinashgbhosale/live-train-status/pull/23)

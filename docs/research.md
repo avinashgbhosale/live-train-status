@@ -24,6 +24,9 @@ notice.
 - A run can carry a report from before it left. Train 51402, due out at 21:15, had one from 12:18 the
   same day. The app ignores such reports.
 - The platform is `0` or `-1` when it is not known. The app then uses the timetable's platform, or shows none.
+- It gives the days a train runs, which are reliable: for all 107 trains compared on 27 December 2026, on ten
+  routes, they were the same as on erail.in. 85 of those trains do not run daily. The app gives the next run from
+  these days.
 - Reports can contradict each other. Train 18519 was once shown past Karjat at 03:15 with the next
   stop, Kalyan, expected at 03:10.
 
