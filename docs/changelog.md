@@ -8,6 +8,7 @@ Newest first. Each entry is one merged pull request, with the bugs that testing 
 
 - Journeys with one change say whether the first train arrived in time on its runs from the last 4 days.
   A journey is marked **Risky** if at least one run arrived after the second train was due to leave.
+- On narrow phones, a long date no longer pushes the times in a train list out of line.
 
 ## Special trains that may not run
 

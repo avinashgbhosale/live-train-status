@@ -81,12 +81,15 @@ test("looks only when asked, and shows both trains and the wait", async () => {
 });
 
 test.each([
-  [past(47, 0, 9), "On its last 3 runs, the first train arrived in time for this change, up to 47 min late."],
-  [past(0, -4), "On its last 2 runs, the first train arrived in time for this change."],
-  [past(142), "On its last run, the first train arrived in time for this change, up to 2 h 22 min late."],
-  [past(143), "Risky: on its last run, the first train arrived after the second was due to leave. It was up to 2 h 23 min late."],
-  [past(20, 150, 160), "Risky: on 2 of its last 3 runs, the first train arrived after the second was due to leave. It was up to 2 h 40 min late."],
-  [past(150, 160), "Risky: on all of its last 2 runs, the first train arrived after the second was due to leave. It was up to 2 h 40 min late."],
+  [past(47, 0, 9), "On 3 recent runs, the first train arrived in time for this change, up to 47 min late."],
+  [past(0, -4), "On 2 recent runs, the first train arrived in time for this change."],
+  [past(142), "On 1 recent run, the first train arrived in time for this change, up to 2 h 22 min late."],
+  [past(143), "Risky: on 1 recent run, the first train arrived after the second was due to leave. It was up to 2 h 23 min late."],
+  [past(20, 150, 160), "Risky: on 2 of 3 recent runs, the first train arrived after the second was due to leave. It was up to 2 h 40 min late."],
+  [past(150, 160), "Risky: on both recent runs, the first train arrived after the second was due to leave. It was up to 2 h 40 min late."],
+  [past(150, 160, 170), "Risky: on all 3 recent runs, the first train arrived after the second was due to leave. It was up to 2 h 50 min late."],
+  [{ ...past(38), unchecked: 3 }, "On 1 recent run, the first train arrived in time for this change, up to 38 min late. 3 runs could not be checked."],
+  [{ runs: [], unchecked: 1 }, "No recent runs of the first train to compare. 1 run could not be checked."],
   [{ runs: [{ start_date: "2026-12-25", state: "cancelled", delays: {} }], unchecked: 0 }, "No recent runs of the first train to compare."],
   [undefined, "The first train's recent runs could not be checked."],
 ])("compares the wait with recent runs %#", async (delays, text) => {

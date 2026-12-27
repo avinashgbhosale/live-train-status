@@ -27,7 +27,7 @@ function Leg({ train, day, today }: { train: Journey; day: string; today: string
         display: "grid",
         gap: 1.5,
         alignItems: "start",
-        gridTemplateColumns: { xs: "1fr 1fr", md: "minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr)" },
+        gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr)" },
       }}
     >
       <Typography sx={{ fontWeight: 600, gridColumn: { xs: "1 / -1", md: "auto" } }}>
@@ -50,13 +50,15 @@ function PastRuns({ journey }: { journey: OneChangeJourney }) {
   const delays = data?.runs.map((run) => run.delays[to.code]).filter((delay) => delay !== undefined) ?? [];
   const missed = delays.filter((delay) => delay > journey.wait).length;
   const worst = Math.max(0, ...delays);
-  const runs = delays.length === 1 ? "its last run" : `its last ${delays.length} runs`;
-  const missedRuns = missed < delays.length ? `${missed} of ${runs}` : missed === 1 ? runs : `all of ${runs}`;
+  const runs = delays.length === 1 ? "1 recent run" : `${delays.length} recent runs`;
+  let missedRuns = `${missed} of ${runs}`;
+  if (missed === delays.length) missedRuns = missed === 1 ? runs : missed === 2 ? "both recent runs" : `all ${runs}`;
   let text = "Checking the first train's recent runs…";
   if (isError) text = "The first train's recent runs could not be checked.";
   else if (data && !delays.length) text = "No recent runs of the first train to compare.";
   else if (missed) text = `Risky: on ${missedRuns}, the first train arrived after the second was due to leave. It was up to ${duration(worst)} late.`;
   else if (data) text = `On ${runs}, the first train arrived in time for this change${worst ? `, up to ${duration(worst)} late` : ""}.`;
+  if (data?.unchecked) text += ` ${data.unchecked === 1 ? "1 run" : `${data.unchecked} runs`} could not be checked.`;
   return (
     <Typography variant="body2" sx={missed ? { color: "error.main", fontWeight: 600 } : { color: "text.secondary" }}>
       {text}

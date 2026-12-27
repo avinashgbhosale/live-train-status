@@ -71,7 +71,7 @@ function JourneyCard({ journey, live, day, now }: CardProps) {
           display: "grid",
           gap: 1.5,
           alignItems: "start",
-          gridTemplateColumns: { xs: "1fr 1fr", md: "minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr)" },
+          gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", md: "minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr)" },
         }}
       >
         <Box sx={{ gridColumn: { xs: "1 / -1", md: "auto" } }}>
