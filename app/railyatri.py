@@ -30,7 +30,7 @@ MAX_CACHE_ENTRIES = 500
 JOURNEY_FIELDS = [
     "train_number", "train_name", "from", "from_station_name", "from_std", "from_day",
     "to", "to_station_name", "duration_min", "distance", "run_days",
-    "train_from",
+    "train_from", "journey_class",
 ]  # fmt: skip
 
 

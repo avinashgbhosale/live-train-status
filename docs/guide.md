@@ -20,6 +20,8 @@ off and a date up to 120 days ahead, then choose **Find trains**.
   behind a button.
 - **Sort by** puts the train that arrives first, or the one that takes the least time, at the top. The arrival
   order uses the expected time where there is one. Cancelled and diverted trains then go last.
+- **Class** lists only trains with Sleeper, Third AC or Second AC. It does not show whether seats are free, and
+  is wrong for about 1 train in 60 to 90, so check the class when you book.
 - **Was due, not reported as left** means the expected time has passed without a report. The train may
   have gone.
 - Until 08:00, trains planned late yesterday come first if they are still to come. They are marked

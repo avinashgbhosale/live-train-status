@@ -19,6 +19,7 @@ const makeJourney = (changes: Partial<Journey>): Journey => ({
   minutes: 190,
   km: 192,
   run_days: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+  classes: [],
   start_date: "2026-12-27",
   unconfirmed: false,
   ...changes,

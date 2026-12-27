@@ -2,6 +2,13 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Trains with Sleeper, Third AC or Second AC
+
+27 December 2026, [PR #21](https://github.com/avinashgbhosale/live-train-status/pull/21)
+
+- Trains between stations can be limited to those with Sleeper, Third AC or Second AC. Other classes are
+  left out because the source is often wrong about them.
+
 ## Sort trains between stations
 
 27 December 2026, [PR #20](https://github.com/avinashgbhosale/live-train-status/pull/20)

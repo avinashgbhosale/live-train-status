@@ -20,6 +20,7 @@ const leg = (number: string, from: object, to: object, departs: string, arrives:
   minutes: 600,
   km: 900,
   run_days: [],
+  classes: [],
   start_date: start,
 });
 

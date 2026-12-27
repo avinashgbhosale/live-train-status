@@ -33,7 +33,7 @@ notice.
 - RailYatri has its own field for past delays, but it was empty for 12951.
 - Train 51402 had no reports on any of the 4 days.
 - Train 12002 was "not found" on two of the days, although it runs.
-- Travel classes are not shown in the app, because passenger train 51402 was listed with First AC.
+- The travel classes here are not used, because passenger train 51402 was listed with First AC.
 
 ## Train search
 
@@ -88,6 +88,24 @@ A live check would add little here. Of 17 journeys found for 27 December, 3 had 
 first train, and none of those was late. The first train's recent runs say more. Of 40 journeys on ten
 routes for 28 December, 23 had runs to compare. In 4 of them, the first train had arrived at least once
 after the second was due to leave, and in 2 of them every time: 22158 and 11058, both at Kalyan.
+
+## Travel classes
+
+RailYatri lists classes for every train between two stations, but they are not always right. The classes
+of 186 trains on six routes were compared with the coach lists on erail.in on 27 December:
+
+| Class | Trains where the two differ |
+| --- | --- |
+| Sleeper (SL) | 2 |
+| Second AC (2A) | 2 |
+| Third AC (3A) | 3 |
+| First AC (1A) | 8 |
+| Second Sitting (2S) | 10 |
+| AC Chair Car (CC) | 13 |
+| Third AC Economy (3E) | 13 |
+
+In all, 46 trains differ in at least one class. The app therefore offers only Sleeper, Third AC and Second
+AC, and does not list classes on each train. Some differences may be erail.in's mistakes.
 
 ## Order of trains between stations
 

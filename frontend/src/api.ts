@@ -74,6 +74,8 @@ export interface Journey extends Train {
   minutes: number;
   km: number | null;
   run_days: string[];
+  /** Only Sleeper, Third AC and Second AC. The source is often wrong about the others. */
+  classes: string[];
   start_date: string | null;
   /** A special train with no sign that it runs. */
   unconfirmed: boolean;
