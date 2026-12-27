@@ -2,6 +2,12 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Sort trains between stations
+
+27 December 2026, [PR #20](https://github.com/avinashgbhosale/live-train-status/pull/20)
+
+- Trains between stations can be sorted by departure, arrival or travel time.
+
 ## Your trip
 
 27 December 2026, [PR #19](https://github.com/avinashgbhosale/live-train-status/pull/19)
