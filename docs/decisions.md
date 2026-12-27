@@ -58,6 +58,15 @@ The first version was plain HTML and JavaScript. Avinash asked for React with Ma
 phone support. It gives later features shared components, page addresses and data loading. The cost is a
 Node.js build step, which the Docker image runs itself.
 
+## Look for a change at 40 large stations only
+
+27 December 2026, [PR #16](https://github.com/avinashgbhosale/live-train-status/pull/16)
+
+Checking every station on the way would take hundreds of requests for one search. A fixed list keeps it
+to about 100 at most, eight at a time, but misses journeys that change somewhere smaller. The page says
+that only large stations are checked. When two trains meet at several of them, the app suggests the one
+with the longest wait, because a late first train is then less likely to miss the second.
+
 ## Offer only suggestions for the exact text typed
 
 27 December 2026, [PR #1](https://github.com/avinashgbhosale/live-train-status/pull/1) and

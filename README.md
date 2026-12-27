@@ -3,6 +3,7 @@
 Web app that shows where an Indian train is right now.
 
 - Search by train number or name, or find the direct trains between two stations with live times
+- Journeys with one change when there is no direct train
 - Live board of the trains due at a station, including those running hours late
 - Alert before the train reaches your stop, while the site is open
 - Current position, delay and expected time at the next stop
@@ -57,6 +58,7 @@ Open http://localhost:8000. No API key is needed.
 | `GET /api/stations/PUNE/board` | Trains due at a station, planned from 1 hour ago to 2 hours ahead |
 | `GET /api/stations/PUNE/late` | Trains planned up to 8 hours ago that are still to come |
 | `GET /api/trains-between?from=PUNE&to=CSMT&date=2026-12-28` | Direct trains that day, today if there is no date |
+| `GET /api/trains-between/one-change?from=PUNE&to=GHY&date=2026-12-28` | Journeys with one change that day |
 | `GET /api/trains/12951/status` | The run that is on its way now, otherwise today's run |
 | `GET /api/trains/12951/status?date=2026-12-26` | The run that started on that date |
 
@@ -86,7 +88,8 @@ page opens on http://localhost:5173, reloads as you edit and sends API calls to 
 Install the API's development tools with `pip install -r requirements-dev.txt`.
 
 - `app/railyatri.py` fetches the data. `app/status.py` turns it into a live status,
-  `app/journeys.py` into the trains between two stations and `app/board.py` into a station board
+  `app/journeys.py` into the trains between two stations, `app/connections.py` into journeys with
+  one change and `app/board.py` into a station board
 - `frontend/src/pages/` and `frontend/src/components/` are the page, built with React and Material UI
 - `docs/` is the documentation site. Add an entry to `docs/changelog.md` in every pull request, and
   preview the site with `pip install -r requirements-docs.txt` and `mkdocs serve -a localhost:8001`

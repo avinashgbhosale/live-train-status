@@ -9,46 +9,17 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
-import { getLiveBetween, getTrainsBetween, type Journey, type LiveBetween, type LiveTimes, type Station } from "../api";
+import { getLiveBetween, getTrainsBetween, type Journey, type LiveBetween, type LiveTimes } from "../api";
+import { JourneyEnd } from "../components/JourneyEnd";
 import { JourneyForm } from "../components/JourneyForm";
 import { KeepPlace } from "../components/KeepPlace";
-import { clock, dateLabel, delayLabel, duration, istNow, runDays } from "../format";
+import { OneChange } from "../components/OneChange";
+import { dateLabel, delayLabel, duration, istNow, runDays } from "../format";
 import { useNow, useTitle } from "../hooks";
 import { rememberRoute } from "../recentPlaces";
 import { HomePage } from "./HomePage";
 
 const LIVE_REFRESH_MS = 2 * 60_000;
-
-interface EndProps {
-  planned: string;
-  expected?: string | null;
-  station: Station;
-  day?: string;
-}
-
-function End({ planned, expected, station, day }: EndProps) {
-  return (
-    <Box>
-      <Typography sx={{ fontWeight: 600, fontSize: "1.25rem", lineHeight: 1.2 }}>
-        {clock(expected ?? planned)}
-        {expected && clock(expected) !== clock(planned) && (
-          <Typography component="s" variant="body2" color="textSecondary" sx={{ ml: 0.75 }}>
-            {clock(planned)}
-          </Typography>
-        )}
-        {day && (
-          <Typography component="span" variant="body2" color="textSecondary">
-            {" "}
-            {day}
-          </Typography>
-        )}
-      </Typography>
-      <Typography variant="body2" color="textSecondary">
-        {station.name.endsWith(station.code) ? station.name : `${station.name} ${station.code}`}
-      </Typography>
-    </Box>
-  );
-}
 
 function liveLabel({ state, delay, expected_departure: expected }: LiveTimes, now: string) {
   if (state === "cancelled") return "Cancelled";
@@ -116,13 +87,13 @@ function JourneyCard({ journey, live, day, now }: CardProps) {
             </Typography>
           )}
         </Box>
-        <End
+        <JourneyEnd
           planned={departs}
           expected={live?.expected_departure}
           station={from}
           day={otherDay(live?.expected_departure ?? departs)}
         />
-        <End
+        <JourneyEnd
           planned={arrives}
           expected={live?.expected_arrival}
           station={to}
@@ -258,9 +229,12 @@ export function BetweenPage({ from, to, date }: { from: string; to: string; date
       {hasTrains ? (
         <JourneyList trains={data.trains} day={data.date} live={isToday ? current : undefined} checking={checking} />
       ) : checking ? null : (
-        <Alert severity="info" variant="outlined">
-          No direct trains on this day. Try another date or a larger station nearby.
-        </Alert>
+        <>
+          <Alert severity="info" variant="outlined">
+            No direct trains on this day. Try another date or a larger station nearby.
+          </Alert>
+          <OneChange from={data.from.code} to={data.to.code} day={data.date} />
+        </>
       )}
     </>
   );

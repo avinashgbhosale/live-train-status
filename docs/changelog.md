@@ -2,6 +2,13 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Journeys with one change
+
+27 December 2026, [PR #16](https://github.com/avinashgbhosale/live-train-status/pull/16)
+
+- When two stations have no direct train that day, a button finds journeys with one change at a large
+  station. Before, the page only said there were none.
+
 ## Filter the station board
 
 27 December 2026, [PR #15](https://github.com/avinashgbhosale/live-train-status/pull/15)
