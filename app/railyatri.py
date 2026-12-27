@@ -30,11 +30,17 @@ MAX_CACHE_ENTRIES = 500
 JOURNEY_FIELDS = [
     "train_number", "train_name", "from", "from_station_name", "from_std", "from_day",
     "to", "to_station_name", "duration_min", "distance", "run_days",
+    "train_from",
 ]  # fmt: skip
 
 
 class TrainNotFound(Exception):
-    pass
+    """No live status. The name and the first day of the timetable are given if they are known."""
+
+    def __init__(self, number: str, name: str | None = None, starts: str | None = None) -> None:
+        super().__init__(number)
+        self.name = name
+        self.starts = starts
 
 
 class UpstreamError(Exception):
@@ -114,7 +120,10 @@ class RailYatriClient:
             except (AttributeError, KeyError, TypeError, ValueError) as error:
                 raise UpstreamError("Live status page could not be read") from error
             if not found:
-                raise TrainNotFound(number)
+                timetables = page.get("timeTableData") or [{}]
+                raise TrainNotFound(
+                    number, page["ltsData"].get("train_name"), timetables[0].get("valid_from")
+                )
             return page
 
         return await self.cached(("status", number, days_ago), STATUS_TTL, load)

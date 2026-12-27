@@ -20,6 +20,7 @@ const makeJourney = (changes: Partial<Journey>): Journey => ({
   km: 192,
   run_days: ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
   start_date: "2026-12-27",
+  unconfirmed: false,
   ...changes,
 });
 
@@ -236,6 +237,22 @@ test("says when there are no direct trains", async () => {
   mockApi({ "/api/trains-between": { from: PUNE, to: CSMT, date: "2026-12-27", trains: [] } });
   renderApp("/between/PUNE/CSMT");
   expect(await screen.findByText(/No direct trains on this day/)).toBeVisible();
+});
+
+test("marks a train that may not run and still offers a change", async () => {
+  const later = { departs: "2026-12-30T07:15+05:30", start_date: "2026-12-30" };
+  const special = makeJourney({ ...later, number: "06221", name: "Mys Special", start_date: null, unconfirmed: true });
+  const show = (trains: Journey[]) => {
+    cleanup();
+    mockApi({ "/api/trains-between": { from: PUNE, to: CSMT, date: "2026-12-30", trains } });
+    renderApp("/between/PUNE/CSMT?date=2026-12-30");
+  };
+  show([special]);
+  expect(await screen.findByRole("link", { name: /06221.*may not run/ })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Find journeys with one change" })).toBeVisible();
+  show([special, makeJourney(later)]);
+  expect(await screen.findByRole("link", { name: /12124/ })).not.toHaveTextContent("may not run");
+  expect(screen.queryByRole("button", { name: "Find journeys with one change" })).toBeNull();
 });
 
 test("dates follow India, not the viewer's clock", () => {

@@ -75,6 +75,8 @@ export interface Journey extends Train {
   km: number | null;
   run_days: string[];
   start_date: string | null;
+  /** A special train with no sign that it runs. */
+  unconfirmed: boolean;
 }
 
 export interface TrainsBetween {

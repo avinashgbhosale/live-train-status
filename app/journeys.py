@@ -48,6 +48,8 @@ def build_journeys(
                 "km": row.get("distance"),
                 "run_days": [name for name in WEEKDAYS if name in run_days],
                 "start_date": start.isoformat() if start else None,
+                # Rows like this are special trains, nearly all without a timetable or live status.
+                "unconfirmed": row.get("train_from") == "tmp" and start is None,
             }
         )
     return sorted(journeys, key=lambda journey: (journey["departs"], journey["arrives"]))

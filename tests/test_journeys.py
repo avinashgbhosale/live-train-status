@@ -54,3 +54,18 @@ def test_run_days_are_in_week_order():
 )
 def test_unusable_rows_are_left_out(gap):
     assert journeys([{**ROWS[0], **gap}, ROWS[1]]).keys() == {"22193"}
+
+
+@pytest.mark.parametrize(
+    ("changes", "unconfirmed"),
+    [
+        ({}, False),
+        ({"train_from": "tmp"}, False),
+        ({"from_day": None}, False),
+        ({"train_from": "tmp", "from_day": None}, True),
+    ],
+)
+def test_marks_special_trains_that_may_not_run(changes, unconfirmed):
+    ends = {"code": "PUNE", "name": "Pune Jn"}, {"code": "CSMT", "name": "Mumbai CSMT"}
+    [journey] = build_journeys([{**ROWS[0], **changes}], date(2026, 12, 28), *ends)
+    assert journey["unconfirmed"] is unconfirmed

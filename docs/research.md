@@ -63,6 +63,17 @@ code when it checks a station.
   planned before midnight on 11 routes left after it, up to 8 h 13 min late. The timetable of the day
   before still loads, so the app adds them from there.
 
+### Special trains that may not run
+
+On 27 December, 42 of the 725 trains listed on 23 routes for the next days had `train_from` set to `tmp`
+and no `from_day`. 39 of them had no timetable, and RailYatri's live page called them expired. The app
+marks all 42, because a few special trains do run.
+
+Another 9 trains with a timetable had no live status. Some start later, such as 04110 on 28 December.
+Others, such as 02564, are listed as daily. The app used to say that these no longer run.
+
+For numbers that do not exist, such as 88888, RailYatri gives a made-up name like `Test`.
+
 ### Journeys with one change
 
 The timetable has direct trains only. On 27 December, 9 of the 12 long routes tried had none for the

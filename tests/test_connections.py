@@ -17,6 +17,7 @@ def train(number, start, departs, end, arrives):
         "to": {"code": end, "name": end},
         "departs": f"2026-12-{departs}+05:30",
         "arrives": f"2026-12-{arrives}+05:30",
+        "unconfirmed": False,
     }
 
 
@@ -42,6 +43,8 @@ def test_joins_only_at_the_same_station_with_another_train_still_to_leave():
     assert join([FIRST], [{**second, "from": {"code": "NEAR", "name": "Near"}}], NOW) == []
     assert join([FIRST], [{**second, "number": "11111"}], NOW) == []
     assert join([FIRST], [second], NOW.replace(hour=9)) == []
+    assert join([{**FIRST, "unconfirmed": True}], [second], NOW) == []
+    assert join([FIRST], [{**second, "unconfirmed": True}], NOW) == []
 
 
 def test_two_trains_change_where_the_wait_is_longest():

@@ -190,3 +190,21 @@ def test_recent_delays_leave_out_stations_not_reached(api, upstream):
 def test_recent_delays_when_no_run_loads(api, upstream, reply, status):
     upstream["respond"] = lambda request: reply
     assert api.get("/api/trains/12951/delays").status_code == status
+
+
+@pytest.mark.parametrize(
+    ("name", "timetables", "detail"),
+    [
+        ("Test", [], "Train 06221 has no live status and no timetable. Check the number."),
+        ("MYS SPECIAL ", [{"valid_from": "2020-01-05"}], "06221 Mys Special has no live status. "),
+        ("Mys Special", [{"valid_from": "2099-01-05"}], "Its timetable starts on 5 January 2099."),
+    ],
+)
+def test_says_why_there_is_no_live_status(api, upstream, name, timetables, detail):
+    lts = {"success": False, "train_name": name}
+    page = {"props": {"pageProps": {"ltsData": lts, "timeTableData": timetables}}}
+    html = f'<script id="__NEXT_DATA__" type="application/json">{json.dumps(page)}</script>'
+    upstream["respond"] = lambda _: httpx.Response(200, text=html)
+    reply = api.get("/api/trains/06221/status")
+    assert reply.status_code == 404
+    assert detail in reply.json()["detail"]
