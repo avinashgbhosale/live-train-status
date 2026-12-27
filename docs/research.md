@@ -89,6 +89,12 @@ first train, and none of those was late. The first train's recent runs say more.
 routes for 28 December, 23 had runs to compare. In 4 of them, the first train had arrived at least once
 after the second was due to leave, and in 2 of them every time: 22158 and 11058, both at Kalyan.
 
+## Order of trains between stations
+
+An early train is often overtaken. Of 64 trains from New Delhi to Kanpur on 28 December, 25 left no later
+than another train that arrived no later. The fastest train from Kanpur to Prayagraj was 31st of 59 in
+order of departure. This is why the list can be sorted by arrival and travel time.
+
 ## Station board
 
 | Source | Result |

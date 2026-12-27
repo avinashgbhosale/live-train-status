@@ -3,7 +3,9 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardActionArea from "@mui/material/CardActionArea";
+import MenuItem from "@mui/material/MenuItem";
 import Skeleton from "@mui/material/Skeleton";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -17,6 +19,7 @@ import { OneChange } from "../components/OneChange";
 import { dateLabel, delayLabel, duration, istNow, runDays } from "../format";
 import { useNow, useTitle } from "../hooks";
 import { rememberRoute } from "../recentPlaces";
+import { type Sort, sortRows, SORTS } from "../sortTrains";
 import { journeyLink } from "../trip";
 import { HomePage } from "./HomePage";
 
@@ -130,13 +133,25 @@ function JourneyList({ trains, day, live: reply, checking }: ListProps) {
   const { pathname, search, state } = useLocation();
   // Kept in the browser's history, so that going back from a train shows the same list.
   const showEarlier = state?.showEarlier === true;
+  const sort: Sort = state?.sort ?? "departure";
   const canStillLeave = ({ number, departs }: Journey) =>
     departs.slice(0, 16) >= now || ["at", "expected"].includes(live[number]?.state ?? "");
   const shown = showEarlier ? trains : trains.filter(canStillLeave);
   const hidden = trains.length - shown.length;
 
+  const rows = sortRows(
+    [
+      ...yesterday.map((journey) => ({ journey, live: journey.live })),
+      ...shown.map((journey) => ({ journey, live: live[journey.number] })),
+    ],
+    sort,
+  );
+
+  const remember = (change: { showEarlier: true } | { sort: string }) =>
+    navigate(pathname + search, { replace: true, state: { ...state, ...change } });
+
   function showAll() {
-    navigate(pathname + search, { replace: true, state: { showEarlier: true } });
+    remember({ showEarlier: true });
     list.current?.focus({ preventScroll: true });
   }
 
@@ -147,14 +162,27 @@ function JourneyList({ trains, day, live: reply, checking }: ListProps) {
           Show {hidden} due to leave earlier today
         </Button>
       )}
+      {rows.length > 1 && (
+        <TextField
+          select
+          size="small"
+          label="Sort by"
+          value={sort}
+          onChange={(event) => remember({ sort: event.target.value })}
+          sx={{ display: "flex", width: 180, mt: 0.5, mb: 1.5 }}
+        >
+          {Object.entries(SORTS).map(([value, label]) => (
+            <MenuItem key={value} value={value}>
+              {label}
+            </MenuItem>
+          ))}
+        </TextField>
+      )}
       {!shown.length && !yesterday.length && !checking && <Typography>No more trains today. Try tomorrow.</Typography>}
       <KeepPlace>
         <Box component="ol" ref={list} tabIndex={-1} aria-label="Trains" sx={{ outline: "none", listStyle: "none", m: 0, p: 0, display: "grid", gap: 1.25 }}>
-          {yesterday.map((train) => (
-            <JourneyCard key={`${train.number} yesterday`} journey={train} live={train.live} day={day} now={now} />
-          ))}
-          {shown.map((train) => (
-            <JourneyCard key={train.number} journey={train} live={live[train.number]} day={day} now={now} />
+          {rows.map((row) => (
+            <JourneyCard key={`${row.journey.number} ${row.journey.departs}`} {...row} day={day} now={now} />
           ))}
         </Box>
       </KeepPlace>

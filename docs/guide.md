@@ -18,6 +18,8 @@ off and a date up to 120 days ahead, then choose **Find trains**.
   crossed out. Other trains and other dates show the timetable.
 - A late train that has not left yet stays in the list. Other trains due to leave earlier today are
   behind a button.
+- **Sort by** puts the train that arrives first, or the one that takes the least time, at the top. The arrival
+  order uses the expected time where there is one. Cancelled and diverted trains then go last.
 - **Was due, not reported as left** means the expected time has passed without a report. The train may
   have gone.
 - Until 08:00, trains planned late yesterday come first if they are still to come. They are marked
