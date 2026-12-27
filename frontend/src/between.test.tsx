@@ -106,8 +106,11 @@ test("lists later trains first and opens the run that will reach the station", a
   expect(screen.queryByText(/Deccan Queen/)).toBeNull();
   await userEvent.click(screen.getByRole("button", { name: "Show 1 due to leave earlier today" }));
   expect(screen.getByText(/Deccan Queen/)).toBeVisible();
+  expect(screen.getByRole("list", { name: "Trains" })).toHaveFocus();
   await userEvent.click(screen.getByRole("link", { name: /18519/ }));
   expect(address()).toBe("/train/18519?date=2026-12-25");
+  await userEvent.click(screen.getByRole("button", { name: "Browser back" }));
+  expect(await screen.findByText(/Deccan Queen/)).toBeVisible();
 });
 
 test("a run that has not started opens the train without a date", async () => {

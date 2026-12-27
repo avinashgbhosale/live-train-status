@@ -6,8 +6,8 @@ import CardActionArea from "@mui/material/CardActionArea";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { Link } from "react-router";
+import { useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import { getLiveBetween, getTrainsBetween, type Journey, type LiveBetween, type LiveTimes, type Station } from "../api";
 import { JourneyForm } from "../components/JourneyForm";
@@ -128,20 +128,30 @@ interface ListProps {
 
 function JourneyList({ trains, live = {}, checking }: ListProps) {
   const now = istNow(useNow(60_000));
-  const [showEarlier, setShowEarlier] = useState(false);
+  const list = useRef<HTMLOListElement>(null);
+  const navigate = useNavigate();
+  const { pathname, search, state } = useLocation();
+  // Kept in the browser's history, so that going back from a train shows the same list.
+  const showEarlier = state?.showEarlier === true;
   const canStillLeave = ({ number, departs }: Journey) =>
     departs.slice(0, 16) >= now || ["at", "expected"].includes(live[number]?.state ?? "");
   const shown = showEarlier ? trains : trains.filter(canStillLeave);
   const hidden = trains.length - shown.length;
+
+  function showAll() {
+    navigate(pathname + search, { replace: true, state: { showEarlier: true } });
+    list.current?.focus({ preventScroll: true });
+  }
+
   return (
     <>
       {hidden > 0 && (
-        <Button variant="outlined" color="inherit" size="small" onClick={() => setShowEarlier(true)} sx={{ mb: 1.25 }}>
+        <Button variant="outlined" color="inherit" size="small" onClick={showAll} sx={{ mb: 1.25 }}>
           Show {hidden} due to leave earlier today
         </Button>
       )}
       {!shown.length && !checking && <Typography>No more trains today. Try tomorrow.</Typography>}
-      <Box component="ol" aria-label="Trains" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 1.25 }}>
+      <Box component="ol" ref={list} tabIndex={-1} aria-label="Trains" sx={{ outline: "none", listStyle: "none", m: 0, p: 0, display: "grid", gap: 1.25 }}>
         {shown.map((train) => (
           <JourneyCard key={train.number} journey={train} live={live[train.number]} now={now} />
         ))}
