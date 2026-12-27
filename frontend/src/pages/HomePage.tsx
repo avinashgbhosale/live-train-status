@@ -1,4 +1,5 @@
 import InstallIcon from "@mui/icons-material/InstallMobile";
+import MapIcon from "@mui/icons-material/Map";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -114,6 +115,15 @@ export function HomePage({ notice, failed }: Props) {
           title="Recent stations"
           links={stations.map(({ code, name }) => ({ to: `/station/${code}`, label: name }))}
         />
+      </Box>
+      <Box component="section" sx={{ mt: 4 }}>
+        <Typography variant="h2" gutterBottom>
+          Trains in a district
+        </Typography>
+        <Typography sx={{ mb: 1.5 }}>See the trains in one district on a live map.</Typography>
+        <Button component={Link} to="/district" variant="outlined" color="inherit" startIcon={<MapIcon />}>
+          Choose a district
+        </Button>
       </Box>
       <TrainGroup title="Saved trains" trains={saved} showsStatus={(number) => number !== failed} />
       <TrainGroup title="Recent trains" trains={recent} />

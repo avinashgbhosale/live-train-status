@@ -5,6 +5,7 @@ Web app that shows where an Indian train is right now.
 - Search by train number or name, or find the direct trains between two stations with live times
 - Journeys with one change when there is no direct train, with a warning if the first train often runs too late
 - Live board of the trains due at a station, including those running hours late
+- Live map of the trains in a district
 - Stations near you, found without sending your location anywhere
 - Alert before the train reaches your stop, while the site is open
 - Trains between stations sorted by departure, arrival or travel time, and limited to a travel class
@@ -60,6 +61,8 @@ Open http://localhost:8000. No API key is needed.
 | `GET /api/stations?q=pune` | Stations matching a name or code (2 characters or more) |
 | `GET /api/stations/PUNE/board` | Trains due at a station, planned from 1 hour ago to 2 hours ahead |
 | `GET /api/stations/PUNE/late` | Trains planned up to 8 hours ago that are still to come |
+| `GET /api/districts` | Districts with a railway station |
+| `GET /api/districts/maharashtra-pune/trains` | Trains in a district now |
 | `GET /api/trains-between?from=PUNE&to=CSMT&date=2026-12-28` | Direct trains that day, today if there is no date |
 | `GET /api/trains-between/unlisted?from=LKO&to=BSB&date=2026-12-28` | Direct trains that the search leaves out |
 | `GET /api/trains-between/one-change?from=PUNE&to=GHY&date=2026-12-28` | Journeys with one change that day |
@@ -77,6 +80,8 @@ viewers of one train cause one upstream request.
 
 The app suits personal use. Get RailYatri's permission, or switch to a licensed data provider,
 before running it as a public or commercial service. Map tiles come from OpenStreetMap.
+District boundaries come from geoBoundaries (Pathways Data). `app/districts.json` is made from them and is under the
+[Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 
 ## Develop
 

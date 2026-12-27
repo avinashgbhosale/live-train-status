@@ -26,6 +26,7 @@ Any host that runs a Docker container works. It needs:
 - one instance if possible, since each instance has its own cache and its own limit of 24 requests at a
   time to RailYatri
 - about 512 MB of memory. A full cache of live status pages takes about 330 MB
+- replies that may take 2 minutes, set at the host or its proxy. The district map takes about a minute around Mumbai
 - a limit on requests per visitor, set at the host or its proxy, because the app has none
 
 !!! warning "Permission"

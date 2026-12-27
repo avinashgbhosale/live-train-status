@@ -164,6 +164,38 @@ export interface StationBoard {
   complete: boolean;
 }
 
+export interface District {
+  id: string;
+  name: string;
+  state: string;
+}
+
+export interface DistrictOutline extends District {
+  /** The edge of each part. */
+  outline: [lat: number, lng: number][][];
+}
+
+export interface DistrictTrain extends TrainMatch {
+  start_date: string;
+  old_timetable: OldTimetable;
+  /** Null if only its timetable says that it is here. */
+  position: Position | null;
+  delay: number | null;
+  next_stop: (Station & { expected: string | null }) | null;
+  updated_at: string | null;
+}
+
+export interface DistrictTrains {
+  updated_at: string;
+  trains: DistrictTrain[];
+  /** Planned to be here now, but without a recent report. */
+  unreported: DistrictTrain[];
+  /** Trains whose live status did not load. */
+  unchecked: number;
+  /** Stations whose list of trains did not load. */
+  stations_unchecked: number;
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -201,6 +233,15 @@ export const getStationBoard = (code: string, signal?: AbortSignal) =>
 /** Trains too late for the board that are still to come. */
 export const getLateTrains = (code: string, signal?: AbortSignal) =>
   getJson<StationBoard>(`/api/stations/${encodeURIComponent(code)}/late`, signal);
+
+/** Only districts with a railway station. */
+export const getDistricts = (signal?: AbortSignal) => getJson<District[]>("/api/districts", signal);
+
+export const getDistrict = (id: string, signal?: AbortSignal) =>
+  getJson<DistrictOutline>(`/api/districts/${encodeURIComponent(id)}`, signal);
+
+export const getDistrictTrains = (id: string, signal?: AbortSignal) =>
+  getJson<DistrictTrains>(`/api/districts/${encodeURIComponent(id)}/trains`, signal);
 
 export const getTrainsBetween = (from: string, to: string, date: string, signal?: AbortSignal) =>
   getJson<TrainsBetween>(`/api/trains-between?${new URLSearchParams({ from, to, date })}`, signal);

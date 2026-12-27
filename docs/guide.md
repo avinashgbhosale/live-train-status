@@ -64,6 +64,18 @@ or none.
 - The first look at a busy station can take 15 seconds, because each train is checked. The board
   refreshes every two minutes.
 
+## See the trains in a district
+
+On the home page, open **Choose a district**, pick a state and a district, then choose **Show trains**.
+
+- The map shows trains with a report from the last hour. A number on a marker means that many trains are close
+  together: select it to list them, or zoom in.
+- Places are estimated from the last report, so a train near the boundary may already have left the district.
+- **Planned to be here, no recent report** lists trains that should be there by their timetable and last known delay.
+  Many local trains are only here.
+- It takes 10 to 30 seconds, or about a minute around Mumbai, and refreshes every 3 minutes.
+- Districts without a station are left out, and districts created after 2021 are missing.
+
 ## Read the status
 
 | The page says | Meaning |

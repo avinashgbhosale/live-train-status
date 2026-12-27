@@ -2,6 +2,28 @@
 
 Newest first.
 
+## Build the district map from the station lists
+
+27 December 2026, [PR #29](https://github.com/avinashgbhosale/live-train-status/pull/29)
+
+RailYatri has no public list of where all trains are. The app takes the lists of trains at each station in the
+district, looks up those due around now and keeps the ones reported inside its boundary. This needs 80 to 340
+lookups for most districts and 660 for Thane, so the reply is kept for 3 minutes. A whole state would need
+thousands, so it is not offered.
+
+- **Only reports from the last hour are on the map.** Older ones stay with RailYatri for hours, and the train has
+  usually moved on.
+- **Suburban trains are looked up for a shorter time**, 3 hours back instead of 8. Without this, Thane took 94
+  seconds instead of 58.
+- **A train whose next stop was expected over an hour ago is not on the map.** Some Mumbai locals always have a new
+  report that they just left their first station.
+
+Boundaries are from [geoBoundaries](https://www.geoboundaries.org), made by Pathways Data and dated 2021.
+`scripts/districts.py` turns them into `app/districts.json`, which is under the same licence as its source, the Open
+Database License 1.0. It simplifies the outlines by up to about 400 m, uses current names, such as Prayagraj for
+Allahabad, and leaves out the 137 districts without a station. RailRadar has a paid API, but it lists no request for
+all trains in an area.
+
 ## Warn about old timetables instead of hiding the trains
 
 27 December 2026, [PR #28](https://github.com/avinashgbhosale/live-train-status/pull/28)
