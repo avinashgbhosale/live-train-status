@@ -10,6 +10,10 @@ Newest first. Each entry is one merged pull request, with the bugs that testing 
   starts or ends. At 06:50 on 27 December, Howrah's board had 69 trains.
 - The filter is still there when you come back from a train.
 
+Fixed during testing:
+
+- The box's label was cut off on 320-pixel screens.
+
 ## Recent routes and stations
 
 27 December 2026, [PR #14](https://github.com/avinashgbhosale/live-train-status/pull/14)

@@ -143,7 +143,7 @@ function TrainList({ trains }: { trains: BoardTrain[] }) {
     <>
       <TextField
         fullWidth
-        label="Filter by train, or where it starts or ends"
+        label="Filter by train, first or last station"
         value={filter}
         inputRef={input}
         autoComplete="off"
