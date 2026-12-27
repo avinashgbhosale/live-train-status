@@ -6,7 +6,7 @@ import CardActionArea from "@mui/material/CardActionArea";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { getLiveBetween, getTrainsBetween, type Journey, type LiveBetween, type LiveTimes, type Station } from "../api";
@@ -14,6 +14,7 @@ import { JourneyForm } from "../components/JourneyForm";
 import { KeepPlace } from "../components/KeepPlace";
 import { clock, dateLabel, delayLabel, duration, istNow, runDays } from "../format";
 import { useNow, useTitle } from "../hooks";
+import { rememberRoute } from "../recentPlaces";
 import { HomePage } from "./HomePage";
 
 const LIVE_REFRESH_MS = 2 * 60_000;
@@ -216,6 +217,10 @@ export function BetweenPage({ from, to, date }: { from: string; to: string; date
   });
   const current = live.data?.date === data?.date ? live.data : undefined;
   useTitle(data && `${data.from.name} to ${data.to.name}`);
+
+  useEffect(() => {
+    if (data) rememberRoute(data);
+  }, [data]);
 
   if (!data) {
     if (error) return <HomePage notice={error.message} />;
