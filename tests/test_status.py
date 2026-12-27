@@ -95,6 +95,15 @@ def test_next_run_after_this_weeks_has_left():
     assert build_status(page, NOW.replace(hour=18))["next_run"] == "2027-01-03T17:00+05:30"
 
 
+def test_next_run_uses_the_timetable_when_the_live_status_disagrees():
+    page = load("not_started")
+    page["ltsData"]["std"] = "2026-12-27 17:10"
+    status = build_status(page, NOW)
+    assert status["next_run"] == status["stops"][0]["departure"] == "2026-12-27T17:00+05:30"
+    page["timeTableData"] = []
+    assert build_status(page, NOW)["next_run"] == "2026-12-27T17:10+05:30"
+
+
 def test_no_next_run_after_the_timetable_ends():
     page = load("not_started")
     page["ltsData"]["run_days"] = "THU"

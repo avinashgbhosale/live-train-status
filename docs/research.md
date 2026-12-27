@@ -27,6 +27,8 @@ notice.
 - It gives the days a train runs, which are reliable: for all 107 trains compared on 27 December 2026, on ten
   routes, they were the same as on erail.in. 85 of those trains do not run daily. The app gives the next run from
   these days.
+- The start time in the live status can differ from the timetable. Of 30 trains checked, one did: 22144 had 19:50
+  instead of 19:40. The app uses the timetable for the next run.
 - Reports can contradict each other. Train 18519 was once shown past Karjat at 03:15 with the next
   stop, Kalyan, expected at 03:10.
 

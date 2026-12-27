@@ -130,17 +130,30 @@ def next_run(
     live: dict[str, Any], run_days: list[str], timetables: list[dict[str, Any]], now: datetime
 ) -> str | None:
     """When the train is next planned to leave its first station, if that is within a week."""
-    try:
-        leaves = datetime.strptime(live.get("std") or "", "%Y-%m-%d %H:%M").time()
-    except ValueError:
-        return None
     today = now.astimezone(IST).date()
     for day in (today + timedelta(days=n) for n in range(8)):
-        moment = datetime.combine(day, leaves, IST)
-        if moment > now and WEEKDAYS[day.weekday()] in run_days:
-            valid = not timetables or any(is_valid(timetable, day) for timetable in timetables)
-            return iso(moment) if valid else None
+        if WEEKDAYS[day.weekday()] not in run_days:
+            continue
+        leaves = planned_start(live, timetables, day)
+        if leaves and leaves > now:
+            return iso(leaves)
     return None
+
+
+def planned_start(
+    live: dict[str, Any], timetables: list[dict[str, Any]], day: date
+) -> datetime | None:
+    """From the timetable, because the live status sometimes gives another time."""
+    midnight = datetime.combine(day, time(), IST)
+    if timetables:
+        route = next((t.get("route") for t in timetables if is_valid(t, day)), None)
+        minutes = route[0].get("std_min") if route else None
+        return None if minutes is None else midnight + timedelta(minutes=minutes)
+    try:
+        leaves = datetime.strptime(live.get("std") or "", "%Y-%m-%d %H:%M")
+    except ValueError:
+        return None
+    return midnight.replace(hour=leaves.hour, minute=leaves.minute)
 
 
 def recent_dates(run_days: list[str], now: datetime) -> list[dict[str, Any]]:
