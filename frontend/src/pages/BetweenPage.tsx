@@ -6,20 +6,34 @@ import CardActionArea from "@mui/material/CardActionArea";
 import Skeleton from "@mui/material/Skeleton";
 import Typography from "@mui/material/Typography";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { Link } from "react-router";
+import { useRef, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 
-import { getTrainsBetween, type Journey, type Station } from "../api";
+import { getLiveBetween, getTrainsBetween, type Journey, type LiveBetween, type LiveTimes, type Station } from "../api";
 import { JourneyForm } from "../components/JourneyForm";
-import { clock, dateLabel, duration, istNow, runDays } from "../format";
+import { clock, dateLabel, delayLabel, duration, istNow, runDays } from "../format";
 import { useNow, useTitle } from "../hooks";
 import { HomePage } from "./HomePage";
 
-function End({ time, station, day }: { time: string; station: Station; day?: string }) {
+const LIVE_REFRESH_MS = 2 * 60_000;
+
+interface EndProps {
+  planned: string;
+  expected?: string | null;
+  station: Station;
+  day?: string;
+}
+
+function End({ planned, expected, station, day }: EndProps) {
   return (
     <Box>
       <Typography sx={{ fontWeight: 600, fontSize: "1.25rem", lineHeight: 1.2 }}>
-        {clock(time)}
+        {clock(expected ?? planned)}
+        {expected && clock(expected) !== clock(planned) && (
+          <Typography component="s" variant="body2" color="textSecondary" sx={{ ml: 0.75 }}>
+            {clock(planned)}
+          </Typography>
+        )}
         {day && (
           <Typography component="span" variant="body2" color="textSecondary">
             {" "}
@@ -34,11 +48,39 @@ function End({ time, station, day }: { time: string; station: Station; day?: str
   );
 }
 
-function JourneyCard({ journey, today }: { journey: Journey; today: string }) {
+function liveLabel({ state, delay, expected_departure: expected }: LiveTimes, now: string) {
+  if (state === "cancelled") return "Cancelled";
+  if (state === "diverted") return "Diverted, misses your stations";
+  if (state === "left") return "Already left";
+  if (state === "planned") return "No live report";
+  const lateness = delayLabel(delay ?? 0);
+  if (state === "at") return `At the station, ${lateness.toLowerCase()}`;
+  return expected && expected.slice(0, 16) < now ? "Was due, not reported as left" : lateness;
+}
+
+function LiveNote({ live, now }: { live: LiveTimes; now: string }) {
+  const { state, delay, platform } = live;
+  const bad = state === "cancelled" || state === "diverted" || (delay ?? 0) > 0;
+  let color = bad ? "error.main" : "success.main";
+  if (state === "planned" || state === "left") color = "text.secondary";
+  return (
+    <>
+      <Typography sx={{ fontWeight: 600, color }}>{liveLabel(live, now)}</Typography>
+      {!!platform && (state === "at" || state === "expected") && (
+        <Typography variant="body2" color="textSecondary">
+          Platform {platform}
+        </Typography>
+      )}
+    </>
+  );
+}
+
+function JourneyCard({ journey, live, now }: { journey: Journey; live?: LiveTimes; now: string }) {
   const { number, name, from, to, departs, arrives, start_date: start } = journey;
   // A run that has not started yet has no live status, so those open the train's current run.
-  const run = start && start <= today ? `?date=${start}` : "";
-  const nextDay = arrives.slice(0, 10) !== departs.slice(0, 10);
+  const run = start && start <= now.slice(0, 10) ? `?date=${start}` : "";
+  const arrival = live?.expected_arrival ?? arrives;
+  const nextDay = arrival.slice(0, 10) !== departs.slice(0, 10);
   return (
     <Card component="li" variant="outlined">
       <CardActionArea
@@ -49,7 +91,7 @@ function JourneyCard({ journey, today }: { journey: Journey; today: string }) {
           display: "grid",
           gap: 1.5,
           alignItems: "start",
-          gridTemplateColumns: { xs: "1fr 1fr", md: "minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) 7rem" },
+          gridTemplateColumns: { xs: "1fr 1fr", md: "minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr)" },
         }}
       >
         <Box sx={{ gridColumn: { xs: "1 / -1", md: "auto" } }}>
@@ -60,36 +102,70 @@ function JourneyCard({ journey, today }: { journey: Journey; today: string }) {
             {runDays(journey.run_days)}
           </Typography>
         </Box>
-        <End time={departs} station={from} />
-        <End time={arrives} station={to} day={nextDay ? dateLabel(arrives) : undefined} />
-        <Typography variant="body2" color="textSecondary" sx={{ gridColumn: { xs: "1 / -1", md: "auto" } }}>
-          {duration(journey.minutes)}
-        </Typography>
+        <End planned={departs} expected={live?.expected_departure} station={from} />
+        <End
+          planned={arrives}
+          expected={live?.expected_arrival}
+          station={to}
+          day={nextDay ? dateLabel(arrival) : undefined}
+        />
+        <Box sx={{ gridColumn: { xs: "1 / -1", md: "auto" } }}>
+          {live && <LiveNote live={live} now={now} />}
+          <Typography variant="body2" color="textSecondary">
+            Takes {duration(journey.minutes)}
+          </Typography>
+        </Box>
       </CardActionArea>
     </Card>
   );
 }
 
-function JourneyList({ trains }: { trains: Journey[] }) {
+interface ListProps {
+  trains: Journey[];
+  live?: LiveBetween["trains"];
+  checking: boolean;
+}
+
+function JourneyList({ trains, live = {}, checking }: ListProps) {
   const now = istNow(useNow(60_000));
-  const [showEarlier, setShowEarlier] = useState(false);
-  const earlier = trains.filter((train) => train.departs.slice(0, 16) < now).length;
-  const hidden = showEarlier ? 0 : earlier;
+  const list = useRef<HTMLOListElement>(null);
+  const navigate = useNavigate();
+  const { pathname, search, state } = useLocation();
+  // Kept in the browser's history, so that going back from a train shows the same list.
+  const showEarlier = state?.showEarlier === true;
+  const canStillLeave = ({ number, departs }: Journey) =>
+    departs.slice(0, 16) >= now || ["at", "expected"].includes(live[number]?.state ?? "");
+  const shown = showEarlier ? trains : trains.filter(canStillLeave);
+  const hidden = trains.length - shown.length;
+
+  function showAll() {
+    navigate(pathname + search, { replace: true, state: { showEarlier: true } });
+    list.current?.focus({ preventScroll: true });
+  }
+
   return (
     <>
       {hidden > 0 && (
-        <Button variant="outlined" color="inherit" size="small" onClick={() => setShowEarlier(true)} sx={{ mb: 1.25 }}>
+        <Button variant="outlined" color="inherit" size="small" onClick={showAll} sx={{ mb: 1.25 }}>
           Show {hidden} due to leave earlier today
         </Button>
       )}
-      {hidden === trains.length && <Typography>No more trains today. Try tomorrow.</Typography>}
-      <Box component="ol" aria-label="Trains" sx={{ listStyle: "none", m: 0, p: 0, display: "grid", gap: 1.25 }}>
-        {trains.slice(hidden).map((train) => (
-          <JourneyCard key={train.number} journey={train} today={now.slice(0, 10)} />
+      {!shown.length && !checking && <Typography>No more trains today. Try tomorrow.</Typography>}
+      <Box component="ol" ref={list} tabIndex={-1} aria-label="Trains" sx={{ outline: "none", listStyle: "none", m: 0, p: 0, display: "grid", gap: 1.25 }}>
+        {shown.map((train) => (
+          <JourneyCard key={train.number} journey={train} live={live[train.number]} now={now} />
         ))}
       </Box>
     </>
   );
+}
+
+function liveSummary(failed: boolean, live?: LiveBetween) {
+  if (!live) return "Live times could not be loaded, so these are timetable times.";
+  if (failed) return "Could not refresh. Showing the last live times.";
+  const { unchecked } = live;
+  const missing = unchecked ? ` ${unchecked} could not be checked.` : "";
+  return `Live times for trains due from 8 hours ago to 3 hours ahead, timetable times for the rest.${missing}`;
 }
 
 export function BetweenPage({ from, to, date }: { from: string; to: string; date: string | null }) {
@@ -100,6 +176,15 @@ export function BetweenPage({ from, to, date }: { from: string; to: string; date
     queryFn: ({ signal }) => getTrainsBetween(from, to, day, signal),
     staleTime: 60 * 60_000,
   });
+  const isToday = data?.date === today && data.trains.length > 0;
+  const live = useQuery({
+    queryKey: ["live between", from, to],
+    queryFn: ({ signal }) => getLiveBetween(from, to, signal),
+    enabled: isToday,
+    staleTime: LIVE_REFRESH_MS,
+    refetchInterval: LIVE_REFRESH_MS,
+  });
+  const current = live.data?.date === data?.date ? live.data : undefined;
   useTitle(data && `${data.from.name} to ${data.to.name}`);
 
   if (!data) {
@@ -121,11 +206,16 @@ export function BetweenPage({ from, to, date }: { from: string; to: string; date
         {data.from.name} to {data.to.name}
       </Typography>
       <Typography color="textSecondary" sx={{ mb: 2 }}>
-        {dateLabel(data.date)}. Timetable times. Open a train for its live status.
+        {dateLabel(data.date)}. {!isToday && "Timetable times. "}Open a train for its live status.
         {nearby && " Some trains use a nearby station."}
       </Typography>
+      {isToday && (
+        <Typography role="status" color="textSecondary" sx={{ mb: 2 }}>
+          {live.isPending ? "Checking live times…" : liveSummary(live.isError, current)}
+        </Typography>
+      )}
       {data.trains.length ? (
-        <JourneyList trains={data.trains} />
+        <JourneyList trains={data.trains} live={isToday ? current?.trains : undefined} checking={isToday && live.isPending} />
       ) : (
         <Alert severity="info" variant="outlined">
           No direct trains on this day. Try another date or a larger station nearby.

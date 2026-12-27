@@ -14,8 +14,14 @@ off and a date up to 120 days ahead, then choose **Find trains**.
 
 - Pick each station from the list. Typed text on its own is not enough, because many stations have
   similar names.
-- Times on this page are from the timetable. Open a train to see its live status.
-- Trains due to leave earlier today are behind a button. A late one may still be on its way.
+- For today, trains planned from 8 hours ago to 3 hours ahead show live times, with the planned time
+  crossed out. Other trains and other dates show the timetable.
+- A late train that has not left yet stays in the list. Other trains due to leave earlier today are
+  behind a button.
+- **Was due, not reported as left** means the expected time has passed without a report. The train may
+  have gone.
+- Just after midnight, a late train from the day before is not in the list. Use the **Station board** or
+  search for its number.
 - Some trains use a nearby station, such as Panvel for Mumbai. Each result shows the station the
   train really uses.
 - Only direct trains are listed.

@@ -4,9 +4,12 @@ import re
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from app.status import IST, WEEKDAYS, station, tidy_name
+from app.board import board_row, find_stop
+from app.status import IST, MAX_DAYS_AGO, WEEKDAYS, station, tidy_name
 
 MAX_DAYS_AHEAD = 120
+LOOK_BACK = timedelta(hours=8)
+LOOK_AHEAD = timedelta(hours=3)
 
 
 def tidy_stations(items: list[dict[str, Any]]) -> list[dict[str, str]]:
@@ -48,3 +51,37 @@ def build_journeys(
             }
         )
     return sorted(journeys, key=lambda journey: (journey["departs"], journey["arrives"]))
+
+
+def due_journeys(journeys: list[dict[str, Any]], now: datetime) -> list[dict[str, Any]]:
+    """Trains that could still be caught or will leave soon, and whose run is known."""
+    due = []
+    for journey in journeys:
+        if not journey["start_date"]:
+            continue
+        days_ago = (now.date() - date.fromisoformat(journey["start_date"])).days
+        departs = datetime.fromisoformat(journey["departs"])
+        if 0 <= days_ago <= MAX_DAYS_AGO and now - LOOK_BACK <= departs <= now + LOOK_AHEAD:
+            due.append(journey)
+    return due
+
+
+def live_times(status: dict[str, Any], journey: dict[str, Any]) -> dict[str, Any] | None:
+    """Nothing if the train does not run that day or does not list the station."""
+    stop = find_stop(status, journey["from"]["code"])
+    if status["state"] == "not_running" or not stop:
+        return None
+    row = board_row(status, stop) or {}
+    state = row.get("state", "left")
+    end = find_stop(status, journey["to"]["code"])
+    if end and end["status"] == "skipped" and state != "cancelled":
+        state = "diverted"
+    on_its_way = state in ("at", "expected")
+    return {
+        "number": journey["number"],
+        "state": state,
+        "delay": row["delay"] if on_its_way else None,
+        "expected_departure": row["expected_departure"] if on_its_way else None,
+        "expected_arrival": end["actual_arrival"] if on_its_way and end else None,
+        "platform": row.get("platform"),
+    }

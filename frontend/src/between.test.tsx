@@ -2,7 +2,7 @@ import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import type { Journey } from "./api";
+import type { Journey, LiveTimes } from "./api";
 import { addDays, istNow, runDays } from "./format";
 import { makeStatus, mockApi, renderApp } from "./testing";
 
@@ -66,7 +66,7 @@ test("finds trains for the chosen stations, after swapping them", async () => {
   await userEvent.click(screen.getByRole("button", { name: "Find trains" }));
   expect(address()).toBe("/between/CSMT/PUNE?date=2026-12-27");
   expect(await screen.findByRole("heading", { name: "Mumbai CSMT to Pune Jn" })).toBeVisible();
-  expect(api.mock.lastCall?.[0]).toBe("/api/trains-between?from=CSMT&to=PUNE&date=2026-12-27");
+  expect(api).toHaveBeenCalledWith("/api/trains-between?from=CSMT&to=PUNE&date=2026-12-27", expect.anything());
 });
 
 test("asks for stations picked from the list", async () => {
@@ -106,8 +106,11 @@ test("lists later trains first and opens the run that will reach the station", a
   expect(screen.queryByText(/Deccan Queen/)).toBeNull();
   await userEvent.click(screen.getByRole("button", { name: "Show 1 due to leave earlier today" }));
   expect(screen.getByText(/Deccan Queen/)).toBeVisible();
+  expect(screen.getByRole("list", { name: "Trains" })).toHaveFocus();
   await userEvent.click(screen.getByRole("link", { name: /18519/ }));
   expect(address()).toBe("/train/18519?date=2026-12-25");
+  await userEvent.click(screen.getByRole("button", { name: "Browser back" }));
+  expect(await screen.findByText(/Deccan Queen/)).toBeVisible();
 });
 
 test("a run that has not started opens the train without a date", async () => {
@@ -115,6 +118,70 @@ test("a run that has not started opens the train without a date", async () => {
   mockApi({ "/api/trains-between": { from: PUNE, to: CSMT, date: "2026-12-30", trains } });
   renderApp("/between/PUNE/CSMT?date=2026-12-30");
   expect(await screen.findByRole("link", { name: /12124/ })).toHaveAttribute("href", "/train/12124");
+});
+
+const makeLive = (changes: Partial<LiveTimes> = {}): LiveTimes => ({
+  state: "expected",
+  delay: 408,
+  expected_departure: "2026-12-27T14:03+05:30",
+  expected_arrival: "2026-12-27T17:13+05:30",
+  platform: 5,
+  ...changes,
+});
+
+function showLive(live: Record<string, LiveTimes>, unchecked = 0) {
+  const api = mockApi({
+    "/api/trains-between/live": { date: "2026-12-27", trains: live, unchecked },
+    "/api/trains-between": { from: PUNE, to: CSMT, date: "2026-12-27", trains: TRAINS },
+  });
+  renderApp("/between/PUNE/CSMT");
+  return api;
+}
+
+test("a late train that can still be caught is not hidden", async () => {
+  showLive({ "12124": makeLive() });
+  const late = await screen.findByRole("link", { name: /12124/ });
+  expect(late).toHaveTextContent("14:03");
+  expect(late).toHaveTextContent("17:13");
+  expect(late).toHaveTextContent("6 h 48 min late");
+  expect(late).toHaveTextContent("Platform 5");
+  expect(screen.queryByRole("button", { name: /due to leave earlier/ })).toBeNull();
+});
+
+test.each([
+  [{ state: "left" }, "Already left"],
+  [{ state: "cancelled" }, "Cancelled"],
+  [{ state: "planned" }, "No live report"],
+] as const)("an earlier train stays hidden when %o", async (changes, text) => {
+  showLive({ "12124": makeLive({ delay: null, expected_departure: null, expected_arrival: null, ...changes }) }, 2);
+  expect(await screen.findByText(/2 could not be checked/)).toBeVisible();
+  expect(screen.queryByRole("link", { name: /12124/ })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Show 1 due to leave earlier today" }));
+  expect(screen.getByRole("link", { name: /12124/ })).toHaveTextContent(text);
+});
+
+test("an expected time in the past is not called on time", async () => {
+  showLive({ "12124": makeLive({ delay: 0, expected_departure: "2026-12-27T07:15+05:30" }) });
+  expect(await screen.findByText("Was due, not reported as left")).toBeVisible();
+});
+
+test("shows the timetable when live times do not load", async () => {
+  vi.stubGlobal("fetch", vi.fn(async (url: string) =>
+    url.includes("/live")
+      ? new Response(JSON.stringify({ detail: "No answer" }), { status: 502 })
+      : new Response(JSON.stringify({ from: PUNE, to: CSMT, date: "2026-12-27", trains: TRAINS })),
+  ));
+  renderApp("/between/PUNE/CSMT");
+  expect(await screen.findByText(/Live times could not be loaded/)).toBeVisible();
+  expect(screen.getByRole("link", { name: /18519/ })).toBeVisible();
+});
+
+test("another day has no live times", async () => {
+  const trains = [makeJourney({ departs: "2026-12-30T07:15+05:30", start_date: "2026-12-30" })];
+  const api = mockApi({ "/api/trains-between": { from: PUNE, to: CSMT, date: "2026-12-30", trains } });
+  renderApp("/between/PUNE/CSMT?date=2026-12-30");
+  expect(await screen.findByText(/Timetable times/)).toBeVisible();
+  expect(api).toHaveBeenCalledTimes(1);
 });
 
 test("says when there are no direct trains", async () => {
