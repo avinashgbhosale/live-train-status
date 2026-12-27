@@ -2,6 +2,13 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## No more "Platform -1"
+
+27 December 2026, [PR #23](https://github.com/avinashgbhosale/live-train-status/pull/23)
+
+- Some trains, such as 36818 at Howrah, showed "Platform -1" because the source sends that when it does not
+  know the platform. The platform is now left out.
+
 ## One limit on requests to RailYatri
 
 27 December 2026, [PR #22](https://github.com/avinashgbhosale/live-train-status/pull/22)

@@ -233,7 +233,7 @@ def build_stops(
             {
                 **station(code, point.get("station_name")),
                 "km": km,
-                "platform": (report or {}).get("platform_number") or point.get("platform_number"),
+                "platform": platform(report or {}) or platform(point),
                 "halt": point.get("halt") or 0,
                 "arrival": iso(arrival),
                 "departure": iso(departure),
@@ -265,6 +265,12 @@ def from_live(stop: dict[str, Any]) -> dict[str, Any]:
     if departure < arrival:
         departure += 1440
     return {**stop, "sta_min": arrival, "std_min": departure}
+
+
+def platform(row: dict[str, Any]) -> int | None:
+    """The source sends 0 or -1 when it does not know the platform."""
+    number = row.get("platform_number")
+    return number if number and number > 0 else None
 
 
 def current_report(live: dict[str, Any]) -> dict[str, Any]:

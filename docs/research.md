@@ -23,6 +23,7 @@ notice.
 - Some stations have no report even after the train has passed.
 - A run can carry a report from before it left. Train 51402, due out at 21:15, had one from 12:18 the
   same day. The app ignores such reports.
+- The platform is `0` or `-1` when it is not known. The app then uses the timetable's platform, or shows none.
 - Reports can contradict each other. Train 18519 was once shown past Karjat at 03:15 with the next
   stop, Kalyan, expected at 03:10.
 

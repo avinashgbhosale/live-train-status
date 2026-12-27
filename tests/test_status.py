@@ -88,6 +88,17 @@ def test_station_without_a_name_shows_its_code():
     assert build_status(page, NOW)["destination"] == {"code": "NDLS", "name": "NDLS"}
 
 
+@pytest.mark.parametrize("unknown", [-1, 0, None])
+def test_unknown_platform_is_left_out(unknown):
+    page = load("running")
+    report = next(s for s in page["ltsData"]["previous_stations"] if s["station_code"] == "BVI")
+    planned = next(s for s in page["timeTableData"][0]["route"] if s["station_code"] == "BVI")
+    report["platform_number"], planned["platform_number"] = unknown, 4
+    assert stops_by_code(build_status(page, NOW))["BVI"]["platform"] == 4
+    planned["platform_number"] = unknown
+    assert stops_by_code(build_status(page, NOW))["BVI"]["platform"] is None
+
+
 def test_old_report_is_stale():
     assert build_status(load("running"), NOW.replace(hour=12))["stale"]
 

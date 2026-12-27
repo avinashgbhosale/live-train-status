@@ -70,7 +70,8 @@ report from the train. After three hours without one, the page warns that the tr
 
 **The map** places the train by distance travelled between two stations. It is an estimate, not GPS.
 
-**The station list** shows planned and actual times, delay and platform.
+**The station list** shows planned and actual times, delay and platform. The platform is left out when it is
+not known.
 
 - **No report** means the train went past but no time was received.
 - **Not served, train diverted** means the train took another route around that station.
