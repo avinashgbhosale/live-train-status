@@ -62,6 +62,15 @@ before it reaches yours. Runs from the last four days are available.
 
 Opening a train from **Trains between stations** selects the run that serves your station that day.
 
+## See how late it has been
+
+On a train's page, choose **Show recent delays** and pick your station. The list shows how late the train
+was there on each run that started in the last 4 days.
+
+- Four days is as far back as the data goes, so treat it as a hint and not as an average.
+- **No report** means that RailYatri has no time for that station. **No report yet** means that the run
+  was not finished at the last report.
+
 ## Get an alert before your stop
 
 On the page of a train that is running or about to start:

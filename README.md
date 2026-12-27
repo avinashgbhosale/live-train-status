@@ -8,6 +8,7 @@ Web app that shows where an Indian train is right now.
 - Current position, delay and expected time at the next stop
 - Route map with the train on it
 - Planned and actual times, platform and delay for every station
+- How late the train was at your stop on its recent runs
 - Runs that started in the last 4 days, plus cancelled and diverted trains
 - Saved and recent trains, kept in your browser
 - Refreshes every minute while the train is running

@@ -8,6 +8,7 @@ import { lazy, Suspense, useEffect } from "react";
 
 import { getTrainStatus, type TrainStatus } from "../api";
 import { AlertForm } from "../components/AlertForm";
+import { RecentDelays } from "../components/RecentDelays";
 import { RunPicker } from "../components/RunPicker";
 import { StationTimeline } from "../components/StationTimeline";
 import { StatusBoard } from "../components/StatusBoard";
@@ -67,6 +68,7 @@ export function TrainPage({ number, date }: { number: string; date: string | nul
       <StatusBoard status={data} refreshing={isFetching} onRefresh={() => refetch()} />
       <RunPicker status={data} />
       <AlertForm status={data} />
+      <RecentDelays key={data.number} status={data} />
       <Box sx={columns}>
         <Paper component="section" variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, order: { xs: 1, md: 0 } }}>
           <Typography variant="h2" gutterBottom>

@@ -104,6 +104,16 @@ def find_state(live: dict[str, Any]) -> str:
     return "not_started"
 
 
+def delays_of(status: dict[str, Any]) -> dict[str, Any]:
+    """Stations not reached yet are left out, because they carry a forecast and often just 0."""
+    reached = [stop for stop in status["stops"] if stop["status"] in ("at", "departed")]
+    return {
+        "start_date": status["start_date"],
+        "state": status["state"],
+        "delays": {stop["code"]: stop["delay"] for stop in reached if stop["delay"] is not None},
+    }
+
+
 def pick_timetable(timetables: list[dict[str, Any]], start: date) -> dict[str, Any]:
     day = start.isoformat()
     for timetable in timetables:
