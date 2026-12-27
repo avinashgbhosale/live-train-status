@@ -5,6 +5,7 @@ Web app that shows where an Indian train is right now.
 - Search by train number or name, or find the direct trains between two stations with live times
 - Journeys with one change when there is no direct train, with a warning if the first train often runs too late
 - Live board of the trains due at a station, including those running hours late
+- Stations near you, found without sending your location anywhere
 - Alert before the train reaches your stop, while the site is open
 - Trains between stations sorted by departure, arrival or travel time, and limited to a travel class
 - Your own two stations first when you open a train from a route

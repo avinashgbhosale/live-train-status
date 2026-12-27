@@ -10,6 +10,7 @@ import { Link } from "react-router";
 import type { Train } from "../api";
 import { SavedTrainStatus } from "../components/SavedTrainStatus";
 import { JourneyForm } from "../components/JourneyForm";
+import { NearbyStations } from "../components/NearbyStations";
 import { RecentLinks } from "../components/RecentLinks";
 import { StationForm } from "../components/StationForm";
 import { useTitle } from "../hooks";
@@ -108,6 +109,7 @@ export function HomePage({ notice, failed }: Props) {
           Station board
         </Typography>
         <StationForm />
+        <NearbyStations />
         <RecentLinks
           title="Recent stations"
           links={stations.map(({ code, name }) => ({ to: `/station/${code}`, label: name }))}

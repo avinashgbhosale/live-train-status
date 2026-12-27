@@ -140,3 +140,11 @@ data. The app adds that from each train's live status.
 RailYatri also has a live address without the web page around it,
 `https://livestatus.railyatri.in/api/v3/train_eta_data/12951/0.json?start_day=0`. It is not used, because
 it has no full timetable.
+
+## Station locations
+
+Checked on 27 December 2026 against the coordinates in the timetables of 26 trains.
+
+- **Wikidata** has 9,576 station codes with a location. It covers 577 of the 585 stations where those trains stop.
+  95% of locations are within 0.13 km and 99% within 2.3 km. A few are far off: Khudiram Bose Pusa by 82 km.
+- **DataMeet's** list, also free to use, is from 2016. It misses codes changed since, such as CSMT and PRYJ.

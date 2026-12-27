@@ -41,6 +41,10 @@ off and a date up to 120 days ahead, then choose **Find trains**.
 
 Under **Station board**, pick a station and choose **Show trains**.
 
+**Stations near me** lists the six nearest stations instead. Distances are in a straight line, not by road. Your
+location stays on your device. Some locations are a few kilometres off, and some small stations have few trains
+or none.
+
 ![Trains due at New Delhi](images/station.png)
 
 - The board lists trains planned from one hour ago to two hours ahead. Trains that have left are not
