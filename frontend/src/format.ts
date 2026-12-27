@@ -57,6 +57,13 @@ export function headline({ state, position, stops }: TrainStatus) {
   return departure ? `Starts at ${clock(departure)}` : "Not started yet";
 }
 
+export function summary(status: TrainStatus) {
+  const { state, stale, delay, position } = status;
+  if (state === "running" && stale) return `${headline(status)}, no recent report`;
+  if ((state === "running" || state === "arrived") && position) return `${headline(status)}, ${delayLabel(delay).toLowerCase()}`;
+  return headline(status);
+}
+
 export function detail(status: TrainStatus) {
   const { state, position } = status;
   if (state === "running" && position) {

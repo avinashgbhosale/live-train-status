@@ -2,6 +2,17 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Share a train
+
+27 December 2026, [PR #10](https://github.com/avinashgbhosale/live-train-status/pull/10)
+
+- **Share** on a train's page sends its status and a link to that run, or copies them where the browser
+  has no share menu.
+
+Fixed during testing:
+
+- Choosing **Share** again while its message was showing did not keep the message open for longer.
+
 ## Live status for saved trains
 
 27 December 2026, [PR #9](https://github.com/avinashgbhosale/live-train-status/pull/9)
