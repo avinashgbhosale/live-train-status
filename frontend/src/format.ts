@@ -1,4 +1,4 @@
-import type { Stop, TrainStatus } from "./api";
+import type { Position, Stop, TrainStatus } from "./api";
 
 /** Times arrive as IST strings, so slicing keeps them in IST wherever the viewer is. */
 export const clock = (iso: string | null) => (iso ? iso.slice(11, 16) : "");
@@ -45,11 +45,11 @@ export function delayLabel(minutes: number) {
 export const minutesSince = (iso: string, now: number) =>
   Math.max(0, Math.round((now - Date.parse(iso)) / 60_000));
 
+export const positionLabel = ({ kind, station }: Position) =>
+  `${{ at: "At", departed: "Left", passed: "Passed" }[kind]} ${station.name}`;
+
 export function headline({ state, position, stops }: TrainStatus) {
-  if (state === "running" && position) {
-    const verb = { at: "At", departed: "Left", passed: "Passed" }[position.kind];
-    return `${verb} ${position.station.name}`;
-  }
+  if (state === "running" && position) return positionLabel(position);
   if (state === "arrived" && position) return `Reached ${position.station.name}`;
   if (state === "cancelled") return "Cancelled";
   if (state === "not_running") return "Does not run on this day";

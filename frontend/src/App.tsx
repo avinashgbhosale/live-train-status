@@ -8,6 +8,7 @@ import { AlertBar } from "./components/AlertBar";
 import { OfflineNotice } from "./components/OfflineNotice";
 import { TopBar } from "./components/TopBar";
 import { BetweenPage } from "./pages/BetweenPage";
+import { DistrictPage } from "./pages/DistrictPage";
 import { HomePage } from "./pages/HomePage";
 import { StationPage } from "./pages/StationPage";
 import { TrainPage } from "./pages/TrainPage";
@@ -43,6 +44,11 @@ function StationRoute() {
   return <StationPage key={code} code={code} />;
 }
 
+function DistrictRoute() {
+  const { id } = useParams();
+  return <DistrictPage key={id} id={id} />;
+}
+
 export function App() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -59,6 +65,7 @@ export function App() {
           <Route path="/train/:number" element={<TrainRoute />} />
           <Route path="/between/:from/:to" element={<BetweenRoute />} />
           <Route path="/station/:code" element={<StationRoute />} />
+          <Route path="/district/:id?" element={<DistrictRoute />} />
           <Route path="*" element={<HomePage notice="That page does not exist. Search for a train instead." />} />
         </Routes>
       </Container>

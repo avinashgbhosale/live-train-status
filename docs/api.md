@@ -119,3 +119,39 @@ large stations, and some can be missing.
   train as in `/api/trains-between`, with these times under `live`. It is `null` if they could not be
   checked.
 - `unchecked` is the number of trains whose live status did not load.
+
+## Trains in a district
+
+| Request | Returns |
+| --- | --- |
+| `GET /api/districts` | `id`, `name` and `state` of each district with a station |
+| `GET /api/districts/maharashtra-pune` | The same, with `outline`: the edge of each part as `[lat, lng]` points |
+| `GET /api/districts/maharashtra-pune/trains` | The trains there now. Can take a minute |
+
+```json
+{
+  "updated_at": "2026-12-27T10:06:12+05:30",
+  "trains": [
+    {
+      "number": "13005",
+      "name": "Howrah - Amritsar Mail",
+      "source": {"code": "HWH", "name": "Howrah Jn"},
+      "destination": {"code": "ASR", "name": "Amritsar Jn"},
+      "start_date": "2026-12-26",
+      "old_timetable": null,
+      "position": {"station": {"code": "BSB", "name": "Varanasi Jn"}, "kind": "at", "point": [25.3269, 82.9866]},
+      "delay": 38,
+      "next_stop": {"code": "BOY", "name": "Bhadohi", "expected": "2026-12-27T10:52+05:30"},
+      "updated_at": "2026-12-27T10:05:00+05:30"
+    }
+  ],
+  "unreported": [],
+  "unchecked": 0,
+  "stations_unchecked": 0
+}
+```
+
+- `position` is as in the live status. Its `point` can be `null`.
+- `unreported` lists trains planned to be there without a report from the last hour. Their `position`, `delay` and
+  `next_stop` are `null`.
+- `unchecked` counts trains whose live status did not load, and `stations_unchecked` stations whose list did not.

@@ -181,3 +181,13 @@ Checked on 27 December 2026 against the coordinates in the timetables of 26 trai
 - **Wikidata** has 9,576 station codes with a location. It covers 577 of the 585 stations where those trains stop.
   95% of locations are within 0.13 km and 99% within 2.3 km. A few are far off: Khudiram Bose Pusa by 82 km.
 - **DataMeet's** list, also free to use, is from 2016. It misses codes changed since, such as CSMT and PRYJ.
+
+## Trains in a district
+
+Checked on 27 December 2026 at about 10:00.
+
+- For Kota, Nagpur, Vidisha and Varanasi, trains from large stations around the district were looked up too. None of
+  those inside the boundary was missing from the district's own station lists. The lists also have trains that pass
+  without stopping: 68 of 105 looked up in Vidisha.
+- First load with the final rules: Howrah 33 seconds, Thane 58, Mumbai Suburban 58.
+- Of the 9,459 stations on the app's list, 9,458 fall inside a district boundary.

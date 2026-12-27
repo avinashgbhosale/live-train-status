@@ -20,8 +20,9 @@ One server does everything: it answers `/api` requests and serves the built page
 | `app/journeys.py` | Turns timetable rows into the trains between two stations |
 | `app/connections.py` | Joins two timetables into journeys with one change |
 | `app/board.py` | Works out which trains are due at a station |
+| `app/districts.py` | Works out which trains are in a district |
 
-A different data provider would replace `railyatri.py` and change the three files that read its data.
+A different data provider would replace `railyatri.py` and change the four files that read its data.
 The page would stay as it is.
 
 **Caching.** Live status is kept for 30 seconds, station boards for two minutes, searches and
@@ -90,6 +91,7 @@ React Query loads data and handles the one-minute refresh.
 | `/train/12951?date=2026-12-26` | One run of a train |
 | `/station/NDLS` | Trains due at a station |
 | `/between/PUNE/CSMT?date=2026-12-28` | Trains between two stations |
+| `/district/maharashtra-pune` | Map and list of the trains in a district |
 
 ## Tests
 

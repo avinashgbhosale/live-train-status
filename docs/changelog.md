@@ -2,6 +2,14 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## A live map of the trains in a district
+
+27 December 2026, [PR #29](https://github.com/avinashgbhosale/live-train-status/pull/29)
+
+- Choose a state and a district to see its trains on a map and in a list, with where each one was last reported and
+  how late it is. Trains that only pass through are included.
+- Trains planned to be there without a report from the last hour are listed apart.
+
 ## A warning for old timetables
 
 27 December 2026, [PR #28](https://github.com/avinashgbhosale/live-train-status/pull/28)

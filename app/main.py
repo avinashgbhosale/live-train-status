@@ -3,7 +3,7 @@ from collections.abc import AsyncIterator, Awaitable, Iterable
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, TypeVar
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi import Path as PathParam
@@ -26,6 +26,13 @@ from app.board import (
     timetable_calls,
 )
 from app.connections import JUNCTIONS, change_days, join
+from app.districts import (
+    calls_in_district,
+    days_since_start,
+    load_districts,
+    place_train,
+    planned_minutes,
+)
 from app.journeys import (
     LOOK_BACK,
     MAX_DAYS_AHEAD,
@@ -48,10 +55,13 @@ from app.status import (
     tidy_search_result,
 )
 
+T = TypeVar("T")
+
 PAGE = Path(__file__).parent.parent / "frontend" / "dist"
 LATE_RUNNING_ALLOWANCE = timedelta(hours=12)
 STATION_CODE = r"^[A-Za-z]{1,8}$"
 BOARD_TTL = 120
+DISTRICT_TTL = 180
 JOURNEY_DAY_TTL = 24 * 3600
 MAX_LOOKUPS = 8
 
@@ -183,15 +193,15 @@ async def calls_from_timetables(
 
 async def look_up_all(
     client: RailYatriClient,
-    lookups: Iterable[Awaitable[dict[str, Any] | None]],
-) -> tuple[list[dict[str, Any] | None], int]:
+    lookups: Iterable[Awaitable[T]],
+) -> tuple[list[T | None], int]:
     """Runs a few at a time, also across visitors.
 
     Returns the replies and how many failed, unless every one failed.
     """
     limit = asyncio.Semaphore(MAX_LOOKUPS)
 
-    async def look_up(lookup: Awaitable[dict[str, Any] | None]) -> dict[str, Any] | None:
+    async def look_up(lookup: Awaitable[T]) -> T | None:
         async with limit, client.bulk_lookups:
             try:
                 return await lookup
@@ -282,6 +292,79 @@ async def one_change(
 
     key = ("one change", start["code"], end["code"], day)
     return await client.cached(key, BOARD_TTL, load)
+
+
+@app.get("/api/districts")
+def districts() -> list[dict[str, str]]:
+    return [
+        {"id": key, "name": district["name"], "state": district["state"]}
+        for key, district in load_districts().items()
+    ]
+
+
+def find_district(key: str) -> dict[str, Any]:
+    district = load_districts().get(key)
+    if not district:
+        raise HTTPException(404, "That district was not found, or it has no railway station.")
+    return district
+
+
+@app.get("/api/districts/{key}")
+def district_outline(key: str) -> dict[str, Any]:
+    district = find_district(key)
+    return {"id": key, **{field: district[field] for field in ("name", "state", "outline")}}
+
+
+@app.get("/api/districts/{key}/trains")
+async def district_trains(request: Request, key: str) -> dict[str, Any]:
+    """Trains in a district now. Slow the first time, as it checks each train due there."""
+    client: RailYatriClient = request.app.state.client
+    district = find_district(key)
+    codes = set(district["stations"])
+
+    async def load() -> dict[str, Any]:
+        now = datetime.now(IST)
+        today = now.date()
+
+        async def station_calls(code: str) -> list[tuple[str, str, datetime]]:
+            calls = parse_calls(await client.station_page(code))
+            return [(number, code, moment) for number, moment in calls_in_district(calls, now)]
+
+        async def find(number: str, calls: list[tuple[str, datetime]]) -> list[dict[str, Any]]:
+            async def find_days() -> dict[str, int]:
+                planned = planned_minutes(await client.status(number, 0), today, codes)
+                return {code: minutes // 1440 for code, minutes in planned.items()}
+
+            days = await client.cached((JOURNEY_DAY, number, key), JOURNEY_DAY_TTL, find_days)
+            found = []
+            for days_ago in days_since_start(calls, days, today) & set(range(MAX_DAYS_AGO + 1)):
+                try:
+                    page = await client.status(number, days_ago)
+                except TrainNotFound:
+                    continue
+                status = build_status(page, now)
+                planned = planned_minutes(page, today - timedelta(days=days_ago), codes)
+                found.append(place_train(status, planned, district["outline"], now))
+            return [train for train in found if train]
+
+        lists, stations_unchecked = await look_up_all(client, map(station_calls, sorted(codes)))
+        due: dict[str, list[tuple[str, datetime]]] = {}
+        for number, code, moment in (call for calls in lists if calls for call in calls):
+            due.setdefault(number, []).append((code, moment))
+        found, unchecked = await look_up_all(client, (find(*item) for item in due.items()))
+        trains = sorted(
+            (train for some in found if some for train in some),
+            key=lambda train: (train["number"], train["start_date"]),
+        )
+        return {
+            "updated_at": now.isoformat(timespec="seconds"),
+            "trains": [train for train in trains if train["position"]],
+            "unreported": [train for train in trains if not train["position"]],
+            "unchecked": unchecked,
+            "stations_unchecked": stations_unchecked,
+        }
+
+    return await client.cached(("district", key), DISTRICT_TTL, load)
 
 
 def journey_date(day: date | None) -> date:
