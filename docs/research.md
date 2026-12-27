@@ -138,7 +138,8 @@ data. The app adds that from each train's live status.
   Rani Kamlapati (RKMP), Ayodhya Cantt (AYC), SMVT Bengaluru (SMVB). The old code's page is no use: at Jhansi, none of its 15 trains were among the
   38 that erail.in listed.
 - **Timetables to and from large stations fill most of the gap.** For nine such stations, they gave 30 of the 38
-  trains that erail.in had due in the next two hours. Most of those missed were local trains.
+  trains that erail.in had due in the next two hours. Four of the eight missed were local
+  trains. The others were not, such as 14225 at Ayodhya Cantt, which is in neither of the timetables it should be in.
 - A three-hour window held 12 to 52 trains at Daund, Pune and New Delhi.
 - That window misses very late trains. Around 06:20 on 27 December, 18 trains planned more than an hour
   before were still to come at Pune, New Delhi, Kanpur and Howrah, up to 7 h 42 min late.

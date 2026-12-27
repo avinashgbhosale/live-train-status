@@ -160,7 +160,7 @@ async def build_board(
 async def calls_from_timetables(
     client: RailYatriClient, code: str, now: datetime, window: tuple[timedelta, timedelta]
 ) -> list[tuple[str, datetime]]:
-    """For a station without a page: trains between it and the large stations. Misses local ones."""
+    """For a station without a page: trains between it and the large stations. Misses some."""
     days = {(now + edge).date() for edge in window}
     # Trains from far away left the day before.
     earlier = days | {day - timedelta(days=1) for day in days}

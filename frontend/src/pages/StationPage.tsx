@@ -227,8 +227,8 @@ export function StationPage({ code }: { code: string }) {
       )}
       {!data.complete && (
         <Alert severity="warning" variant="outlined" sx={{ mb: 2 }}>
-          Some trains can be missing, mostly local ones. RailYatri has no train list for this station, so only trains
-          to or from 40 large stations are shown.
+          Some trains can be missing, including express trains. RailYatri has no train list for this station, so only
+          trains found to or from 40 large stations are shown.
         </Alert>
       )}
       {data.unchecked > 0 && (
