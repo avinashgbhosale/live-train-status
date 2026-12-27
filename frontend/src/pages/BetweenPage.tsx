@@ -186,13 +186,15 @@ function JourneyList({ trains, day, live: reply, checking }: ListProps) {
   );
 }
 
+const YESTERDAY_UNCHECKED = "Late trains from yesterday could not be checked.";
+
 function liveSummary(failed: boolean, live?: LiveBetween) {
   if (!live) return "Live times could not be loaded, so these are timetable times.";
   if (failed) return "Could not refresh. Showing the last live times.";
   const { unchecked, yesterday } = live;
   const missing = unchecked ? ` ${unchecked} could not be checked.` : "";
   return `Live times for trains due from 8 hours ago to 3 hours ahead, timetable times for the rest.${missing}${
-    yesterday ? "" : " Late trains from yesterday could not be checked."
+    yesterday ? "" : ` ${YESTERDAY_UNCHECKED}`
   }`;
 }
 
@@ -227,6 +229,11 @@ export function BetweenPage({ from, to, date }: { from: string; to: string; date
   }
 
   const hasTrains = data.trains.length > 0 || !!current?.yesterday?.length;
+  const checking = isToday && live.isPending;
+  let summary = "";
+  if (checking) summary = "Checking live times…";
+  else if (isToday && hasTrains) summary = liveSummary(live.isError, current);
+  else if (isToday && (live.isError || !current?.yesterday)) summary = YESTERDAY_UNCHECKED;
   const nearby = data.trains.some((train) => train.from.code !== data.from.code || train.to.code !== data.to.code);
   return (
     <>
@@ -238,14 +245,14 @@ export function BetweenPage({ from, to, date }: { from: string; to: string; date
         {dateLabel(data.date)}. {!isToday && "Timetable times. "}Open a train for its live status.
         {nearby && " Some trains use a nearby station."}
       </Typography>
-      {isToday && (live.isPending || hasTrains) && (
+      {summary && (
         <Typography role="status" color="textSecondary" sx={{ mb: 2 }}>
-          {live.isPending ? "Checking live times…" : liveSummary(live.isError, current)}
+          {summary}
         </Typography>
       )}
       {hasTrains ? (
-        <JourneyList trains={data.trains} day={data.date} live={isToday ? current : undefined} checking={isToday && live.isPending} />
-      ) : (
+        <JourneyList trains={data.trains} day={data.date} live={isToday ? current : undefined} checking={checking} />
+      ) : checking ? null : (
         <Alert severity="info" variant="outlined">
           No direct trains on this day. Try another date or a larger station nearby.
         </Alert>

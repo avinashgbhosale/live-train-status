@@ -196,6 +196,24 @@ test("yesterday's late train is listed when none run today", async () => {
   expect(screen.queryByText(/No direct trains/)).toBeNull();
 });
 
+test("does not say there are no trains until yesterday's have been checked", async () => {
+  const api = mockApi({});
+  api.mockImplementation((url: string) =>
+    url.startsWith("/api/trains-between/live")
+      ? new Promise(() => {})
+      : Promise.resolve(new Response(JSON.stringify({ from: PUNE, to: CSMT, date: "2026-12-27", trains: [] }))),
+  );
+  renderApp("/between/PUNE/CSMT");
+  expect(await screen.findByText("Checking live times…")).toBeVisible();
+  expect(screen.queryByText(/No direct trains/)).toBeNull();
+});
+
+test("says when yesterday's trains could not be checked and none run today", async () => {
+  showLive({}, 0, null, []);
+  expect(await screen.findByText(/No direct trains/)).toBeVisible();
+  expect(screen.getByText("Late trains from yesterday could not be checked.")).toBeVisible();
+});
+
 test("says when yesterday's trains could not be checked", async () => {
   showLive({}, 0, null);
   expect(await screen.findByText(/Late trains from yesterday could not be checked/)).toBeVisible();

@@ -9,6 +9,11 @@ Newest first. Each entry is one merged pull request, with the bugs that testing 
 - In the first hours of the day, trains planned late yesterday that are still to come are listed first.
 - A departure expected after midnight now shows its date.
 
+Fixed during testing:
+
+- On a route with no trains today, the page said so before it had checked yesterday's trains, and did not
+  say when that check failed.
+
 ## Very late trains on the station board
 
 27 December 2026, [PR #12](https://github.com/avinashgbhosale/live-train-status/pull/12)
