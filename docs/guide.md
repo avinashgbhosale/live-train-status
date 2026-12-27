@@ -39,6 +39,8 @@ Under **Station board**, pick a station and choose **Show trains**.
   hours ago and are still to come. For a train even later, search for its number.
 - **No live report** means only the planned time is known. Local trains often have no reports, so this
   does not mean they are on time.
+- To shorten the list, type in the box above it: a train's number or name, or the station where it starts
+  or ends. A station it only passes through is not found this way. Use **Trains between stations** for that.
 - Your last four stations are under **Recent stations** on the home page.
 - The first look at a busy station can take 10 seconds, because each train is checked. The board
   refreshes every two minutes.

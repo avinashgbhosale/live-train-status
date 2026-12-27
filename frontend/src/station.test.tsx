@@ -1,6 +1,6 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import type { BoardTrain } from "./api";
 import { KeepPlace } from "./components/KeepPlace";
@@ -91,6 +91,42 @@ test("adds very late trains by expected time, keeping the board's row for one in
   expect(links.map((link) => link.textContent?.slice(0, 5))).toEqual(["12138", "22158", "12126"]);
   expect(links[0]).toHaveTextContent("21 min late");
   expect(screen.getByText(/3 of them could not be checked/)).toBeVisible();
+});
+
+describe("filter", () => {
+  const TRAINS = [
+    makeTrain({ number: "12138", name: "Punjab Mail", destination: { code: "CSMT", name: "Mumbai CSMT" } }),
+    makeTrain({ number: "12627", name: "Karnataka SF Express", source: { code: "SBC", name: "KSR Bengaluru" } }),
+    makeTrain({ number: "22158", name: "Chennai - Mumbai Mail", source: { code: "MS", name: "Chennai Egmore" } }),
+  ];
+  const numbers = () => screen.queryAllByRole("link", { name: /^\d{5}/ }).map((link) => link.textContent?.slice(0, 5));
+
+  beforeEach(async () => {
+    mockApi(board(TRAINS));
+    renderApp("/station/PUNE");
+    await screen.findByText("3 trains");
+  });
+
+  test.each([
+    ["1262", ["12627"]],
+    ["sbc", ["12627"]],
+    ["MAIL  chen", ["22158"]],
+    ["express, karnataka", ["12627"]],
+    ["ennai", []],
+    ["-", ["12138", "12627", "22158"]],
+  ])("%s", async (text, expected) => {
+    await userEvent.type(screen.getByLabelText(/^Filter/), text);
+    expect(numbers()).toEqual(expected);
+    expect(!!screen.queryByText(/No train here matches/)).toBe(!expected.length);
+  });
+
+  test("clears and keeps the focus", async () => {
+    await userEvent.type(screen.getByLabelText(/^Filter/), "karn");
+    expect(screen.getByText("1 of 3 trains")).toBeVisible();
+    await userEvent.click(screen.getByRole("button", { name: "Clear filter" }));
+    expect(numbers()).toHaveLength(3);
+    expect(screen.getByLabelText(/^Filter/)).toHaveFocus();
+  });
 });
 
 test("shows the board while late trains are checked and if that fails", async () => {

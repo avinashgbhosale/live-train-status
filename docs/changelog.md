@@ -2,6 +2,14 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Filter the station board
+
+27 December 2026, [PR #15](https://github.com/avinashgbhosale/live-train-status/pull/15)
+
+- A box above the station board narrows the list by train number, name, or the station where the train
+  starts or ends. At 06:50 on 27 December, Howrah's board had 69 trains.
+- The filter is still there when you come back from a train.
+
 ## Recent routes and stations
 
 27 December 2026, [PR #14](https://github.com/avinashgbhosale/live-train-status/pull/14)
