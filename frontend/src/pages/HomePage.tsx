@@ -1,5 +1,7 @@
+import InstallIcon from "@mui/icons-material/InstallMobile";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import CardActionArea from "@mui/material/CardActionArea";
 import Typography from "@mui/material/Typography";
@@ -9,6 +11,7 @@ import type { Train } from "../api";
 import { JourneyForm } from "../components/JourneyForm";
 import { StationForm } from "../components/StationForm";
 import { useTitle } from "../hooks";
+import { install, useCanInstall } from "../install";
 import { useTrainList } from "../trainLists";
 
 const POPULAR: Train[] = [
@@ -49,6 +52,7 @@ function TrainGroup({ title, trains }: { title: string; trains: Train[] }) {
 
 export function HomePage({ notice }: { notice?: string }) {
   useTitle();
+  const canInstall = useCanInstall();
   const saved = useTrainList("saved");
   const recent = useTrainList("recent").filter(({ number }) => !saved.some((train) => train.number === number));
   return (
@@ -64,6 +68,11 @@ export function HomePage({ notice }: { notice?: string }) {
       <Typography>
         Search by train number or name to see where it is now, how late it is and when it reaches each station.
       </Typography>
+      {canInstall && (
+        <Button variant="outlined" startIcon={<InstallIcon />} onClick={install} sx={{ mt: 2 }}>
+          Install app
+        </Button>
+      )}
       <Box component="section" sx={{ mt: 4 }}>
         <Typography variant="h2" gutterBottom>
           Trains between stations

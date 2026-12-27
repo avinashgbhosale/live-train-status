@@ -118,13 +118,23 @@ function beep() {
   }
 }
 
-function notify(message: string) {
+function notify(body: string, tag: string, url: string) {
   navigator.vibrate?.([300, 200, 300, 200, 300]);
-  try {
-    if (Notification.permission === "granted") new Notification("Live Train Status", { body: message, tag: KEY });
-  } catch {
-    // Missing on some browsers, and Android allows it only from an installed app.
-  }
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const title = "Live Train Status";
+  const options = { body, tag, data: { url }, icon: "/icon-192.png" };
+  const fromPage = () => {
+    try {
+      new Notification(title, options);
+    } catch {
+      // Android allows it only from a service worker.
+    }
+  };
+  if (!("serviceWorker" in navigator)) return fromPage();
+  navigator.serviceWorker
+    .getRegistration()
+    .then((worker) => (worker ? worker.showNotification(title, options) : fromPage()))
+    .catch(fromPage);
 }
 
 const CLAIM_MS = 3000;
@@ -141,8 +151,8 @@ function inOneTab(name: string, run: () => void) {
 }
 
 /** Every open tab calls this as the alert goes off. Only tabs that can sound compete for the sound. */
-export function signal({ id }: StopAlert, message: string) {
+export function signal({ id, train, date }: StopAlert, message: string) {
   const name = `${KEY} ${id}`;
   if (audio?.state === "running") inOneTab(`${name} sound`, beep);
-  inOneTab(`${name} notice`, () => notify(message));
+  inOneTab(`${name} notice`, () => notify(message, name, `/train/${train.number}?date=${date}`));
 }

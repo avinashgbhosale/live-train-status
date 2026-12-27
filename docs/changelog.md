@@ -2,6 +2,13 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Install on a phone
+
+27 December 2026
+
+- The site can be installed like an app, and opens without a connection.
+- Arrival alerts can now show notifications on Android.
+
 ## Arrival alert
 
 27 December 2026, [PR #6](https://github.com/avinashgbhosale/live-train-status/pull/6)
