@@ -34,7 +34,8 @@ Under **Station board**, pick a station and choose **Show trains**.
 
 - The board lists trains planned from one hour ago to two hours ahead. Trains that have left are not
   shown.
-- A train running later than that is missing from the board. Search for its number instead.
+- Trains running later than that are added a few seconds afterwards, if they were planned up to eight
+  hours ago and are still to come. For a train even later, search for its number.
 - **No live report** means only the planned time is known. Local trains often have no reports, so this
   does not mean they are on time.
 - The first look at a busy station can take 10 seconds, because each train is checked. The board

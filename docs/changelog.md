@@ -2,6 +2,19 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Very late trains on the station board
+
+27 December 2026, [PR #12](https://github.com/avinashgbhosale/live-train-status/pull/12)
+
+- The station board now includes trains planned up to 8 hours ago that are still to come. Before, a train
+  more than an hour late was missing.
+
+Fixed during testing:
+
+- When late trains were added above the train being read, that train moved off the screen. This also
+  affected trains between stations.
+- When late trains could not be refreshed, the page did not say that the ones shown were old.
+
 ## Live times between stations
 
 27 December 2026, [PR #11](https://github.com/avinashgbhosale/live-train-status/pull/11)

@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from app import main
-from app.board import board_row, due_calls, parse_calls
+from app.board import LATE_WINDOW, board_row, due_calls, parse_calls, still_to_come
 from app.status import IST, build_status
 from tests.test_api import api, load_run, page, upstream  # noqa: F401
 
@@ -67,6 +67,61 @@ def test_board_counts_trains_it_could_not_check(station, upstream):  # noqa: F81
 def test_board_fails_when_no_train_can_be_checked(station, upstream):  # noqa: F811
     upstream["rows"] = [row("OTHER (12952)", "08:00", "08:05", "")]
     assert station().status_code == 502
+
+
+def test_late_trains_are_the_ones_still_to_come(station, api, upstream, monkeypatch):  # noqa: F811
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return at(9, 25).astimezone(tz)
+
+    monkeypatch.setattr(main, "datetime", Clock)
+    late = api.get("/api/stations/ndls/late").json()
+    assert (late["station"]["code"], late["trains"], late["unchecked"]) == ("NDLS", [], 0)
+    run = load_run("running")
+    monkeypatch.setattr(main, "build_status", lambda *_: build_status(run, at(7)))
+    upstream["rows"] = [row("RAJDHANI (12951)", "08:32", "ENDS", "S, M")]
+    api.app.state.client._cache.clear()
+    [train] = api.get("/api/stations/ndls/late").json()["trains"]
+    assert (train["number"], train["start_date"]) == ("12951", "2026-12-26")
+
+
+@pytest.mark.parametrize(
+    ("changes", "kept"),
+    [
+        ({}, True),
+        ({"expected_departure": "2026-12-27T06:00+05:30"}, True),
+        ({"expected_departure": "2026-12-27T05:59+05:30"}, False),
+        ({"expected_departure": None, "expected_arrival": "2026-12-27T07:30+05:30"}, True),
+        ({"expected_departure": None}, False),
+        ({"state": "at", "expected_departure": "2026-12-27T04:00+05:30"}, True),
+        ({"state": "planned"}, False),
+        ({"state": "cancelled"}, False),
+        ({"state": "diverted"}, False),
+    ],
+)
+def test_still_to_come(changes, kept):
+    late = {
+        "state": "expected",
+        "expected_arrival": None,
+        "expected_departure": "2026-12-27T09:00+05:30",
+        **changes,
+    }
+    assert still_to_come(late, at(7)) == kept
+
+
+@pytest.mark.parametrize(
+    ("clock", "moment"),
+    [
+        ("23:00", at(23, day=26)),
+        ("22:59", None),
+        ("06:10", at(6, 10)),
+        ("06:11", None),
+    ],
+)
+def test_late_window(clock, moment):
+    calls = parse_calls(row("X (12124)", clock, clock, ""))
+    assert [due for _, due in due_calls(calls, at(7), LATE_WINDOW)] == ([moment] if moment else [])
 
 
 def test_station_without_a_timetable_page(station, upstream):  # noqa: F811
