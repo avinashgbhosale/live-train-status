@@ -61,6 +61,18 @@ test("keeps the trip when another run is chosen", async () => {
   expect(await screen.findByRole("region", { name: "Your trip" })).toBeVisible();
 });
 
+test("names the stations when their times are missing", async () => {
+  const [a, b, d, f] = STATUS.stops;
+  const stops = [a, { ...b, departure: null }, d, { ...f, arrival: null, actual_arrival: null }];
+  mockApi({ "/api/trains/12951/status": { ...STATUS, stops } });
+  renderApp("/train/12951?from=B&to=F");
+  const trip = within(await screen.findByRole("region", { name: "Your trip" }));
+  expect(trip.getByText("B Station B")).toBeVisible();
+  expect(trip.getByText("18:12")).toBeVisible();
+  expect(trip.getByText("Left")).toBeVisible();
+  expect(trip.getByText("F Station F")).toBeVisible();
+});
+
 test("says when the train misses a station", async () => {
   const [a, b, d, f] = STATUS.stops;
   mockApi({ "/api/trains/12951/status": { ...STATUS, stops: [a, b, { ...d, status: "skipped" }, f] } });

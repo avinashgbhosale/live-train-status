@@ -5,7 +5,7 @@ import type { Station } from "../api";
 import { clock } from "../format";
 
 interface JourneyEndProps {
-  planned: string;
+  planned: string | null;
   expected?: string | null;
   station: Station;
   day?: string;
@@ -17,7 +17,7 @@ export function JourneyEnd({ planned, expected, station, day }: JourneyEndProps)
     <Box>
       <Typography sx={{ fontWeight: 600, fontSize: "1.25rem", lineHeight: 1.2 }}>
         {clock(expected ?? planned)}
-        {expected && clock(expected) !== clock(planned) && (
+        {expected && planned && clock(expected) !== clock(planned) && (
           <Typography component="s" variant="body2" color="textSecondary" sx={{ ml: 0.75 }}>
             {clock(planned)}
           </Typography>

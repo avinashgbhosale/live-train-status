@@ -31,14 +31,12 @@ function End({ label, stop, planned, expected, reached, today }: EndProps) {
       <Typography variant="body2" color="textSecondary">
         {label}
       </Typography>
-      {planned && time && (
-        <JourneyEnd
-          planned={planned}
-          expected={expected}
-          station={stop}
-          day={time.slice(0, 10) === today ? undefined : dateLabel(time)}
-        />
-      )}
+      <JourneyEnd
+        planned={planned}
+        expected={expected}
+        station={stop}
+        day={!time || time.slice(0, 10) === today ? undefined : dateLabel(time)}
+      />
       {note && (
         <Typography variant="body2" sx={{ fontWeight: 600, color }}>
           {note}
