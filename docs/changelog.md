@@ -2,6 +2,12 @@
 
 Newest first. Each entry is one merged pull request, with the bugs that testing found before the merge.
 
+## Live status for saved trains
+
+27 December 2026
+
+- Saved trains on the home page show where they are and how late they are.
+
 ## Recent delays
 
 27 December 2026, [PR #8](https://github.com/avinashgbhosale/live-train-status/pull/8)

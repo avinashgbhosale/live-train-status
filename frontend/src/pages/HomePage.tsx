@@ -8,6 +8,7 @@ import Typography from "@mui/material/Typography";
 import { Link } from "react-router";
 
 import type { Train } from "../api";
+import { SavedTrainStatus } from "../components/SavedTrainStatus";
 import { JourneyForm } from "../components/JourneyForm";
 import { StationForm } from "../components/StationForm";
 import { useTitle } from "../hooks";
@@ -23,7 +24,7 @@ const POPULAR: Train[] = [
   { number: "12621", name: "Tamil Nadu SF Express" },
 ];
 
-function TrainGroup({ title, trains }: { title: string; trains: Train[] }) {
+function TrainGroup({ title, trains, live }: { title: string; trains: Train[]; live?: boolean }) {
   if (!trains.length) return null;
   return (
     <Box component="section" sx={{ mt: 4 }}>
@@ -41,7 +42,10 @@ function TrainGroup({ title, trains }: { title: string; trains: Train[] }) {
               <Box component="b" sx={{ width: "4rem", flexShrink: 0 }}>
                 {number}
               </Box>
-              {name}
+              <Box sx={{ minWidth: 0 }}>
+                {name}
+                {live && <SavedTrainStatus number={number} />}
+              </Box>
             </CardActionArea>
           </Card>
         ))}
@@ -85,7 +89,7 @@ export function HomePage({ notice }: { notice?: string }) {
         </Typography>
         <StationForm />
       </Box>
-      <TrainGroup title="Saved trains" trains={saved} />
+      <TrainGroup title="Saved trains" trains={saved} live />
       <TrainGroup title="Recent trains" trains={recent} />
       <TrainGroup title="Popular trains" trains={POPULAR} />
     </>
