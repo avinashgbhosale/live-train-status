@@ -105,7 +105,7 @@ export function StatusBoard({ status, refreshing, onRefresh }: Props) {
         <Typography variant="h1" sx={{ fontSize: "1.5rem" }}>
           {status.number} {status.name}
         </Typography>
-        <Stack direction="row" sx={{ gap: 1, flexShrink: 0 }}>
+        <Stack direction="row" sx={{ flexWrap: "wrap", gap: 1, flexShrink: 0 }}>
           <Button
             variant="outlined"
             size="small"
